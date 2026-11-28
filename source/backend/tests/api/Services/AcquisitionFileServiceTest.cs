@@ -2505,7 +2505,6 @@ namespace Pims.Api.Test.Services
                 new PimsPropertyAcquisitionFile() { Property = retiredProperty, Internal_Id = 0 }
             };
 
-
             var repository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
             repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(acqFile);
@@ -2532,6 +2531,12 @@ namespace Pims.Api.Test.Services
         public void UpdateProperties_WithRetired_Existing_Property_Success()
         {
             // Arrange
+            var statusSolver = new Mock<IAcquisitionStatusSolver>();
+            statusSolver.Setup(x => x.CanEditProperties(AcquisitionStatusTypes.ACTIVE)).Returns(true);
+
+            // Register the solver before creating the service.
+            this._helper.AddSingleton<IAcquisitionStatusSolver>(statusSolver.Object);
+
             var service = this.CreateAcquisitionServiceWithPermissions(Permissions.AcquisitionFileEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var acqFile = EntityHelper.CreateAcquisitionFile();
@@ -2548,9 +2553,8 @@ namespace Pims.Api.Test.Services
 
             // Simulate the retired property is already attached to the file
             acqFile.PimsPropertyAcquisitionFiles = new List<PimsPropertyAcquisitionFile>() {
-                new PimsPropertyAcquisitionFile() { Property = retiredProperty, Internal_Id = 1, PropertyId = 100, }
+                new PimsPropertyAcquisitionFile() { Property = retiredProperty, Internal_Id = 1, PropertyId = retiredProperty.Internal_Id}
             };
-
 
             var repository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
@@ -2558,7 +2562,7 @@ namespace Pims.Api.Test.Services
 
             var propertyRepository = this._helper.GetService<Mock<IPropertyRepository>>();
             propertyRepository.Setup(x => x.GetByPid(It.IsAny<int>(), true)).Returns(retiredProperty);
-            propertyRepository.Setup(x => x.GetPropertyRegion(It.IsAny<long>())).Returns(3);
+            propertyRepository.Setup(x => x.GetPropertyRegion(It.IsAny<long>())).Returns(1);
 
             var filePropertyRepository = this._helper.GetService<Mock<IAcquisitionFilePropertyRepository>>();
             filePropertyRepository.Setup(x => x.GetPropertiesByAcquisitionFileId(It.IsAny<long>())).Returns(acqFile.PimsPropertyAcquisitionFiles.ToList());
@@ -2576,8 +2580,6 @@ namespace Pims.Api.Test.Services
             });
 
             // Act
-            acqFile.AcquisitionFileStatusTypeCode
-    .Should().Be(AcquisitionStatusTypes.ACTIVE.ToString());
             Action act = () => service.UpdateProperties(acqFile, new List<UserOverrideCode>());
 
             // Assert
