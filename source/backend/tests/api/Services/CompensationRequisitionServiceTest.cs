@@ -74,8 +74,6 @@ namespace Pims.Api.Test.Services
             var acquisitionFile = EntityHelper.CreateAcquisitionFile();
             acquisitionFile.RegionCode = 1;
 
-            var user = EntityHelper.CreateUser("Test",regionCode: 1);
-
             var property = EntityHelper.CreateProperty(12345);
             property.Location = new NetTopologySuite.Geometries.Point(1229480.4045231808, 463288.8298389828) { SRID = SpatialReference.BCALBERS };
 

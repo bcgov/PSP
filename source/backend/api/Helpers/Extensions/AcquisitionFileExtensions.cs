@@ -81,13 +81,10 @@ namespace Pims.Api.Helpers.Extensions
                 principal.GetUserKey());
 
             // Check if contractor is not in team
-            if (pimsUser?.IsContractor == true)
+            if (pimsUser?.IsContractor == true && !acquisitionFile.HasAccessToFile(pimsUser, acquisitionFile.Project))
             {
-                if (!acquisitionFile.HasAccessToFile(pimsUser, acquisitionFile.Project))
-                {
-                    throw new ContractorNotInTeamException(
-                        "Contractor is not assigned to the Acquisition File's team or the associated Project's team");
-                }
+                throw new ContractorNotInTeamException(
+                    "Contractor is not assigned to the Acquisition File's team or the associated Project's team");
             }
 
             // General edit access check

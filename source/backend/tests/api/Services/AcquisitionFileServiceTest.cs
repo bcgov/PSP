@@ -2536,18 +2536,19 @@ namespace Pims.Api.Test.Services
 
             var acqFile = EntityHelper.CreateAcquisitionFile();
             acqFile.ConcurrencyControlNumber = 1;
+            acqFile.AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString();
 
-            PimsProperty property = EntityHelper.CreateProperty(12345, regionCode: 3);
             PimsProperty retiredProperty = new PimsProperty()
             {
                 PropertyId = 100,
                 Pid = 1000,
                 IsRetired = true,
+                RegionCode = 1,
             };
 
             // Simulate the retired property is already attached to the file
             acqFile.PimsPropertyAcquisitionFiles = new List<PimsPropertyAcquisitionFile>() {
-                new PimsPropertyAcquisitionFile() { Property = retiredProperty, Internal_Id = 1 }
+                new PimsPropertyAcquisitionFile() { Property = retiredProperty, Internal_Id = 1, PropertyId = 100, }
             };
 
 
@@ -2565,7 +2566,18 @@ namespace Pims.Api.Test.Services
             var userRepository = this._helper.GetService<Mock<IUserRepository>>();
             userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser(1, Guid.NewGuid(), "Test", regionCode: 1));
 
+            var lookupRepository = this._helper.GetService<Mock<ILookupRepository>>();
+            lookupRepository.Setup(x => x.GetAllRegions()).Returns(new List<PimsRegion> {
+                new PimsRegion
+                {
+                    RegionCode = 4,
+                    RegionName = "Cannot determine"
+                }
+            });
+
             // Act
+            acqFile.AcquisitionFileStatusTypeCode
+    .Should().Be(AcquisitionStatusTypes.ACTIVE.ToString());
             Action act = () => service.UpdateProperties(acqFile, new List<UserOverrideCode>());
 
             // Assert
