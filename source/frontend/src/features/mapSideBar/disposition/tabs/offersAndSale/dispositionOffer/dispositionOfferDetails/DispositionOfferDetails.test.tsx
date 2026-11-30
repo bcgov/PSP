@@ -1,5 +1,7 @@
 import { createMemoryHistory } from 'history';
+import { http, HttpResponse } from 'msw';
 
+import { server } from '@/mocks/msw/server';
 import Claims from '@/constants/claims';
 import Roles from '@/constants/roles';
 import {
@@ -42,6 +44,12 @@ describe('Disposition Offer Detail View component', () => {
       ...utils,
     };
   };
+
+  beforeEach(() => {
+    server.use(
+      http.post('/api/notifications/search', () => HttpResponse.json([], { status: 200 })),
+    );
+  });
 
   afterEach(() => {
     vi.clearAllMocks();
