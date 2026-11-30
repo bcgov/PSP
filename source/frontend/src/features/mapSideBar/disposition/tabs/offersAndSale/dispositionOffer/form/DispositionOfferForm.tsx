@@ -15,12 +15,9 @@ import { SectionField } from '@/components/common/Section/SectionField';
 import * as API from '@/constants/API';
 import SidebarFooter from '@/features/mapSideBar/shared/SidebarFooter';
 import { StyledFormWrapper } from '@/features/mapSideBar/shared/styles';
-import ReminderContainer from '@/features/notifications/ReminderContainer';
-import { ReminderView } from '@/features/notifications/ReminderView';
 import useLookupCodeHelpers from '@/hooks/useLookupCodeHelpers';
 import { getCancelModalProps, useModalContext } from '@/hooks/useModalContext';
 import { IApiError } from '@/interfaces/IApiError';
-import { ApiGen_CodeTypes_NotificationTypes } from '@/models/api/generated/ApiGen_CodeTypes_NotificationTypes';
 import { ApiGen_Concepts_DispositionFileOffer } from '@/models/api/generated/ApiGen_Concepts_DispositionFileOffer';
 
 import { DispositionOfferFormModel } from '../models/DispositionOfferFormModel';
@@ -133,22 +130,11 @@ const DispositionOfferForm: React.FC<IDispositionOfferFormProps> = ({
                       <FastDatePicker field="offerDate" formikProps={formikProps} />
                     </SectionField>
                     <SectionField label="Offer expiry date">
-                      <StyledReminderContent>
-                        <FastDatePicker
-                          field="offerExpiryDate"
-                          formikProps={formikProps}
-                          className="flex-grow-1"
-                        />
-                        <ReminderContainer
-                          keyDate={'offerExpiryDate'}
-                          keyDateLabel={'Offer expiry date'}
-                          notificationType={ApiGen_CodeTypes_NotificationTypes.DSP_AGMT_AGMTDT}
-                          notificationSource={{
-                            dispositionFileId: initialValues.dispositionFileId,
-                          }}
-                          View={ReminderView}
-                        />
-                      </StyledReminderContent>
+                      <FastDatePicker
+                        field="offerExpiryDate"
+                        formikProps={formikProps}
+                        className="flex-grow-1"
+                      />
                     </SectionField>
                     <SectionField label="Offer price ($)" contentWidth={{ xs: 5 }} required>
                       <FastCurrencyInput formikProps={formikProps} field="offerAmount" />
@@ -191,11 +177,4 @@ const StyledFooter = styled.div`
   margin-right: 1rem;
   padding-bottom: 1rem;
   z-index: 0;
-`;
-
-const StyledReminderContent = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  gap: 1.2rem;
 `;

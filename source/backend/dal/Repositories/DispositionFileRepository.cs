@@ -601,7 +601,6 @@ namespace Pims.Dal.Repositories
                 .Select(n => n.NotificationId).ToList();
             if (deletedEntity is not null)
             {
-                Context.PimsDispositionOffers.Remove(deletedEntity);
                 if (notificationIds.Count > 0)
                 {
                     foreach (var notificationId in notificationIds)
@@ -609,7 +608,7 @@ namespace Pims.Dal.Repositories
                         _notificationRepository.Delete(notificationId);
                     }
                 }
-
+                Context.PimsDispositionOffers.Remove(deletedEntity);
                 return true;
             }
 
