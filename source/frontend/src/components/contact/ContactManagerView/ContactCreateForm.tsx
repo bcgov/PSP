@@ -3,9 +3,11 @@ import { useRef, useState } from 'react';
 import { Form } from 'react-bootstrap';
 
 import { Button } from '@/components/common/buttons/Button';
+import { TextArea } from '@/components/common/form/TextArea';
+import { Section } from '@/components/common/Section/Section';
 import { RestrictContactType } from '@/constants/contacts';
 import { ContactTypeSelector } from '@/features/contacts';
-import { useAddressHelpers } from '@/features/contacts/contact/create/components';
+import { Address, useAddressHelpers } from '@/features/contacts/contact/create/components';
 import { hasEmail, hasPhoneNumber } from '@/features/contacts/contact/create/validation';
 import * as Styled from '@/features/contacts/contact/edit/styles';
 import OrganizationSubForm from '@/features/contacts/contact/Organization/OrganizationSubForm';
@@ -117,6 +119,18 @@ export const ContactCreateForm: React.FC<IContactCreateFormProps> = ({
             <OrganizationSubForm
               isContactMethodInvalid={!!getIn(formikProps.errors, 'needsContactMethod')}
             />
+            <Section header="Mailing Address" isCollapsable initiallyExpanded>
+              <Address namespace="mailingAddress" />
+            </Section>
+            <Section header="Property Address" isCollapsable initiallyExpanded>
+              <Address namespace="propertyAddress" />
+            </Section>
+            <Section header="Billing Address" isCollapsable initiallyExpanded>
+              <Address namespace="billingAddress" />
+            </Section>
+            <Section header="Comments">
+              <TextArea rows={5} field="comment" />
+            </Section>
             <Styled.ButtonGroup>
               <Button type="button" variant="secondary" onClick={onCancel}>
                 Cancel
