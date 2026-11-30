@@ -596,10 +596,19 @@ namespace Pims.Dal.Repositories
         public bool TryDeleteDispositionOffer(long dispositionId, long dispositionOfferId)
         {
             var deletedEntity = Context.PimsDispositionOffers.Where(x => x.DispositionFileId == dispositionId && x.DispositionOfferId == dispositionOfferId).FirstOrDefault();
-
+            var notificationIds = Context.PimsNotifications
+                .Where(n => n.DispositionOfferId == dispositionOfferId && n.DispositionFileId == dispositionId)
+                .Select(n => n.NotificationId).ToList();
             if (deletedEntity is not null)
             {
                 Context.PimsDispositionOffers.Remove(deletedEntity);
+                if (notificationIds.Count > 0)
+                {
+                    foreach (var notificationId in notificationIds)
+                    {
+                        _notificationRepository.Delete(notificationId);
+                    }
+                }
 
                 return true;
             }

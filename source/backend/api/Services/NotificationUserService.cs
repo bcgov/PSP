@@ -133,6 +133,9 @@ namespace Pims.Api.Services
                 nameof(NotificationTypes.L_CONSULTFN)
                     => GetConsultationSource(notification),
 
+                nameof(NotificationTypes.DSP_OFFR_EXPDT)
+                    => GetDispositionOfferExpirySource(notification),
+
                 nameof(NotificationTypes.DSP_AGMT_AGMTDT)
                 or nameof(NotificationTypes.DSP_AGMT_COMPTDT)
                 or nameof(NotificationTypes.DSP_AGMT_POSNDT)
@@ -141,6 +144,16 @@ namespace Pims.Api.Services
 
                 _ => string.Empty,
             };
+        }
+
+        private static string GetDispositionOfferExpirySource(PimsNotification notification)
+        {
+            if (notification.DispositionFile is not null)
+            {
+                return $"Disposition File #: D-{notification.DispositionFile.FileNumber} " +
+                       $"and Offer Expiry Date: {notification.DispositionOffer.OfferExpiryDt:yyyy-MM-dd}";
+            }
+            return string.Empty;
         }
 
         private static bool IsLeaseReceivable(PimsLease lease)

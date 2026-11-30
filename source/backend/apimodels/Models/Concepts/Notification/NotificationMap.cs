@@ -26,6 +26,7 @@ namespace Pims.Api.Models.Concepts.Notification
                 .Map(dest => dest.DispositionAgreementId, src => src.DispositionAgreementId)
                 .Map(dest => dest.NotificationTriggerDate, src => src.NotificationTriggerDate)
                 .Map(dest => dest.NotificationMessage, src => src.NotificationMessage)
+                .Map(dest => dest.DispositionOfferId, src => src.DispositionOfferId)
                 .Inherits<Entity.IBaseAppEntity, BaseConcurrentModel>();
 
             config.NewConfig<NotificationModel, Entity.PimsNotification>()
@@ -46,6 +47,7 @@ namespace Pims.Api.Models.Concepts.Notification
                 .Map(dest => dest.ExpropOwnerHistoryId, src => src.ExpropOwnerHistoryId)
                 .Map(dest => dest.AgreementId, src => src.AgreementId)
                 .Map(dest => dest.DispositionAgreementId, src => src.DispositionAgreementId)
+                .Map(dest => dest.DispositionOfferId, src => src.DispositionOfferId)
                 .Inherits<BaseConcurrentModel, Entity.IBaseAppEntity>();
         }
     }

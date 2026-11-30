@@ -172,7 +172,10 @@ namespace Pims.Dal.Repositories
                             .ThenInclude(n => n.Agreement)
                     .Include(o => o.NotificationUser)
                         .ThenInclude(nu => nu.Notification)
-                            .ThenInclude(n => n.DispositionAgreement);
+                            .ThenInclude(n => n.DispositionAgreement)
+                    .Include(o => o.NotificationUser)
+                        .ThenInclude(nu => nu.Notification)
+                            .ThenInclude(n => n.DispositionOffer);
             }
 
             query = query.Where(o =>
