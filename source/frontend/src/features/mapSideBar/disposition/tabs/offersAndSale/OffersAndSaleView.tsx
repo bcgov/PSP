@@ -242,16 +242,18 @@ const OffersAndSaleView: React.FunctionComponent<IOffersAndSaleViewProps> = ({
             >
               <StyledReminderContent>
                 {prettyFormatDate(dispositionSale.finalConditionRemovalDate)}
-                <ReminderContainer
-                  keyDate={dispositionSale.finalConditionRemovalDate}
-                  keyDateLabel={'Last condition removal date'}
-                  notificationType={ApiGen_CodeTypes_NotificationTypes.DSP_SALE_LSTCONDDT}
-                  notificationSource={{
-                    dispositionFileId: dispositionSale.dispositionFileId,
-                    dispositionSaleId: dispositionSale.id,
-                  }}
-                  View={ReminderView}
-                />
+                {dispositionSale.finalConditionRemovalDate && (
+                  <ReminderContainer
+                    keyDate={dispositionSale.finalConditionRemovalDate}
+                    keyDateLabel={'Last condition removal date'}
+                    notificationType={ApiGen_CodeTypes_NotificationTypes.DSP_SALE_LSTCONDDT}
+                    notificationSource={{
+                      dispositionFileId: dispositionSale.dispositionFileId,
+                      dispositionSaleId: dispositionSale.id,
+                    }}
+                    View={ReminderView}
+                  />
+                )}
               </StyledReminderContent>
             </SectionField>
             <SectionField
