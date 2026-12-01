@@ -18,6 +18,7 @@ export interface INotificationSource {
   expropOwnerHistoryId?: number | null;
   agreementId?: number | null;
   dispositionAgreementId?: number;
+  dispositionSaleId?: number | null;
 }
 
 export class NotificationFormModel {
@@ -40,6 +41,7 @@ export class NotificationFormModel {
   expropOwnerHistoryId: number | null;
   agreementId: number | null;
   dispositionAgreementId: number | null;
+  dispositionSaleId: number | null;
 
   toApi(): ApiGen_Concepts_Notification {
     return {
@@ -63,6 +65,7 @@ export class NotificationFormModel {
       dispositionAgreementId: isValidId(this.dispositionAgreementId)
         ? this.dispositionAgreementId
         : null,
+      dispositionSaleId: isValidId(this.dispositionSaleId) ? this.dispositionSaleId : null,
     };
   }
 
@@ -88,6 +91,7 @@ export class NotificationFormModel {
     notification.expropOwnerHistoryId = model.expropOwnerHistoryId ?? null;
     notification.agreementId = model.agreementId ?? null;
     notification.dispositionAgreementId = model.dispositionAgreementId ?? null;
+    notification.dispositionSaleId = model.dispositionSaleId ?? null;
     return notification;
   }
 
@@ -110,6 +114,7 @@ export class NotificationFormModel {
     notification.expropOwnerHistoryId = options.expropOwnerHistoryId ?? null;
     notification.agreementId = options.agreementId ?? null;
     notification.dispositionAgreementId = options.dispositionAgreementId ?? null;
+    notification.dispositionSaleId = options.dispositionSaleId ?? null;
 
     return notification;
   }

@@ -13,4 +13,5 @@ export interface Api_NotificationSearchCriteria {
   expropOwnerHistoryId?: number | null;
   agreementId?: number | null;
   dispositionAgreementId?: number | null;
+  dispositionSaleId?: number | null;
 }

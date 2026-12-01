@@ -71,5 +71,10 @@ namespace Pims.Dal.Entities.Models
         /// get/set - The disposition agreement id to search by.
         /// </summary>
         public long? DispositionAgreementId { get; set; }
+
+        /// <summary>
+        /// get/set - The disposition sale id to search by.
+        /// </summary>
+        public long? DispositionSaleId { get; set; }
     }
 }

@@ -107,6 +107,10 @@ namespace Pims.Dal.Repositories
             {
                 predicate = predicate.And(n => n.DispositionAgreementId == criteria.DispositionAgreementId.Value);
             }
+            if (criteria.DispositionSaleId.HasValue)
+            {
+                predicate = predicate.And(n => n.DispositionSaleId == criteria.DispositionSaleId.Value);
+            }
 
             return Context.PimsNotifications
                 .AsNoTracking()
