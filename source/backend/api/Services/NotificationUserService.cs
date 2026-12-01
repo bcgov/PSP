@@ -139,7 +139,9 @@ namespace Pims.Api.Services
                 or nameof(NotificationTypes.DSP_AGMT_TERMDT) when notification.DispositionFile is not null
                     => $"Disposition File #: D-{notification.DispositionFile.FileNumber}",
                 nameof(NotificationTypes.DSP_SALE_LSTCONDDT) when notification.DispositionSale is not null
-                    => GetDispositionSaleSource(notification),
+                    => GetDispositionSaleLastConditionSource(notification),
+                nameof(NotificationTypes.DSP_SALE_COMPTDT) when notification.DispositionSale is not null
+                    => GetDispositionSaleCompletionSource(notification),
 
                 _ => string.Empty,
             };
@@ -150,11 +152,18 @@ namespace Pims.Api.Services
             return lease.LeasePayRvblTypeCode == LeasePaymentReceivableTypes.RCVBL.ToString();
         }
 
-        private static string GetDispositionSaleSource(PimsNotification notification)
+        private static string GetDispositionSaleLastConditionSource(PimsNotification notification)
         {
             var dispositionSale = notification.DispositionSale;
 
             return $"Disposition File #: D-{dispositionSale.DispositionFile.FileNumber} and Last Condition Removal Date: {dispositionSale.FinalConditionRemovalDt:yyyy-MM-dd}";
+        }
+
+        private static string GetDispositionSaleCompletionSource(PimsNotification notification)
+        {
+            var dispositionSale = notification.DispositionSale;
+
+            return $"Disposition File #: D-{dispositionSale.DispositionFile.FileNumber} and Sale Completion Date: {dispositionSale.SaleCompletionDt:yyyy-MM-dd}";
         }
 
         private static string GetOriginalAgreementExpirySource(PimsNotification notification)

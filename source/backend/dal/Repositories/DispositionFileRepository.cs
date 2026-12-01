@@ -694,6 +694,20 @@ namespace Pims.Dal.Repositories
                 }
             }
 
+            if (!dispositionSale.SaleCompletionDt.HasValue)
+            {
+                var notificationIds = Context.PimsNotifications
+                    .Where(n => n.DispositionSaleId == dispositionSale.DispositionSaleId
+                        && n.NotificationTypeCode == nameof(NotificationTypes.DSP_SALE_COMPTDT))
+                    .Select(n => n.NotificationId)
+                    .ToList();
+
+                foreach (var notificationId in notificationIds)
+                {
+                    _notificationRepository.Delete(notificationId);
+                }
+            }
+
             Context.Entry(existingSale).CurrentValues.SetValues(dispositionSale);
             Context.UpdateChild<PimsDispositionSale, long, PimsDispositionPurchaser, long>(p => p.PimsDispositionPurchasers, dispositionSale.Internal_Id, dispositionSale.PimsDispositionPurchasers.ToArray());
 

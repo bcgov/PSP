@@ -123,6 +123,7 @@ export const getNotificationDeepLink = (
           )
         : null;
     case ApiGen_CodeTypes_NotificationTypes.DSP_SALE_LSTCONDDT:
+    case ApiGen_CodeTypes_NotificationTypes.DSP_SALE_COMPTDT:
       return isValidId(notification.dispositionFileId)
         ? DeepLinkGenerator.showDetails(
             ApiGen_CodeTypes_FileTypes.Disposition,

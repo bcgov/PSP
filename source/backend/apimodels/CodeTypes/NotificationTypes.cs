@@ -75,5 +75,7 @@ namespace Pims.Api.Models.CodeTypes
         ACQ_DLVDT,
         [EnumMember(Value = "DSP_SALE_LSTCONDDT")]
         DSP_SALE_LSTCONDDT,
+        [EnumMember(Value = "DSP_SALE_COMPTDT")]
+        DSP_SALE_COMPTDT,
     }
 }

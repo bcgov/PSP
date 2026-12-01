@@ -261,7 +261,21 @@ const OffersAndSaleView: React.FunctionComponent<IOffersAndSaleViewProps> = ({
               labelWidth={{ xs: 6 }}
               valueTestId="disposition-sale.saleCompletionDate"
             >
-              {prettyFormatDate(dispositionSale.saleCompletionDate)}
+              <StyledReminderContent>
+                {prettyFormatDate(dispositionSale.saleCompletionDate)}
+                {dispositionSale.saleCompletionDate && (
+                  <ReminderContainer
+                    keyDate={dispositionSale.saleCompletionDate}
+                    keyDateLabel={'Sale completion date'}
+                    notificationType={ApiGen_CodeTypes_NotificationTypes.DSP_SALE_COMPTDT}
+                    notificationSource={{
+                      dispositionFileId: dispositionSale.dispositionFileId,
+                      dispositionSaleId: dispositionSale.id,
+                    }}
+                    View={ReminderView}
+                  />
+                )}
+              </StyledReminderContent>
             </SectionField>
             <SectionField
               label="Fiscal year of sale"
