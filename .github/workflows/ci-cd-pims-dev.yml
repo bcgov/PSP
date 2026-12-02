@@ -38,6 +38,10 @@ on:
         type: boolean
         default: true
 
+# Default to source read access; grant additional permissions only in jobs that need them.
+permissions:
+  contents: read
+
 jobs:
   ci-cd-start-notification:
     name: CI-CD Start Notification to Teams Channel
@@ -122,6 +126,9 @@ jobs:
             pims-api-dev pims-proxy-dev pims-scheduler-dev
 
   detect-dependency-changes:
+    permissions:
+      contents: read        # Required for actions/checkout to read repository source
+      actions: read         # Required for gh run list to read the previous successful workflow run
     runs-on: ubuntu-22.04
     needs: ci-cd-start-notification
     outputs:
@@ -214,6 +221,10 @@ jobs:
           echo "deps_changed=$deps_changed" >> "$GITHUB_OUTPUT"
 
   scan-images:
+    permissions:
+      contents: read        # Required for actions/checkout to read repository source
+      security-events: write # Required for github/codeql-action to upload SARIF results to code scanning
+      actions: read         # Required for github/codeql-action to read workflow-run metadata in private repositories
     name: Scan container images for vulnerabilities
     needs: [build-frontend, build-api, detect-dependency-changes]
     if: needs.detect-dependency-changes.outputs.deps_changed == 'true'
@@ -273,7 +284,7 @@ jobs:
 
       - name: Upload SARIF to Security tab
         if: always()
-        uses: github/codeql-action/upload-sarif@aa578102511db1f4524ed59b8cc2bae4f6e88195 # v3.27.9
+        uses: github/codeql-action/upload-sarif@24c54180a607b1449ed407dd24f251e4e9147c8d # v4.38.3
         with:
           sarif_file: ${{ matrix.service.name }}_predeploy_scan.sarif
           category: dev-${{ matrix.service.name }}-predeploy
@@ -282,7 +293,7 @@ jobs:
 
       - name: Upload SARIF files as artifacts
         if: always()
-        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: dev-predeploy-sarif-${{ matrix.service.name }}
           path: ${{ matrix.service.name }}_predeploy_scan.sarif
@@ -290,7 +301,7 @@ jobs:
 
       - name: Upload scan reports
         if: failure()
-        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: dev-predeploy-scan-${{ matrix.service.name }}
           path: ${{ matrix.service.name }}_predeploy_scan.txt
@@ -410,6 +421,9 @@ jobs:
     secrets: inherit
 
   ci-cd-end-notification:
+    permissions:
+      contents: read        # Required for actions/checkout to read repository source
+      actions: read         # Required for martialonline/workflow-status to read workflow job results
     name: CI-CD End Notification to Teams Channel
     runs-on: ubuntu-22.04
     needs: keycloak-sync
