@@ -10,10 +10,7 @@ export class ManagementListPage {
   readonly searchBy: Locator;
   readonly pageSize: Locator;
 
-  constructor(
-    private readonly page: Page,
-    private readonly list: 'files' | 'activities'
-  ) {
+  constructor(private readonly page: Page, private readonly list: 'files' | 'activities') {
     this.table = page.getByTestId(
       list === 'files' ? 'managementFilesTable' : 'managementActivitiesTable'
     );
