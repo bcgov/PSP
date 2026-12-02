@@ -13,7 +13,6 @@ import { lookupCodesSlice } from '@/store/slices/lookupCodes';
 import { toTypeCode, toTypeCodeNullable } from '@/utils/formUtils';
 import {
   act,
-  queryByTestId,
   render,
   RenderOptions,
   userEvent,
