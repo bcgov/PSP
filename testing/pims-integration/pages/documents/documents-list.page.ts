@@ -10,15 +10,18 @@ export class DocumentsListPage {
   readonly documentSearchButton: Locator;
   readonly documentSearchResetButton: Locator;
 
-  constructor(page: Page) {
+  constructor(page: Page, scope: Page | Locator = page) {
     this.page = page;
-    this.addDocumentButton = page.getByTestId('add-document-btn');
-    this.refreshDocumentListButton = page.getByTestId('refresh-button');
-    this.documentTypesDropDownList = page.getByTestId('document-type');
-    this.documentStatusesDropDownList = page.getByTestId('document-status');
-    this.documentFileNameInput = page.getByTestId('document-filename');
-    this.documentSearchButton = page.getByTestId('document-file-search-button');
-    this.documentSearchResetButton = page.getByTestId('document-file-search-reset-button');
+    this.addDocumentButton = scope.getByTestId('add-document-btn');
+    this.refreshDocumentListButton = scope.getByTestId('refresh-button');
+    this.documentTypesDropDownList = scope.getByTestId('document-type');
+    this.documentStatusesDropDownList = scope.getByTestId('document-status');
+    this.documentFileNameInput = scope.getByTestId('document-filename');
+    this.documentSearchButton = scope.getByRole('button', { name: 'search', exact: true });
+    this.documentSearchResetButton = scope.getByRole('button', {
+      name: 'reset-button',
+      exact: true,
+    });
   }
 
   async addDocumentButtonClick() {

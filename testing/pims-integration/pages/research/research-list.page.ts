@@ -165,8 +165,14 @@ export class ResearchListPage extends LayoutPage {
     return newPage;
   }
 
+  async searchByFileNumber(fileNumber: string) {
+    await this.researchSearchBySelect.selectOption('rfileNumber');
+    await this.page.locator('#input-rfileNumber').fill(fileNumber);
+    await this.researchSearchButton.click();
+  }
+
   async searchByName(name: string) {
-    await this.researchSearchBySelect.selectOption('Research file name');
+    await this.researchSearchBySelect.selectOption('name');
     await this.researchSearchNameInput.fill(name);
     await this.researchSearchButton.click();
   }

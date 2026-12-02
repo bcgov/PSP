@@ -11,7 +11,7 @@ export class MapViewPage extends LayoutPage {
 
     this.page = page;
     this.searchPropertiesButton = page.locator('#searchControlButton');
-    this.searchPropertiesPanel = page.locator('#search-sidebar');
+    this.searchPropertiesPanel = page.getByTestId('search-sidebar');
   }
 
   async goto() {

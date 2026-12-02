@@ -14,21 +14,20 @@ export class NotesListPage {
   constructor(page: Page) {
     this.page = page;
     this.notesTabLink = page.locator("a[data-rb-event-key='notes']");
-    this.addNoteButton = page.getByTestId('add-document-btn');
+    this.addNoteButton = page.getByTestId('note-add-button');
 
     this.noteListTable = page.getByTestId('main-notes-section');
-    this.noteListColumn = page.locator(
-      "div[data-testid='notesTable'] div[class='thead thead-light'] div[role='columnheader']:first-child div"
-    );
-    this.noteListCreateDateColumn = page.locator(
-      "div[data-testid='notesTable'] div[class='thead thead-light'] div[role='columnheader']:nth-child(2) div"
-    );
-    this.noteListUpdatedColumn = page.locator(
-      "div[data-testid='notesTable'] div[class='thead thead-light'] div[role='columnheader']:nth-child(3) div"
-    );
-    this.noteListActionsColumn = page.locator(
-      "div[data-testid='notesTable'] div[class='thead thead-light'] div[role='columnheader']:nth-child(4) div"
-    );
+    const table = this.noteListTable.getByTestId('notesTable');
+    this.noteListColumn = table.getByRole('columnheader', { name: 'Note', exact: true });
+    this.noteListCreateDateColumn = table.getByRole('columnheader', {
+      name: 'Created date',
+      exact: true,
+    });
+    this.noteListUpdatedColumn = table.getByRole('columnheader', {
+      name: 'Last updated by',
+      exact: true,
+    });
+    this.noteListActionsColumn = table.getByRole('columnheader', { name: 'Actions', exact: true });
   }
 
   async navigateNotesTab() {
