@@ -523,7 +523,7 @@ namespace Pims.Api
                 {
                     Predicate = r => r.Tags.Contains(SYSTEMCHECK),
                     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
-                });
+                }).RequireAuthorization();
 
                 // Enable the /metrics page to export Prometheus metrics
                 config.MapMetrics();
@@ -606,6 +606,7 @@ namespace Pims.Api
             services.AddScoped<INotificationInboxService, NotificationInboxService>();
             services.AddScoped<ExpropOwnerHistoryValidator>();
             services.AddScoped<AgreementValidator>();
+            services.AddScoped<DispositionAgreementValidator>();
             services.AddScoped<InsuranceValidator>();
             services.AddScoped<LeaseConsultationValidator>();
             services.AddScoped<LeaseRenewalValidator>();
@@ -633,10 +634,11 @@ namespace Pims.Api
             app.Use(
             async (context, next) =>
             {
-                context.Response.Headers.Append("Strict-Transport-Security", "max-age=86400; includeSubDomains");
-                context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
-                context.Response.Headers.Append("X-XSS-Protection", "1");
-                context.Response.Headers.Append("X-Frame-Options", " DENY");
+                // ASP0015: Use strongly-typed properties for built-in, standard system headers
+                context.Response.Headers.StrictTransportSecurity = "max-age=86400; includeSubDomains";
+                context.Response.Headers.XContentTypeOptions = "nosniff";
+                context.Response.Headers.XXSSProtection = "1";
+                context.Response.Headers.XFrameOptions = "DENY";
                 await next().ConfigureAwait(true);
             });
         }
