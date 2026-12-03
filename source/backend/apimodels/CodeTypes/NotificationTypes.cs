@@ -73,6 +73,9 @@ namespace Pims.Api.Models.CodeTypes
         DSP_AGMT_TERMDT,
         [EnumMember(Value = "ACQ_DLVDT")]
         ACQ_DLVDT,
+
+        [EnumMember(Value = "DSP_OFFR_EXPDT")]
+        DSP_OFFR_EXPDT,
         [EnumMember(Value = "L_PERIOD_EXPDT")]
         L_PERIOD_EXPDT,
     }

@@ -129,6 +129,14 @@ export const getNotificationDeepLink = (
             'agreements',
           )
         : null;
+    case ApiGen_CodeTypes_NotificationTypes.DSP_OFFR_EXPDT:
+      return isValidId(notification.dispositionFileId)
+        ? DeepLinkGenerator.showDetails(
+            ApiGen_CodeTypes_FileTypes.Disposition,
+            notification.dispositionFileId,
+            'offersAndSale',
+          )
+        : null;
     default:
       return null;
   }
