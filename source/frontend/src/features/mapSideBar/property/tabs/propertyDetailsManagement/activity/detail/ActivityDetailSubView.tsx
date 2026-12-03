@@ -88,6 +88,16 @@ const PropertyActivityDetailsSubView: React.FunctionComponent<
         showPrimaryContact={!!props.activity?.requestorPrimaryContactId}
         tooltip="Document the source of the request by entering the name of the person, organization or other entity from which the request has been received"
       ></PrimaryContactSelectorDetails>
+      <SectionField label="External contacts" contentWidth={{ xs: 7 }}>
+        {props.activity.involvedParties?.map(contact => (
+          <>
+            <>{contact.person !== null && <ContactLink person={contact.person} />}</>
+            <>
+              {contact.organization !== null && <ContactLink organization={contact.organization} />}
+            </>
+          </>
+        ))}
+      </SectionField>
       <SectionField label="Service provider" contentWidth={{ xs: 7 }}>
         <>
           {props.activity.serviceProviderPerson !== null && (
