@@ -120,16 +120,18 @@ const DispositionOfferDetails: React.FunctionComponent<IDispositionOfferDetailsP
       >
         <StyledReminderContent>
           {prettyFormatDate(dispositionOffer.offerExpiryDate)}
-          <ReminderContainer
-            keyDate={'offerExpiryDate'}
-            keyDateLabel={'Offer expiry date'}
-            notificationType={ApiGen_CodeTypes_NotificationTypes.DSP_OFFR_EXPDT}
-            notificationSource={{
-              dispositionFileId: dispositionOffer.dispositionFileId,
-              dispositionOfferId: dispositionOffer.id,
-            }}
-            View={ReminderView}
-          />
+          {dispositionOffer.offerExpiryDate && (
+            <ReminderContainer
+              keyDate={'offerExpiryDate'}
+              keyDateLabel={'Offer expiry date'}
+              notificationType={ApiGen_CodeTypes_NotificationTypes.DSP_OFFR_EXPDT}
+              notificationSource={{
+                dispositionFileId: dispositionOffer.dispositionFileId,
+                dispositionOfferId: dispositionOffer.id,
+              }}
+              View={ReminderView}
+            />
+          )}
         </StyledReminderContent>
       </SectionField>
       <SectionField
