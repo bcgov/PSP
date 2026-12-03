@@ -65,6 +65,13 @@ export const getNotificationDeepLink = (
       return isValidId(notification.leaseId)
         ? DeepLinkGenerator.showFile(ApiGen_CodeTypes_FileTypes.Lease, notification.leaseId)
         : null;
+    case ApiGen_CodeTypes_NotificationTypes.L_PERIOD_EXPDT:
+      return isValidId(notification.leaseId)
+        ? `${DeepLinkGenerator.showFile(
+            ApiGen_CodeTypes_FileTypes.Lease,
+            notification.leaseId,
+          )}?tab=payments`
+        : null;
     case ApiGen_CodeTypes_NotificationTypes.EXPROPH_APPEFFDT:
     case ApiGen_CodeTypes_NotificationTypes.EXPROPH_ADVPYSVDT:
     case ApiGen_CodeTypes_NotificationTypes.EXPROPH_VESTDT:
@@ -124,6 +131,7 @@ export const getNotificationDeepLink = (
         : null;
     case ApiGen_CodeTypes_NotificationTypes.DSP_SALE_LSTCONDDT:
     case ApiGen_CodeTypes_NotificationTypes.DSP_SALE_COMPTDT:
+    case ApiGen_CodeTypes_NotificationTypes.DSP_OFFR_EXPDT:
       return isValidId(notification.dispositionFileId)
         ? DeepLinkGenerator.showDetails(
             ApiGen_CodeTypes_FileTypes.Disposition,

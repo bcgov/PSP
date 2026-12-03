@@ -75,6 +75,10 @@ namespace Pims.Dal.Repositories
             {
                 predicate = predicate.And(n => n.LeaseId == criteria.LeaseId.Value);
             }
+            if (criteria.LeasePeriodId.HasValue)
+            {
+                predicate = predicate.And(n => n.LeasePeriodId == criteria.LeasePeriodId.Value);
+            }
             if (criteria.TakeId.HasValue)
             {
                 predicate = predicate.And(n => n.TakeId == criteria.TakeId.Value);
@@ -110,6 +114,10 @@ namespace Pims.Dal.Repositories
             if (criteria.DispositionSaleId.HasValue)
             {
                 predicate = predicate.And(n => n.DispositionSaleId == criteria.DispositionSaleId.Value);
+            }
+            if (criteria.DispositionOfferId.HasValue)
+            {
+                predicate = predicate.And(n => n.DispositionOfferId == criteria.DispositionOfferId.Value);
             }
 
             return Context.PimsNotifications

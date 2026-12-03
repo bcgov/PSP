@@ -69,6 +69,9 @@ namespace Pims.Dal.Repositories
                         .ThenInclude(z => z.LeaseConsultation)
                 .Include(x => x.NotificationUser)
                     .ThenInclude(y => y.Notification)
+                        .ThenInclude(z => z.LeasePeriod)
+                .Include(x => x.NotificationUser)
+                    .ThenInclude(y => y.Notification)
                         .ThenInclude(z => z.NoticeOfClaim)
                 .Include(x => x.NotificationUser)
                     .ThenInclude(y => y.Notification)
@@ -93,6 +96,9 @@ namespace Pims.Dal.Repositories
                 .Include(x => x.NotificationUser)
                     .ThenInclude(y => y.Notification)
                         .ThenInclude(z => z.DispositionSale)
+                .Include(x => x.NotificationUser)
+                    .ThenInclude(y => y.Notification)
+                        .ThenInclude(z => z.DispositionOffer)
                 .FirstOrDefault(x => x.NotificationUserOutputId == notificationUserOutputId) ?? throw new KeyNotFoundException();
         }
 

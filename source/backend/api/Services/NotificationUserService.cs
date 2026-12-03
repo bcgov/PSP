@@ -130,8 +130,14 @@ namespace Pims.Api.Services
                 nameof(NotificationTypes.L_INSURANCE)
                     => GetInsuranceSource(notification),
 
+                nameof(NotificationTypes.L_PERIOD_EXPDT)
+                    => GetPeriodExpirySource(notification),
+
                 nameof(NotificationTypes.L_CONSULTFN)
                     => GetConsultationSource(notification),
+
+                nameof(NotificationTypes.DSP_OFFR_EXPDT)
+                    => GetDispositionOfferExpirySource(notification),
 
                 nameof(NotificationTypes.DSP_AGMT_AGMTDT)
                 or nameof(NotificationTypes.DSP_AGMT_COMPTDT)
@@ -145,6 +151,16 @@ namespace Pims.Api.Services
 
                 _ => string.Empty,
             };
+        }
+
+        private static string GetDispositionOfferExpirySource(PimsNotification notification)
+        {
+            if (notification.DispositionFile is not null)
+            {
+                return $"Disposition File #: D-{notification.DispositionFile.FileNumber} " +
+                       $"and Offer Expiry Date: {notification.DispositionOffer.OfferExpiryDt:yyyy-MM-dd}";
+            }
+            return string.Empty;
         }
 
         private static bool IsLeaseReceivable(PimsLease lease)
@@ -231,6 +247,23 @@ namespace Pims.Api.Services
             return $"Lease File #: {lease.LFileNo} " +
                 $"and First Nation Consultation with status: " +
                 $"{notification.LeaseConsultation.ConsultationOutcomeTypeCodeNavigation.Description}";
+        }
+
+        private static string GetPeriodExpirySource(PimsNotification notification)
+        {
+            var lease = notification.Lease;
+
+            if (lease.PimsLeaseStakeholders.Count > 0 && IsLeaseReceivable(lease))
+            {
+                var tenants = GetTenants(lease);
+
+                return $"Lease File #: {lease.LFileNo} " +
+                    $"with {tenants} as Tenants and " +
+                    $"Period end date on: {notification.LeasePeriod.PeriodExpiryDate}";
+            }
+
+            return $"Lease File #: {lease.LFileNo} " +
+                $"and Period end date on: {notification.LeasePeriod.PeriodExpiryDate}";
         }
 
         private static string GetTenants(PimsLease lease)

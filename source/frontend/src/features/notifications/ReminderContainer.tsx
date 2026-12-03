@@ -86,6 +86,7 @@ const ReminderContainer: React.FC<IReminderContainerProps> = ({
         researchFileId: notificationSource.researchFileId ?? undefined,
         managementFileId: notificationSource.managementFileId ?? undefined,
         leaseId: notificationSource.leaseId ?? undefined,
+        leasePeriodId: notificationSource.leasePeriodId ?? undefined,
         takeId: notificationSource.takeId ?? undefined,
         insuranceId: notificationSource.insuranceId ?? undefined,
         leaseConsultationId: notificationSource.leaseConsultationId ?? undefined,
@@ -95,6 +96,7 @@ const ReminderContainer: React.FC<IReminderContainerProps> = ({
         agreementId: notificationSource.agreementId ?? undefined,
         dispositionAgreementId: notificationSource.dispositionAgreementId ?? undefined,
         dispositionSaleId: notificationSource.dispositionSaleId ?? undefined,
+        dispositionOfferId: notificationSource.dispositionOfferId ?? undefined,
       };
       await searchNotifications(criteria);
     },
