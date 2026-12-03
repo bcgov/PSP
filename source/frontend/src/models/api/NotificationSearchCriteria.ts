@@ -5,6 +5,7 @@ export interface Api_NotificationSearchCriteria {
   researchFileId?: number | null;
   managementFileId?: number | null;
   leaseId?: number | null;
+  leasePeriodId?: number | null;
   takeId?: number | null;
   insuranceId?: number | null;
   leaseConsultationId?: number | null;
@@ -13,4 +14,5 @@ export interface Api_NotificationSearchCriteria {
   expropOwnerHistoryId?: number | null;
   agreementId?: number | null;
   dispositionAgreementId?: number | null;
+  dispositionOfferId?: number | null;
 }
