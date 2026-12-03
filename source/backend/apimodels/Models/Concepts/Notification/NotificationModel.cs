@@ -40,6 +40,8 @@ namespace Pims.Api.Models.Concepts.Notification
 
         public long? DispositionAgreementId { get; set; }
 
+        public long? DispositionOfferId { get; set; }
+
         public long? LeasePeriodId { get; set; }
     }
 }
