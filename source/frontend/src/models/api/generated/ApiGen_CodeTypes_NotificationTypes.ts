@@ -27,4 +27,5 @@ export enum ApiGen_CodeTypes_NotificationTypes {
   DSP_AGMT_TERMDT = 'DSP_AGMT_TERMDT',
   ACQ_DLVDT = 'ACQ_DLVDT',
   DSP_OFFR_EXPDT = 'DSP_OFFR_EXPDT',
+  L_PERIOD_EXPDT = 'L_PERIOD_EXPDT',
 }

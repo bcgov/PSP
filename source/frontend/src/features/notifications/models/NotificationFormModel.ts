@@ -19,6 +19,7 @@ export interface INotificationSource {
   agreementId?: number | null;
   dispositionAgreementId?: number;
   dispositionOfferId?: number | null;
+  leasePeriodId?: number | null;
 }
 
 export class NotificationFormModel {
@@ -42,6 +43,7 @@ export class NotificationFormModel {
   agreementId: number | null;
   dispositionAgreementId: number | null;
   dispositionOfferId: number | null;
+  leasePeriodId: number | null;
 
   toApi(): ApiGen_Concepts_Notification {
     return {
@@ -66,6 +68,7 @@ export class NotificationFormModel {
         ? this.dispositionAgreementId
         : null,
       dispositionOfferId: isValidId(this.dispositionOfferId) ? this.dispositionOfferId : null,
+      leasePeriodId: isValidId(this.leasePeriodId) ? this.leasePeriodId : null,
     };
   }
 
@@ -92,6 +95,7 @@ export class NotificationFormModel {
     notification.agreementId = model.agreementId ?? null;
     notification.dispositionAgreementId = model.dispositionAgreementId ?? null;
     notification.dispositionOfferId = model.dispositionOfferId ?? null;
+    notification.leasePeriodId = model.leasePeriodId ?? null;
     return notification;
   }
 
@@ -115,6 +119,7 @@ export class NotificationFormModel {
     notification.agreementId = options.agreementId ?? null;
     notification.dispositionAgreementId = options.dispositionAgreementId ?? null;
     notification.dispositionOfferId = options.dispositionOfferId ?? null;
+    notification.leasePeriodId = options.leasePeriodId ?? null;
 
     return notification;
   }
