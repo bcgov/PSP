@@ -1,4 +1,5 @@
 import { expect, test as base } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { ManagementCreatePage } from '../pages/management/management-create.page';
 import { ManagementSummaryPage } from '../pages/management/management-summary.page';
 import { generateFileName } from '../utils/utils';
@@ -32,7 +33,7 @@ export const test = base.extend<ManagementFixtures>({
     use
   ) => {
     const receivedDate = 'Aug 15, 2026';
-    const fileName = generateFileName('Management');
+    const fileName = generateFileName(`Management-${randomUUID().slice(0, 8)}`);
 
     // Test setup
     await managementCreatePage.goto();
