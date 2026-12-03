@@ -95,6 +95,9 @@ namespace Pims.Dal.Repositories
                             .ThenInclude(z1 => z1.ConsultationOutcomeTypeCodeNavigation)
                 .Include(x => x.NotificationUser)
                     .ThenInclude(y => y.Notification)
+                        .ThenInclude(z => z.DispositionSale)
+                .Include(x => x.NotificationUser)
+                    .ThenInclude(y => y.Notification)
                         .ThenInclude(z => z.DispositionOffer)
                 .FirstOrDefault(x => x.NotificationUserOutputId == notificationUserOutputId) ?? throw new KeyNotFoundException();
         }
