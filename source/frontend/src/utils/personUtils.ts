@@ -1,4 +1,5 @@
 import { MultiSelectOption } from '@/interfaces/MultiSelectOption';
+import { ApiGen_Concepts_Organization } from '@/models/api/generated/ApiGen_Concepts_Organization';
 import { ApiGen_Concepts_Person } from '@/models/api/generated/ApiGen_Concepts_Person';
 
 import { exists } from './utils';
@@ -7,6 +8,24 @@ export type IdSelector = 'O' | 'P';
 
 export function formatApiPersonNames(person: ApiGen_Concepts_Person | null | undefined): string {
   return formatNames([person?.firstName, person?.middleNames, person?.surname]);
+}
+
+export function formatApiPersonNamesWithStatus(
+  person: ApiGen_Concepts_Person | null | undefined,
+): string {
+  const name = formatApiPersonNames(person);
+  return person?.isDisabled ? `${name} (Disabled)` : name;
+}
+
+export function formatTeamMemberLabel(
+  person: ApiGen_Concepts_Person | null | undefined,
+  organization: ApiGen_Concepts_Organization | null | undefined,
+): string {
+  if (exists(person)) {
+    return formatApiPersonNamesWithStatus(person);
+  }
+  const name = organization?.name ?? '';
+  return organization?.isDisabled ? `${name} (Disabled)` : name;
 }
 
 export function formatNames(nameParts: Array<string | undefined | null>): string {

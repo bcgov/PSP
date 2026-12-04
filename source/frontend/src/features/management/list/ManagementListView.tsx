@@ -23,7 +23,7 @@ import { ApiGen_Concepts_ManagementFile } from '@/models/api/generated/ApiGen_Co
 import { Api_ManagementFilter } from '@/models/api/ManagementFilter';
 import { exists, formatGuid, mapLookupCode } from '@/utils';
 import { getUserRegionsOptions } from '@/utils/formUtils';
-import { formatApiPersonNames } from '@/utils/personUtils';
+import { formatTeamMemberLabel } from '@/utils/personUtils';
 
 import ManagementFilter from './ManagementFilter/ManagementFilter';
 import { ManagementSearchResults } from './ManagementSearchResults/ManagementSearchResults';
@@ -87,7 +87,7 @@ export const ManagementListView: React.FC<unknown> = () => {
     const arr = team ?? [];
     return arr.map<SelectOption>(t => ({
       value: t.personId ? `P-${t.personId}` : `O-${t.organizationId}`,
-      label: t.personId && t.person ? formatApiPersonNames(t.person) : t.organization?.name ?? '',
+      label: formatTeamMemberLabel(t.person, t.organization),
     }));
   }, [team]);
 
