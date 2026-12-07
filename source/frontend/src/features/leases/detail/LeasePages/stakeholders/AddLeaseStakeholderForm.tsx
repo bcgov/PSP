@@ -1,7 +1,6 @@
 import { Formik, FormikProps } from 'formik';
 import { FaPlus } from 'react-icons/fa';
 import { Prompt } from 'react-router';
-import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 
 import { SelectOption, TableSelect } from '@/components/common/form';
@@ -84,22 +83,6 @@ export const AddLeaseStakeholderForm: React.FunctionComponent<
           />
         }
       >
-        {!isPayableLease && (
-          <span>
-            Note: If the tenants you are trying to find were never added to the &quot;contact
-            list&quot; it will not show up. Please add them to the contact list{' '}
-            {<Link to="/contact/list">here</Link>}, then you will be able to see them on the
-            &quot;Add a Tenant&quot; list.
-          </span>
-        )}
-        {isPayableLease && (
-          <span>
-            Note: If the payees you are trying to find were never added to the &quot;contact
-            list&quot; it will not show up. Please add them to the contact list{' '}
-            {<Link to="/contact/list">here</Link>}, then you will be able to see them on the
-            &quot;Add a Payee&quot; list.
-          </span>
-        )}
         <Formik
           validationSchema={AddLeaseTenantYupSchema}
           onSubmit={values => {
