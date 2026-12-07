@@ -89,13 +89,11 @@ const PropertyActivityDetailsSubView: React.FunctionComponent<
         tooltip="Document the source of the request by entering the name of the person, organization or other entity from which the request has been received"
       ></PrimaryContactSelectorDetails>
       <SectionField label="External contacts" contentWidth={{ xs: 7 }}>
-        {props.activity.involvedParties?.map(contact => (
-          <>
-            <>{contact.person !== null && <ContactLink person={contact.person} />}</>
-            <>
-              {contact.organization !== null && <ContactLink organization={contact.organization} />}
-            </>
-          </>
+        {props.activity.involvedParties?.map(party => (
+          <React.Fragment key={party.id}>
+            <>{exists(party.person) && <ContactLink person={party.person} />}</>
+            <>{exists(party.organization) && <ContactLink organization={party.organization} />}</>
+          </React.Fragment>
         ))}
       </SectionField>
       <SectionField label="Service provider" contentWidth={{ xs: 7 }}>
