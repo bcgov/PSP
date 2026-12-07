@@ -4,10 +4,7 @@ export class PagedTable {
   readonly rows = this.table.locator('.tbody').getByRole('row');
   readonly size = this.page.getByTestId('input-page-size');
   readonly next = this.page.getByRole('button', { name: 'Next page', exact: true });
-  constructor(
-    private readonly page: Page,
-    readonly table: ReturnType<Page['getByTestId']>
-  ) {}
+  constructor(private readonly page: Page, readonly table: ReturnType<Page['getByTestId']>) {}
 
   async setSize(size: number) {
     await this.size.click();

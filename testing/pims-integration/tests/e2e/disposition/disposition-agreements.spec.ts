@@ -49,7 +49,7 @@ test('adds, cancels, edits and removes a test-owned Disposition agreement', asyn
   await expect(add).toBeVisible();
   await expect(edit).toHaveCount(0);
 
-  const fill = async (agreement: (typeof agreements)[number]) => {
+  const fill = async (agreement: typeof agreements[number]) => {
     await file.input('agreementStatusTypeCode').selectOption({ label: agreement.status });
     await file.input('agreementTypeCode').selectOption({ label: agreement.type });
     await file.input('legalSurveyPlanNum').fill(agreement.plan);
@@ -60,7 +60,7 @@ test('adds, cancels, edits and removes a test-owned Disposition agreement', asyn
     await file.input('noLaterThanDays').fill(agreement.days);
     await file.input('depositAmount').fill(agreement.deposit);
   };
-  const expectAgreement = async (index: number, agreement: (typeof agreements)[number]) => {
+  const expectAgreement = async (index: number, agreement: typeof agreements[number]) => {
     const section = page.locator('.form-section').filter({
       has: page.getByText(`Agreement ${index + 1}`, { exact: true }),
     });

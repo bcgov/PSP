@@ -203,7 +203,11 @@ export class ProjectDetailsPage {
       );
       await expect(this.fieldValue(container, 'Start Date')).toHaveText(displayDate(product.start));
       await expect(this.fieldValue(container, 'Cost estimate')).toHaveText(
-        `${amount} ${product.estimateDate ? `as of ${displayDate(product.estimateDate)}` : 'no estimate date entered'}`
+        `${amount} ${
+          product.estimateDate
+            ? `as of ${displayDate(product.estimateDate)}`
+            : 'no estimate date entered'
+        }`
       );
       await expect(this.fieldValue(container, 'Objectives')).toHaveText(
         product.objective || 'no objective entered'

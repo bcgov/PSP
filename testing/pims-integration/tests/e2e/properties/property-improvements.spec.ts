@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { PropertyDetailsPage, propertyDetailsRow } from '../../../pages/properties/property-details.page';
+import {
+  PropertyDetailsPage,
+  propertyDetailsRow,
+} from '../../../pages/properties/property-details.page';
 
 interface Improvement {
   name: string;

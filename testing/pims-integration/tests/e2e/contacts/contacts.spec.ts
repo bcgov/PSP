@@ -14,7 +14,7 @@ function searchColumns(kind: ContactKind, data: ContactData) {
   return [
     data.fields.firstName ?? '',
     data.fields.surname ?? '',
-    kind === 'Organization' ? summary(data) : (data.organization ?? ''),
+    kind === 'Organization' ? summary(data) : data.organization ?? '',
     data.methods.email?.find((method) => method.index === 0)?.value ?? '',
     mailing?.lines[0] ?? '',
     mailing?.city ?? '',
