@@ -18,6 +18,7 @@ async function uploadAndVerify(documents: ManagementDocumentsPage, filenames: st
     await documents.edit();
     await documents.fillMetadata(data);
     await documents.save();
+    await documents.open(filenames[index]);
     await documents.expectDetails(data);
     await documents.close();
   }
@@ -34,7 +35,7 @@ test('uploads, edits, sorts, filters and removes Management File documents', asy
   await create.goto();
   await create.setFileNameInput(name);
   await create.filePurposeInput.selectOption({ label: 'Utilities' });
-  await create.confirmButtonClick();
+  await create.saveNewFile();
   await expect(summary.fileDetailsTab).toBeVisible();
   const properties = new ManagementPropertiesPage(page);
   await properties.edit();
@@ -44,6 +45,7 @@ test('uploads, edits, sorts, filters and removes Management File documents', asy
 
   await page.getByRole('tab', { name: 'Documents', exact: true }).click();
   const documents = new ManagementDocumentsPage(page);
+  await documents.expectRelatedList('file');
   const filenames = managementDocuments.map((_, i) => `PSP-management-${id}-${i + 1}.txt`);
   await uploadAndVerify(documents, filenames);
   await documents.cancelStagedUpload();
@@ -72,6 +74,7 @@ test('uploads, edits, sorts, filters and removes Management File documents', asy
     .selectOption({ label: updatedManagementDocument.status });
   await documents.fillMetadata(updatedManagementDocument);
   await documents.save();
+  await documents.open(target);
   await documents.expectDetails(updatedManagementDocument);
   await documents.close();
 
@@ -138,7 +141,7 @@ test('uploads documents and persists metadata on a Management Activity', async (
   await create.goto();
   await create.setFileNameInput(`Automated Management File - Activity Documents ${id}`);
   await create.filePurposeInput.selectOption({ label: 'Encampments' });
-  await create.confirmButtonClick();
+  await create.saveNewFile();
   await expect(summary.fileDetailsTab).toBeVisible();
   const properties = new ManagementPropertiesPage(page);
   await properties.edit();
@@ -157,6 +160,7 @@ test('uploads documents and persists metadata on a Management Activity', async (
 
   const filenames = managementDocuments.map((_, i) => `PSP-activity-${id}-${i + 1}.txt`);
   const documents = new ManagementDocumentsPage(page);
+  await documents.expectRelatedList('activity');
   await uploadAndVerify(documents, filenames);
   await activities.close();
   await activities.row(utilityBills).getByTitle('property-activity view details').click();

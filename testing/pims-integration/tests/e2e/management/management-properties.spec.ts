@@ -26,7 +26,7 @@ test('links, disables and removes properties on a Management file', async ({
   await create.goto();
   await create.setFileNameInput(name);
   await create.filePurposeInput.selectOption({ label: 'Rail trails' });
-  await create.confirmButtonClick();
+  await create.saveNewFile();
   await expect(details.fileDetailsTab).toBeVisible();
 
   const properties = new ManagementPropertiesPage(page);
@@ -76,10 +76,11 @@ test('prevents removal of a parcel linked to a Management activity', async ({
   await create.goto();
   await create.setFileNameInput(name);
   await create.filePurposeInput.selectOption({ label: 'Rail trails' });
-  await create.confirmButtonClick();
+  await create.saveNewFile();
   await expect(details.fileDetailsTab).toBeVisible();
 
   const properties = new ManagementPropertiesPage(page);
+  const filePath = new URL(page.url()).pathname;
   await properties.edit();
   await properties.addProperties(parcels);
   await properties.save();
@@ -88,18 +89,28 @@ test('prevents removal of a parcel linked to a Management activity', async ({
   const activities = new ManagementActivitiesPage(page);
   await activities.add();
   await activities.selectProperty(parcel);
-  await activities.fillDetails({ ...investigation, description });
+  const linkedActivity = { ...investigation, description };
+  await activities.fillDetails(linkedActivity);
   await activities.save();
   await expect(page.getByText(description, { exact: true })).toBeVisible();
   await activities.close();
 
   await properties.edit();
   await properties.propertiesInFile.last().click();
-  const dialog = page.getByRole('dialog').filter({ hasText: 'Property with associations' });
-  await expect(dialog).toContainText('This property can not be removed from the file.');
-  await expect(dialog).toContainText(
-    'This property is related to one or more entities in the file'
-  );
+  await expect(properties.propertiesInFile).toHaveCount(2);
+  await create.confirmButtonClick();
+  await page
+    .getByRole('dialog')
+    .filter({ hasText: 'Confirm changes' })
+    .getByRole('button', { name: 'Save', exact: true })
+    .click();
+  const message = 'This property cannot be deleted as it is part of an activity in this file';
+  const dialog = page.getByRole('dialog').filter({ hasText: message });
+  await expect(dialog.getByText(message, { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(properties.propertiesInFile).toHaveCount(3);
+  await page.goto(filePath);
+  await expect(page.getByTestId(/^menu-item-property-\d+$/)).toContainText(displayedParcels);
+  await page.getByRole('tab', { name: 'Activities', exact: true }).click();
+  await expect(activities.row(linkedActivity)).toContainText(linkedActivity.status);
 });

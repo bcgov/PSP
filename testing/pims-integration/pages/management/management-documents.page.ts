@@ -39,6 +39,47 @@ export class ManagementDocumentsPage {
     ]) {
       await expect(control).toBeVisible();
     }
+    await this.expectColumns(this.table, []);
+  }
+
+  async expectRelatedList(kind: 'file' | 'activity') {
+    const section = this.page.getByTestId(
+      kind === 'file' ? 'adhoc-properties-documents-list' : 'document-activity-list'
+    );
+    await expect(section.getByRole('heading', { name: /Related Documents/ })).toBeVisible();
+    const list = new DocumentsListPage(this.page, section);
+    for (const control of [
+      list.refreshDocumentListButton,
+      list.documentTypesDropDownList,
+      list.documentStatusesDropDownList,
+      list.documentFileNameInput,
+      list.documentSearchButton,
+      list.documentSearchResetButton,
+    ]) {
+      await expect(control).toBeVisible();
+    }
+    await this.expectColumns(
+      section.getByTestId('documentsTable'),
+      kind === 'file'
+        ? ['Association', 'Association Type']
+        : ['Relationship Id', 'Relationship Type']
+    );
+  }
+
+  private async expectColumns(table: Locator, relationshipColumns: string[]) {
+    for (const title of [
+      ...relationshipColumns,
+      'Document type',
+      'Document name',
+      'Uploaded',
+      'Status',
+      'Actions',
+    ]) {
+      await expect(table.getByRole('columnheader', { name: title, exact: true })).toBeVisible();
+    }
+    for (const column of ['documentType', 'fileName', 'appCreateTimestamp', 'statusTypeCode']) {
+      await expect(table.getByTestId(`sort-column-${column}`)).toBeVisible();
+    }
   }
 
   async uploadAll(filenames: string[], documents: ManagementDocumentData[]) {
@@ -50,7 +91,7 @@ export class ManagementDocumentsPage {
       filenames.map((name) => ({
         name,
         mimeType: 'text/plain',
-        buffer: Buffer.from('Management migration test fixture'),
+        buffer: Buffer.from(`Management migration test fixture: ${name}`),
       }))
     );
     for (const [index, document] of documents.entries()) {
@@ -71,11 +112,14 @@ export class ManagementDocumentsPage {
   }
 
   async open(filename: string) {
-    const view = this.row(filename).getByTestId(/^document-view-button-/);
+    const row = this.row(filename);
+    const view = row.getByTestId(/^document-view-button-/);
+    const queueError = row.getByRole('img', { name: /error/i });
     await expect(async () => {
       await this.list.refreshDocumentListButton.click();
-      await expect(view).toBeVisible({ timeout: 2_000 });
+      await expect(view.or(queueError).first()).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 45_000 });
+    await expect(queueError, `Document processing failed for ${filename}`).toHaveCount(0);
     await view.click();
   }
 
@@ -92,12 +136,14 @@ export class ManagementDocumentsPage {
 
   async save() {
     await this.dialog.getByRole('button', { name: 'Yes', exact: true }).click();
-    await expect(this.dialog.locator('#input-documentTypeId')).toBeHidden();
+    await expect(this.dialog).toBeHidden();
   }
 
   async expectDetails(data: ManagementDocumentData) {
-    await expect(this.dialog.getByTestId('document-type')).toContainText(data.type);
-    await expect(this.dialog).toContainText(data.status);
+    const field = (label: string) =>
+      this.dialog.getByText(label, { exact: true }).locator('xpath=../following-sibling::div');
+    await expect(field('Document type:')).toHaveText(data.type);
+    await expect(field('Status:')).toHaveText(data.status);
     for (const value of Object.values(data.metadata)) {
       await expect(this.dialog).toContainText(value);
     }

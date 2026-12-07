@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { test, expect } from '../../../fixtures/management.fixtures';
 import { NotesListPage } from '../../../pages/notes/notes-list.page';
 import { ManagementListPage } from '../../../pages/management/management-list.page';
+import { ManagementPropertiesPage } from '../../../pages/management/management-properties.page';
 
 test('creates, edits and deletes notes on a Management file', async ({
   page,
@@ -13,8 +14,14 @@ test('creates, edits and deletes notes on a Management file', async ({
   await managementCreatePage.goto();
   await managementCreatePage.setFileNameInput(name);
   await managementCreatePage.filePurposeInput.selectOption({ label: 'Encampments' });
-  await managementCreatePage.confirmButtonClick();
+  await managementCreatePage.saveNewFile();
   await expect(managementSummaryPage.fileDetailsTab).toBeVisible();
+
+  const parcel = '027-928-837';
+  const properties = new ManagementPropertiesPage(page);
+  await properties.edit();
+  await properties.addProperties([{ type: 'PID', value: parcel }]);
+  await properties.save();
 
   const notes = new NotesListPage(page);
   await notes.navigateNotesTab();
@@ -86,6 +93,20 @@ test('creates, edits and deletes notes on a Management file', async ({
   await dialog.getByTestId('ok-modal-button').click();
   await expect(noteRow(replacement)).toHaveCount(0);
   await expect(notes.noteListTable.locator('.tbody').getByRole('row')).toHaveCount(11);
+
+  const parcelLink = page.getByTestId('menu-item-property-0');
+  await expect(parcelLink).toContainText(parcel);
+  await parcelLink.click();
+  await notes.navigateNotesTab();
+  const relatedNotes = page.getByTestId('management-notes-summary');
+  await expect(relatedNotes.getByText('Management File Notes', { exact: true })).toBeVisible();
+  const relatedRows = relatedNotes.getByRole('row').filter({
+    has: page.getByRole('link', { name: `M-${name}`, exact: true }),
+  });
+  await expect(
+    relatedRows.getByText(notesToCreate[notesToCreate.length - 1], { exact: true })
+  ).toBeVisible();
+  await expect(relatedRows.getByText(replacement, { exact: true })).toHaveCount(0);
 
   const list = new ManagementListPage(page, 'files');
   await list.goto();

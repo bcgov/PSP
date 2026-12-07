@@ -19,7 +19,7 @@ test('adds Management file activities and edits activity details, contacts and i
   await create.goto();
   await create.setFileNameInput(name);
   await create.filePurposeInput.selectOption({ label: 'Rail trails' });
-  await create.confirmButtonClick();
+  await create.saveNewFile();
   await expect(details.fileDetailsTab).toBeVisible();
 
   const properties = new ManagementPropertiesPage(page);
@@ -40,6 +40,7 @@ test('adds Management file activities and edits activity details, contacts and i
   const parcels = ['002-256-525', '90172682', '002-406-349'];
   for (const data of [investigation, landlordImprovements]) {
     await activities.add();
+    await activities.expectCreateForm(parcels.length);
     for (const parcel of parcels) {
       await activities.selectProperty(parcel);
     }

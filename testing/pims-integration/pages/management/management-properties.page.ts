@@ -40,16 +40,32 @@ export class ManagementPropertiesPage extends PropertiesFileSelectionPage {
           .last()
           .press('Enter', { timeout: 15_000 });
         await this.page.getByTestId('quick-info-more-options').click();
+        await this.page
+          .getByRole('button', { name: 'Add to Open File', exact: true })
+          .press('Enter', { timeout: 10_000 });
       } else {
         const result = panel
           .getByTestId('pmbc-search-results-section')
           .getByTestId('search-property-0');
-        await result.hover();
-        await result.getByRole('button', { name: 'More options', exact: true }).click();
+        await expect(
+          result,
+          `Expected a PMBC result for ${query.type} ${query.value}`
+        ).toBeVisible();
+        const toggle = result.getByRole('button', { name: 'More options', exact: true });
+        await expect(async () => {
+          await result.hover();
+          if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+            await toggle.click();
+          }
+          const action = result.getByRole('button', { name: 'Add to Open File', exact: true });
+          await expect(action).toBeVisible({ timeout: 2_000 });
+          await action.press('Enter', { timeout: 2_000 });
+        }).toPass({ timeout: 10_000 });
       }
-      await this.page.getByRole('button', { name: 'Add to Open File', exact: true }).click();
       const item = this.propertiesInFile.nth(index);
-      const warning = this.page.getByRole('dialog').filter({ hasText: 'Not inventory property' });
+      const warning = this.page.getByRole('dialog').filter({
+        hasText: /Not inventory property|already been added to one or more management files/i,
+      });
       await expect(item.or(warning).first()).toBeVisible();
       if (await warning.isVisible()) {
         await warning.getByTestId('ok-modal-button').click();

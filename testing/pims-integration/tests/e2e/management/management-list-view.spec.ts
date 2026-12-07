@@ -4,8 +4,18 @@ import { ManagementListPage } from '../../../pages/management/management-list.pa
 test('verifies Management Files list filters, sorting, paging and file content', async ({
   page,
   managementWithNoticeOfClaim,
+  managementSummaryPage,
 }) => {
   test.setTimeout(120_000);
+  await page.getByTitle('Edit management file', { exact: true }).click();
+  await page.locator('#input-fileStatusTypeCode').selectOption({ label: 'Draft' });
+  await page.locator('#input-legacyFileNum').fill(managementWithNoticeOfClaim.historicalReference);
+  await page.getByTestId('save-button').click();
+  await expect(managementSummaryPage.fileDetailsTab).toBeVisible();
+  await expect(page.getByTestId('management-status')).toHaveText('Draft');
+  await expect(page.getByTestId('management-legacy-file-number')).toHaveText(
+    managementWithNoticeOfClaim.historicalReference
+  );
   const list = new ManagementListPage(page, 'files');
   await list.goto();
   await expect(page.getByRole('heading', { name: 'Management Files' })).toBeVisible();
@@ -13,7 +23,6 @@ test('verifies Management Files list filters, sorting, paging and file content',
     '#input-searchBy',
     '#input-address',
     '#input-fileNameOrNumberOrReference',
-    '#typeahead-managementTeamMember',
     '#input-managementFileStatusCode',
     '#input-managementFilePurposeCode',
     '#input-projectNameOrNumber',
@@ -23,6 +32,7 @@ test('verifies Management Files list filters, sorting, paging and file content',
   ]) {
     await expect(page.locator(selector).first()).toBeVisible();
   }
+  await expect(page.getByPlaceholder('Team Member', { exact: true })).toBeVisible();
   for (const heading of [
     'Mgmt. file #',
     'File name',
@@ -45,6 +55,7 @@ test('verifies Management Files list filters, sorting, paging and file content',
   }
   await list.setPageSize(20);
   await expect(list.pageSize).toHaveValue('20');
+  await expect(list.rows.first()).toBeVisible();
   await expect.poll(() => list.rows.count()).toBeLessThanOrEqual(20);
 
   for (const [column, index] of [
@@ -62,14 +73,17 @@ test('verifies Management Files list filters, sorting, paging and file content',
   await list.expectNoMatchesForCancelledFile();
 
   await list.reset.click();
-  await list.status.selectOption({ label: 'Active' });
+  await list.status.selectOption({ label: 'Draft' });
   await list.searchByFile(managementWithNoticeOfClaim.fileName);
   await expect(list.rows).toHaveCount(1);
   const result = list.rows.first();
   await expect(result.getByRole('link')).toBeVisible();
   await expect(result.getByRole('cell').nth(1)).toHaveText(managementWithNoticeOfClaim.fileName);
+  await expect(result.getByRole('cell').nth(3)).toHaveText(
+    managementWithNoticeOfClaim.historicalReference
+  );
   await expect(result.getByRole('cell').nth(5)).toHaveText(/agricult/i);
-  await expect(result.getByRole('cell').last()).toHaveText('Active', { ignoreCase: true });
+  await expect(result.getByRole('cell').last()).toHaveText('Draft', { ignoreCase: true });
 });
 
 test('verifies Management Activities list filters, sorting and paging', async ({ page }) => {

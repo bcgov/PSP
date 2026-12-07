@@ -6,7 +6,7 @@ export interface ManagementDocumentData {
 
 export const managementDocuments: ManagementDocumentData[] = [
   {
-    type: 'Certificate of Compliance',
+    type: 'Certificate of compliance',
     status: 'Draft',
     metadata: { SHORT_DESCRIPTOR: 'Create automatic document in a Management File Tab' },
   },
@@ -47,7 +47,7 @@ export const managementDocuments: ManagementDocumentData[] = [
 ];
 
 export const updatedManagementDocument: ManagementDocumentData = {
-  type: 'MoTI plan',
+  type: 'MoTT plan',
   status: 'Cancelled',
   metadata: {
     LEGAL_SURVEY_PLAN_NUMBER: 'HJ9KK0',

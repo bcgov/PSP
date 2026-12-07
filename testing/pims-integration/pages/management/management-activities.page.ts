@@ -20,6 +20,31 @@ export class ManagementActivitiesPage {
     await this.page.getByTestId('add-activity-button').click();
   }
 
+  async expectCreateForm(propertyCount: number) {
+    await expect(this.properties.getByRole('checkbox')).toHaveCount(propertyCount);
+    for (const field of [
+      '#input-activityTypeCode',
+      '#multiselect-activitySubtypeCodes_input',
+      '#input-activityStatusCode',
+      '#datepicker-requestedDate',
+      '#datepicker-completionDate',
+      '#input-description',
+      '#input-pretaxAmount',
+      '#input-gstAmount',
+      '#input-pstAmount',
+      '#input-totalAmount',
+    ]) {
+      await expect(this.page.locator(field)).toBeVisible();
+    }
+    for (const action of [
+      'ministry-contacts-add-link',
+      'external-contacts-add-link',
+      'add-invoice-button',
+    ]) {
+      await expect(this.page.getByTestId(action)).toBeVisible();
+    }
+  }
+
   async selectProperty(parcel: string, selected = true) {
     await this.properties
       .getByRole('row')
@@ -52,12 +77,26 @@ export class ManagementActivitiesPage {
     const picker = this.page.getByRole('dialog').filter({ hasText: 'Select Contact' });
     await picker.getByPlaceholder('Name', { exact: true }).fill(name);
     await picker.locator('#search-button').click();
-    await picker
+    const displayNames: Record<string, string> = {
+      'Albert Elmar Klimmer': 'Albert Klimmer',
+      'Chow Yung-Heng Henry': 'Chow Henry',
+      'April Holly Funk': 'April Funk',
+      'YU CHIEN WU': 'YU WU',
+    };
+    const words = name.split(' ');
+    const shortName = [words[0], words[words.length - 1]].join(' ');
+    const names = [name, displayNames[name] ?? shortName].map((value) =>
+      value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    );
+    const resultName = new RegExp(`^(?:${names.join('|')})$`, 'i');
+    const contact = picker
       .getByTestId('contactsTable')
       .getByRole('row')
-      .filter({ hasText: name })
-      .getByRole('radio')
-      .check();
+      .filter({ has: this.page.getByRole('cell', { name: resultName, exact: true }) })
+      .first()
+      .getByRole('radio');
+    await expect(contact, `Contact search should find ${name}`).toBeVisible();
+    await contact.check();
     await picker.getByRole('button', { name: 'Select', exact: true }).click();
   }
 
@@ -117,7 +156,9 @@ export class ManagementActivitiesPage {
       await field('invoiceNum').fill(invoice.number);
       await this.setDate(`[id="datepicker-invoices.${index}.invoiceDateTime"]`, invoice.date);
       await field('description').fill(invoice.description);
-      await field('pretaxAmount').fill(String(invoice.pretax));
+      const pretax = field('pretaxAmount');
+      await pretax.fill(invoice.pretax.toFixed(2), { timeout: 15_000 });
+      await expect(pretax).toHaveValue(money(invoice.pretax));
       await field('isPstRequired').selectOption({ label: invoice.pst ? 'Yes' : 'No' });
       await expect(field('gstAmount')).toHaveValue(money(invoice.gst));
       await expect(field('pstAmount')).toHaveValue(money(invoice.pst));
@@ -126,6 +167,11 @@ export class ManagementActivitiesPage {
   }
 
   async save(externalContactCount = 0) {
+    const fields = await this.page.locator('input[id^="input-involvedParties["][id$=".id"]').all();
+    const contactIds = (await Promise.all(fields.map((field) => field.inputValue()))).filter(
+      Boolean
+    );
+    expect(contactIds).toHaveLength(externalContactCount);
     const [response] = await Promise.all([
       this.page.waitForResponse((res) => {
         const request = res.request();
@@ -139,8 +185,13 @@ export class ManagementActivitiesPage {
       this.page.getByRole('button', { name: 'Save', exact: true }).click(),
     ]);
     expect(response.ok()).toBe(true);
-    const saved: { involvedParties: unknown[] | null } = await response.json();
-    expect(saved.involvedParties ?? []).toHaveLength(externalContactCount);
+    const saved: {
+      involvedParties: { personId: number | null; organizationId: number | null }[] | null;
+    } = await response.json();
+    const savedIds = (saved.involvedParties ?? []).map((party) =>
+      party.personId === null ? `O${party.organizationId}` : `P${party.personId}`
+    );
+    expect(savedIds.sort()).toEqual(contactIds.sort());
     await expect(this.page.getByText('File Activity', { exact: true })).toBeVisible();
   }
 
@@ -170,6 +221,26 @@ export class ManagementActivitiesPage {
     ]) {
       await expect(this.page.getByText(text, { exact: true }).last()).toBeVisible();
     }
+    const details = this.page.locator('.form-section').filter({
+      has: this.page.getByRole('heading', { name: 'Activity Details', exact: true }),
+    });
+    await expect(this.fieldValue(details, 'Commencement')).toHaveText(
+      formatDate(data.commencement)
+    );
+    await expect(this.fieldValue(details, 'Completion')).toHaveText(
+      data.completion ? formatDate(data.completion) : ''
+    );
+    const totals = this.page.locator('.form-section').filter({
+      has: this.page.getByRole('heading', { name: 'Invoices Total', exact: true }),
+    });
+    for (const [label, key] of [
+      ['Total (before tax)', 'pretax'],
+      ['GST amount', 'gst'],
+      ['PST amount', 'pst'],
+      ['Total amount', 'total'],
+    ] as const) {
+      await expect(this.fieldValue(totals, label)).toHaveText(money(data.totals[key]));
+    }
     for (const invoice of data.invoices) {
       const header = this.page.locator('h2').filter({ hasText: invoice.description });
       await expect(header).toContainText(money(invoice.total));
@@ -179,6 +250,16 @@ export class ManagementActivitiesPage {
       await expect(section.getByText(invoice.description, { exact: true })).toBeVisible();
     }
   }
+
+  private fieldValue(section: Locator, label: string) {
+    return section
+      .getByText(`${label}:`, { exact: true })
+      .locator('xpath=../following-sibling::div');
+  }
+}
+
+function formatDate(value: string): string {
+  return value.replace(/^(\w+ )0(\d)/, '$1$2');
 }
 
 function money(value: number): string {

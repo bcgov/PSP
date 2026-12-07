@@ -157,13 +157,13 @@ const UpdateOrganization: React.FC<FormikProps<IEditableOrganizationForm>> = ({
                   )}
               </SectionField>
             </Section>
-            <Section header="Mailing Address" isCollapsable initiallyExpanded>
+            <Section header="Mailing address" isCollapsable initiallyExpanded>
               <Address namespace="mailingAddress" />
             </Section>
-            <Section header="Property Address" isCollapsable initiallyExpanded>
+            <Section header="Property address" isCollapsable initiallyExpanded>
               <Address namespace="propertyAddress" />
             </Section>
-            <Section header="Billing Address" isCollapsable initiallyExpanded>
+            <Section header="Billing address" isCollapsable initiallyExpanded>
               <Address namespace="billingAddress" />
             </Section>
             <Section header="Comments">

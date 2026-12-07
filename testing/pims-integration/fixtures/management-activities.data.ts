@@ -20,6 +20,7 @@ export interface ManagementActivityData {
   externalContacts: string[];
   serviceProvider: string;
   invoices: ActivityInvoiceData[];
+  totals: Pick<ActivityInvoiceData, 'pretax' | 'gst' | 'pst' | 'total'>;
 }
 
 export const investigation: ManagementActivityData = {
@@ -32,6 +33,7 @@ export const investigation: ManagementActivityData = {
   requestor: 'Lily Victoria Pannell',
   externalContacts: ['6088856 CANADA INC.', 'ABHA BALDEO', 'Adolf Max Eishelberger'],
   serviceProvider: 'Yvonne Havener',
+  totals: { pretax: 15087211.7, gst: 754360.59, pst: 1056093.91, total: 16897666.2 },
   invoices: [
     {
       number: '0000-001',
@@ -74,6 +76,7 @@ export const landlordImprovements: ManagementActivityData = {
   requestor: 'David H Demitor',
   externalContacts: ['ALBERT SYLVESTER RICHMOND', 'Alfred Garnette Pancake', 'Andrea Krenn'],
   serviceProvider: 'Yoshiko Ito',
+  totals: { pretax: 1830, gst: 91.5, pst: 3.5, total: 1925 },
   invoices: [
     {
       number: '8989-000',
@@ -106,6 +109,7 @@ export const utilityBills: ManagementActivityData = {
   requestor: 'Chien Hsin Yue',
   externalContacts: ['April Holly Funk'],
   serviceProvider: 'YU CHIEN WU',
+  totals: { pretax: 127.9, gst: 6.4, pst: 0, total: 134.3 },
   invoices: [
     {
       number: '7800-00098',

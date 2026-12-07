@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { Locator } from '@playwright/test';
 import { test, expect } from '../../../fixtures/management.fixtures';
 import {
   draftManagementDetails,
@@ -7,6 +8,16 @@ import {
 } from '../../../fixtures/management-details.data';
 import { ManagementListPage } from '../../../pages/management/management-list.page';
 import { NotesListPage } from '../../../pages/notes/notes-list.page';
+
+async function setPrimaryContact(select: Locator, assigned: Locator, name: string) {
+  await expect(select.or(assigned).first()).toBeVisible();
+  if (await select.isVisible()) {
+    await select.selectOption({ label: name });
+    await expect(select.locator('option:checked')).toHaveText(name);
+    return;
+  }
+  await expect(assigned).toBeVisible();
+}
 
 test('creates, cancels and saves changes to Management File details', async ({
   page,
@@ -35,7 +46,7 @@ test('creates, cancels and saves changes to Management File details', async ({
   await expect(page.getByTestId('add-team-member')).toBeVisible();
   await create.setFileNameInput(name);
   await create.filePurposeInput.selectOption({ label: draftManagementDetails.purpose });
-  await create.confirmButtonClick();
+  await create.saveNewFile();
   await expect(details.fileDetailsTab).toBeVisible();
 
   const edit = page.getByTitle('Edit management file', { exact: true });
@@ -50,8 +61,13 @@ test('creates, cancels and saves changes to Management File details', async ({
     await edit.click();
     await expect(page.getByText('Responsible payer:', { exact: true })).toBeVisible();
     await page.locator('#input-fileStatusTypeCode').selectOption({ label: data.status });
-    await page.locator('#typeahead-project').fill(data.projectCode);
-    await page.getByRole('option').filter({ hasText: data.projectCode }).click();
+    await page.locator('#typeahead-project').fill(data.projectName);
+    const project = page.getByRole('option').filter({ hasText: data.projectCode });
+    await expect(
+      project,
+      `Project lookup should find ${data.projectCode} ${data.projectName}`
+    ).toBeVisible();
+    await project.click();
     await page.locator('#input-productId').selectOption({ label: data.product });
     await page.locator('#input-fundingTypeCode').selectOption({ label: data.funding });
     await create.setFileNameInput(fileName);
@@ -79,14 +95,15 @@ test('creates, cancels and saves changes to Management File details', async ({
       await picker
         .getByTestId('contactsTable')
         .getByRole('row')
-        .filter({ hasText: member.contact })
+        .filter({ has: page.getByRole('cell', { name: member.contact, exact: true }) })
+        .first()
         .getByRole('radio')
         .check();
       await picker.getByRole('button', { name: 'Select', exact: true }).click();
       for (const primaryContact of [member.primaryContact].filter((value) => value !== undefined)) {
-        await page
-          .locator(`[id="input-team.${index}.primaryContactId"]`)
-          .selectOption({ label: primaryContact });
+        const select = page.locator(`[id="input-team.${index}.primaryContactId"]`);
+        const assigned = page.getByText(primaryContact, { exact: true });
+        await setPrimaryContact(select, assigned, primaryContact);
       }
     }
     await create.setNoticeOfClaimReceivedDateInput(data.date);
@@ -95,6 +112,15 @@ test('creates, cancels and saves changes to Management File details', async ({
   };
 
   const expectDetails = async (data: ManagementDetailsData, fileName: string) => {
+    const header = page.getByTestId('mgmt-file-header');
+    await expect(header.getByTestId('mgmt-fileId')).toHaveText(fileNumber);
+    await expect(header.getByTestId('mgmt-file-name')).toHaveText(fileName);
+    await expect(header.getByTestId('mgmt-file-project')).toContainText(data.projectCode);
+    await expect(header.getByTestId('mgmt-file-product')).toHaveText(/\S/);
+    for (const label of ['Created:', 'Updated:']) {
+      const audit = header.getByText(label, { exact: true }).locator('..');
+      await expect(audit).toContainText(/\d{4}\s+by\s+\S/);
+    }
     for (const [field, value] of Object.entries({
       status: data.status,
       'file-name': fileName,
