@@ -31,7 +31,7 @@ import { ApiGen_Concepts_DispositionFile } from '@/models/api/generated/ApiGen_C
 import { exists, formatGuid, generateMultiSortCriteria, mapLookupCode } from '@/utils';
 import { toFilteredApiPaginateParams } from '@/utils/CommonFunctions';
 import { getUserRegionsOptions } from '@/utils/formUtils';
-import { formatApiPersonNames } from '@/utils/personUtils';
+import { formatTeamMemberLabel, sortDisabledTeamMembersLast } from '@/utils/personUtils';
 
 import { useDispositionFileExport } from '../hooks/useDispositionFileExport';
 import DispositionFilter from './DispositionFilter/DispositionFilter';
@@ -128,10 +128,10 @@ export const DispositionListView: React.FC<unknown> = () => {
   }, [setFilter, userRegionsOptions]);
 
   const dispositionTeamOptions = React.useMemo<SelectOption[]>(() => {
-    const arr = team || [];
+    const arr = sortDisabledTeamMembersLast(team || []);
     return arr.map<SelectOption>(t => ({
       value: t.personId ? `P-${t.personId}` : `O-${t.organizationId}`,
-      label: t.personId && t.person ? formatApiPersonNames(t.person) : t.organization?.name ?? '',
+      label: formatTeamMemberLabel(t.person, t.organization),
     }));
   }, [team]);
 
