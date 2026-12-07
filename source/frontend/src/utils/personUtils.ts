@@ -28,6 +28,22 @@ export function formatTeamMemberLabel(
   return organization?.isDisabled ? `${name} (Disabled)` : name;
 }
 
+interface TeamMemberLike {
+  person?: ApiGen_Concepts_Person | null;
+  organization?: ApiGen_Concepts_Organization | null;
+}
+
+const isTeamMemberDisabled = (member: TeamMemberLike): boolean =>
+  exists(member.person)
+    ? member.person.isDisabled === true
+    : member.organization?.isDisabled === true;
+
+export function sortDisabledTeamMembersLast<T extends TeamMemberLike>(members: T[]): T[] {
+  return [...members].sort(
+    (a, b) => Number(isTeamMemberDisabled(a)) - Number(isTeamMemberDisabled(b)),
+  );
+}
+
 export function formatNames(nameParts: Array<string | undefined | null>): string {
   return nameParts.filter(n => exists(n) && n.trim() !== '').join(' ');
 }
