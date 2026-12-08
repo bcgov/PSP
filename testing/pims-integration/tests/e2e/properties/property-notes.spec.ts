@@ -1,26 +1,19 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { NotesListPage } from '../../../pages/notes/notes-list.page';
+import {
+  PropertyDetailsPage,
+  propertyDetailsRow,
+} from '../../../pages/properties/property-details.page';
 
 test('creates, edits and deletes its own Property notes and follows related note links', async ({
   page,
 }) => {
   test.setTimeout(120_000);
   // Properties row 3; Notes rows 13 and 14.
-  await page.goto('/properties/list');
-  await page.locator('#input-searchBy').selectOption({ label: 'PID' });
-  await page.getByPlaceholder('Enter a PID').fill('006-482-473');
-  await page.locator('#search-button').click();
-  const property = page
-    .getByTestId('propertiesTable')
-    .getByRole('row')
-    .filter({
-      has: page.getByRole('cell', { name: '006-482-473', exact: true }),
-    });
-  await property.getByTestId('view-prop-tab').click();
-  for (const tab of ['Title', 'Value', 'Property Details']) {
-    await page.getByRole('tab', { name: tab, exact: true }).click();
-  }
+  const property = new PropertyDetailsPage(page);
+  await property.openFromList(propertyDetailsRow.pid);
+  await property.review();
   const notes = new NotesListPage(page);
   await notes.navigateNotesTab();
   for (const control of [
@@ -111,4 +104,5 @@ test('creates, edits and deletes its own Property notes and follows related note
     related.getByRole('link').click(),
   ]);
   await expect(linkedProperty.getByRole('tab', { name: 'Notes', exact: true })).toBeVisible();
+  await new PropertyDetailsPage(linkedProperty).expectSaved();
 });

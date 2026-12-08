@@ -87,26 +87,68 @@ async function fillAgreement(page: Page, lease: LeaseCreatePage, data: LeaseCase
 
 async function saveLease(page: Page, lease: LeaseCreatePage, requestMethod: 'POST' | 'PUT') {
   const dialog = page.getByRole('dialog').filter({ hasText: 'Confirm status change' });
-  const [response] = await Promise.all([
-    page.waitForResponse(
-      (res) =>
-        res.request().method() === requestMethod &&
-        /\/leases(?:\/\d+)?$/.test(new URL(res.url()).pathname)
-    ),
-    (async () => {
-      await lease.leaseSaveBtn.click();
-      await expect(lease.leaseSaveBtn.or(dialog).first()).toBeVisible();
-      if (await dialog.isVisible()) {
-        await expect(dialog).toContainText(
-          'If you save it, only the administrator can turn it back on.'
-        );
-        await expect(dialog).toContainText('Do you want to acknowledge and proceed?');
-        await dialog.getByTestId('ok-modal-button').click();
-      }
-    })(),
+  const saved = page.waitForResponse(
+    (res) =>
+      res.request().method() === requestMethod &&
+      /\/leases(?:\/\d+)?$/.test(new URL(res.url()).pathname)
+  );
+  await lease.leaseSaveBtn.click();
+  const outcome = await Promise.race([
+    saved.then(() => 'saved'),
+    dialog.waitFor({ state: 'visible' }).then(() => 'confirm'),
   ]);
+  if (outcome === 'confirm') {
+    await expect(dialog).toContainText(
+      'If you save it, only the administrator can turn it back on.'
+    );
+    await expect(dialog).toContainText('Do you want to acknowledge and proceed?');
+    await dialog.getByTestId('ok-modal-button').click();
+  }
+  const response = await saved;
   expect(response.ok(), `Lease save returned HTTP ${response.status()}`).toBeTruthy();
   await expect(lease.leaseSaveBtn).toBeHidden();
+}
+
+async function expectAgreement(page: Page, data: LeaseCase) {
+  const section = (name: string) =>
+    page.locator('.form-section').filter({
+      has: page.getByRole('heading', { name, exact: true }),
+    });
+  const value = (name: string, label: string) =>
+    section(name)
+      .getByText(`${label}:`, { exact: true })
+      .locator('xpath=../following-sibling::div');
+  for (const [label, text] of [
+    ['Status', data.status],
+    ['Account type', 'Receivable'],
+    ['Commencement', data.start],
+    ['Expiry', data.expiry],
+    ['Termination date', data.termination],
+    ['Termination reason', data.termination ? data.reason : undefined],
+    ['Cancellation reason', data.termination ? undefined : data.reason],
+  ]) {
+    if (text) {
+      await expect(value('Original Agreement', label!)).toHaveText(text);
+    }
+  }
+  for (const [label, text] of [
+    ['Program', 'MoTT Use'],
+    ['Type', 'Indemnity letter'],
+    ['Purpose(s)', 'BC Ferries'],
+  ]) {
+    await expect(value('Administration', label)).toHaveText(text);
+  }
+  for (const label of ['Ministry project', 'Product', 'Expiry']) {
+    await expect(value('Original Agreement', label)).toBeVisible();
+  }
+  for (const label of ['Initiator', 'Responsibility', 'Effective date', 'MOTT contact']) {
+    await expect(value('Administration', label)).toBeVisible();
+  }
+  for (const label of ['Public benefit', 'Financial gain']) {
+    await expect(value('Fee Determination', label)).toHaveText('Unknown');
+  }
+  await expect(page.getByTestId('suggestedFee')).toHaveText('Unknown');
+  await expect(page.getByRole('heading', { name: 'Renewal Options', exact: true })).toBeVisible();
 }
 
 async function addParcel(page: Page, pid: string) {
@@ -164,15 +206,7 @@ for (const data of cases) {
     await page.locator('#input-isPublicBenefit').selectOption({ label: 'Unknown' });
     await page.locator('#input-isFinancialGain').selectOption({ label: 'Unknown' });
     await saveLease(page, lease, 'PUT');
-    const agreement = page.locator('.form-section').filter({
-      has: page.getByRole('heading', { name: 'Original Agreement', exact: true }),
-    });
-    await expect(agreement).toContainText(data.status);
-    await expect(agreement).toContainText('Receivable');
-    await expect(agreement).toContainText(data.start);
-    await expect(agreement).toContainText(data.expiry ?? '');
-    await expect(agreement).toContainText(data.termination ?? '');
-    await expect(agreement).toContainText(data.reason ?? '');
+    await expectAgreement(page, data);
     await addParcel(page, pid);
 
     await new PropertyDetailsPage(page).openFromList(pid);

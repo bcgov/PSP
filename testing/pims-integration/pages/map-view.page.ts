@@ -21,4 +21,19 @@ export class MapViewPage extends LayoutPage {
   async searchPropertiesPanelToggle() {
     await this.searchPropertiesButton.click();
   }
+
+  async openPmbcParcelAction(pid: string, action: string) {
+    await this.goto();
+    await this.searchPropertiesPanelToggle();
+    const panel = this.searchPropertiesPanel;
+    await panel.locator('#input-searchBy').selectOption({ label: 'PID' });
+    await panel.getByPlaceholder('Enter a PID').fill(pid);
+    await panel.locator('#search-button').click();
+    const result = panel
+      .getByTestId('pmbc-search-results-section')
+      .getByTestId('search-property-0');
+    await result.hover();
+    await result.getByRole('button', { name: 'More options', exact: true }).click();
+    await result.getByRole('button', { name: action, exact: true }).click();
+  }
 }

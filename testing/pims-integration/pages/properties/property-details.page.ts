@@ -91,6 +91,13 @@ export class PropertyDetailsPage {
     for (const unit of ['sq. metres', 'hectares', 'sq. feet', 'acres']) {
       await expect(this.field('Area').getByText(unit, { exact: true })).toBeVisible();
     }
+    const volume = this.field('Volume');
+    if (await volume.isVisible()) {
+      await expect(this.field('Type')).toBeVisible();
+      for (const unit of ['metres3', 'feet3']) {
+        await expect(volume.getByText(unit, { exact: true })).toBeVisible();
+      }
+    }
     const firstNations = this.section('First Nations Information');
     if (await firstNations.isVisible()) {
       await expect(this.field('Band name')).toBeVisible();
@@ -114,7 +121,7 @@ export class PropertyDetailsPage {
         .getByText('Historical file #:', { exact: true })
         .locator('xpath=../following-sibling::div')
     ).toBeVisible();
-    await expect(this.page.getByTitle(/zoom/i).first()).toBeVisible();
+    await expect(this.page.getByTitle('Fit boundaries', { exact: true })).toBeVisible();
     await expect(this.page.getByTitle('Edit property details', { exact: true })).toBeVisible();
     await this.expectLayout();
     const address = this.section('Property Address');
@@ -158,20 +165,15 @@ export class PropertyDetailsPage {
   }
 
   section(name: string) {
-    return this.page
-      .getByRole('tabpanel')
-      .filter({ visible: true })
-      .locator('.form-section')
-      .filter({
-        has: this.page.getByRole('heading', { name, exact: true }),
-      });
+    return this.page.locator('.form-section:visible').filter({
+      has: this.page.getByRole('heading', { name, exact: true }),
+    });
   }
 
   field(label: string) {
     return this.page
-      .getByRole('tabpanel')
-      .filter({ visible: true })
       .getByText(`${label}:`, { exact: true })
+      .filter({ visible: true })
       .locator('xpath=../following-sibling::div');
   }
 }
