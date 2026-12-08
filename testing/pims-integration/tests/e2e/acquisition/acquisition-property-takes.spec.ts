@@ -14,7 +14,7 @@ const questions = [
   ['isThereSurplus', 'Is there a Surplus?'],
 ] as const;
 
-type Take = (typeof acquisitionTakes)[number];
+type Take = typeof acquisitionTakes[number];
 
 async function fillTake(page: Page, data: Take) {
   for (const [field, value] of [

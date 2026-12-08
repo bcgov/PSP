@@ -3,7 +3,7 @@ import { leaseConsultations } from '../../../fixtures/lease-consultations.data';
 import { createWorkbookLease, expectLeaseListed } from '../../../pages/leases/lease-workflow';
 import { selectContact } from '../../../pages/layout/select-contact';
 
-type Consultation = (typeof leaseConsultations)[number];
+type Consultation = typeof leaseConsultations[number];
 
 async function fillConsultation(page: Page, data: Consultation) {
   await page.locator('#input-consultationTypeCode').selectOption({ label: data.type });

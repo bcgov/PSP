@@ -3,7 +3,7 @@ import { leaseDeposits } from '../../../fixtures/lease-deposits.data';
 import { createWorkbookLease, expectLeaseListed } from '../../../pages/leases/lease-workflow';
 import { selectContact } from '../../../pages/layout/select-contact';
 
-type Deposit = (typeof leaseDeposits)[number];
+type Deposit = typeof leaseDeposits[number];
 const money = (value: string) =>
   new Intl.NumberFormat('en-CA', {
     style: 'currency',

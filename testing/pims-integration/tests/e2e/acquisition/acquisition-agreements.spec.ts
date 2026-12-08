@@ -8,7 +8,7 @@ import {
 } from '../../../pages/disposition/disposition.page';
 import { dispositionMoney } from '../../../pages/disposition/disposition-sales.page';
 
-type Agreement = (typeof acquisitionAgreements)[number];
+type Agreement = typeof acquisitionAgreements[number];
 
 async function fillAgreement(page: Page, agreement: Agreement) {
   const form = new DispositionPage(page);
