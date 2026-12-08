@@ -25,7 +25,7 @@ import { ApiGen_Concepts_AcquisitionFile } from '@/models/api/generated/ApiGen_C
 import { toFilteredApiPaginateParams } from '@/utils/CommonFunctions';
 import { getUserRegionsOptions } from '@/utils/formUtils';
 import { mapLookupCode } from '@/utils/mapLookupCode';
-import { formatApiPersonNames } from '@/utils/personUtils';
+import { formatTeamMemberLabel, sortDisabledTeamMembersLast } from '@/utils/personUtils';
 import { exists, formatGuid, generateMultiSortCriteria } from '@/utils/utils';
 
 import { useAcquisitionFileExport } from '../hooks/useAcquisitionFileExport';
@@ -114,9 +114,9 @@ export const AcquisitionListView: React.FunctionComponent<
 
   const acquisitionTeamOptions = useMemo(() => {
     if (exists(team)) {
-      return team?.map<MultiSelectOption>(x => ({
+      return sortDisabledTeamMembersLast(team).map<MultiSelectOption>(x => ({
         id: x.personId ? `P-${x.personId}` : `O-${x.organizationId}`,
-        text: x.personId ? formatApiPersonNames(x.person) : x.organization?.name ?? '',
+        text: formatTeamMemberLabel(x.person, x.organization),
       }));
     } else {
       return [];
