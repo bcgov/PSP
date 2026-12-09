@@ -331,15 +331,6 @@ exports[`AddLeaseTenantForm component > renders as expected 1`] = `
       <div
         class="collapse show"
       >
-        <span>
-          Note: If the tenants you are trying to find were never added to the "contact list" it will not show up. Please add them to the contact list 
-          <a
-            href="/contact/list"
-          >
-            here
-          </a>
-          , then you will be able to see them on the "Add a Tenant" list.
-        </span>
         <div
           class="c6"
         >

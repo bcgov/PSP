@@ -23,7 +23,7 @@ import { MultiSelectOption } from '@/interfaces/MultiSelectOption';
 import { ApiGen_Concepts_Lease } from '@/models/api/generated/ApiGen_Concepts_Lease';
 import { exists, formatGuid, generateMultiSortCriteria } from '@/utils';
 import { toFilteredApiPaginateParams } from '@/utils/CommonFunctions';
-import { formatApiPersonNames } from '@/utils/personUtils';
+import { formatTeamMemberLabel, sortDisabledTeamMembersLast } from '@/utils/personUtils';
 
 import { useLeaseExport } from '../hooks/useLeaseExport';
 import { ILeaseFilter } from '../interfaces';
@@ -81,9 +81,9 @@ export const LeaseListView: React.FunctionComponent<React.PropsWithChildren<unkn
 
   const leaseTeamOptions = useMemo(() => {
     if (exists(leaseTeam)) {
-      return leaseTeam?.map<MultiSelectOption>(x => ({
+      return sortDisabledTeamMembersLast(leaseTeam).map<MultiSelectOption>(x => ({
         id: x.personId ? `P-${x.personId}` : `O-${x.organizationId}`,
-        text: x.personId ? formatApiPersonNames(x.person) : x.organization?.name ?? '',
+        text: formatTeamMemberLabel(x.person, x.organization),
       }));
     } else {
       return [];
