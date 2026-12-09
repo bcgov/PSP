@@ -9,10 +9,11 @@ const csprojLoc = './source/backend/api/Pims.Api.csproj';
  * The script will default to a DRY RUN to avoid unintended changes; run with '--apply' to execute the changes.
  *
  * NOTE:
- * To print the next version without releasing anything, add the '--release-version' flag.
+ * To print the next version without changing anything, add the '--print-next-version' flag.
+ * It writes only the bare version number (e.g. 6.11.0.7) to stdout, so it is safe to capture in scripts.
  *
  * USAGE:
- * node ./build/bump-version.js [<new-version> | --major | --minor | --patch | --build] [--apply] [--print-version]
+ * node ./build/bump-version.js [<new-version> | --major | --minor | --patch | --build] [--apply] [--print-next-version]
  *
  */
 
@@ -30,6 +31,12 @@ function run(args) {
   const version = packageJson.version;
 
   let [newVersion, assemblyVersion] = bumpVersion(releaseType, version);
+
+  // only print the next version number (no logging, no file changes)
+  if (args.includes('--print-next-version')) {
+    process.stdout.write(newVersion);
+    return;
+  }
 
   // bump version numbers
   if (!IS_DRY_RUN) {
