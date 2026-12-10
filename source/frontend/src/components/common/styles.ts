@@ -10,6 +10,12 @@ import { Scrollable as ScrollableBase } from '@/components/common/Scrollable/Scr
 import { Button } from './buttons';
 import { Form } from './form';
 
+export const FormattedText = styled.div`
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+`;
+
 export const LeftAlignDiv = styled.div`
   text-align: left;
 `;

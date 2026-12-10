@@ -393,6 +393,12 @@ exports[`Contact PersonView component > renders as expected 1`] = `
   border-radius: 0.5rem;
 }
 
+.c2 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .c1 {
   color: var(--theme-blue-100);
   font-family: 'BCSans-Bold';
@@ -422,7 +428,11 @@ exports[`Contact PersonView component > renders as expected 1`] = `
         >
           <div
             data-testid="contact-person-comment"
-          />
+          >
+            <p
+              class="c2"
+            />
+          </div>
         </div>
       </div>
     </div>

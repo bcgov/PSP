@@ -15,6 +15,7 @@ import {
   StyledSubtleText,
   StyledSummarySection,
 } from '@/components/common/Section/SectionStyles';
+import { FormattedText } from '@/components/common/styles';
 import TooltipIcon from '@/components/common/TooltipIcon';
 import AreaContainer from '@/components/measurements/AreaContainer';
 import VolumeContainer from '@/components/measurements/VolumeContainer';
@@ -116,7 +117,9 @@ export const PropertyDetailsTabView: React.FunctionComponent<IPropertyDetailsTab
       </Section>
 
       <Section header="Property Attributes">
-        <SectionField label="Legal description">{property?.landLegalDescription}</SectionField>
+        <SectionField label="Legal description">
+          <FormattedText as="p">{property?.landLegalDescription}</FormattedText>
+        </SectionField>
         <SectionField label="MOTT region">{property?.region?.description}</SectionField>
         <SectionField label="Highways district">
           <InlineContainer>

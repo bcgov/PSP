@@ -38,6 +38,12 @@ exports[`ManagementSummaryView component > matches snapshot 1`] = `
   background: white;
 }
 
+.c13 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .c8 {
   display: -webkit-box;
   display: -webkit-flex;
@@ -883,7 +889,11 @@ exports[`ManagementSummaryView component > matches snapshot 1`] = `
           </div>
           <div
             class="c4 text-left col"
-          />
+          >
+            <p
+              class="c13"
+            />
+          </div>
         </div>
       </div>
     </div>

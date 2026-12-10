@@ -10,6 +10,7 @@ import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
 import { StyledEditWrapper, StyledSummarySection } from '@/components/common/Section/SectionStyles';
 import { SectionListHeader } from '@/components/common/SectionListHeader';
+import { FormattedText } from '@/components/common/styles';
 import TooltipIcon from '@/components/common/TooltipIcon';
 import { Claims, Roles } from '@/constants';
 import { cannotEditMessage } from '@/features/mapSideBar/acquisition/common/constants';
@@ -227,7 +228,9 @@ export const ManagementSummaryView: React.FunctionComponent<IManagementSummaryVi
             )}
           </StyledReminderContent>
         </SectionField>
-        <SectionField label="Comment">{noticeOfClaim?.comment}</SectionField>
+        <SectionField label="Comment">
+          <FormattedText as="p">{noticeOfClaim?.comment}</FormattedText>
+        </SectionField>
       </Section>
     </StyledSummarySection>
   );

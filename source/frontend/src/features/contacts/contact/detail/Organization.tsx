@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 
 import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
-import { H2, H3 } from '@/components/common/styles';
+import { FormattedText, H2, H3 } from '@/components/common/styles';
 import { ApiGen_Concepts_Organization } from '@/models/api/generated/ApiGen_Concepts_Organization';
 import { ApiGen_Concepts_PersonOrganization } from '@/models/api/generated/ApiGen_Concepts_PersonOrganization';
 import { formatApiPersonNames } from '@/utils/personUtils';
@@ -129,7 +129,9 @@ const OrganizationView: React.FunctionComponent<OrganizationViewProps> = ({ orga
         <H2>Comments</H2>
         <Row>
           <Col>
-            <div data-testid="contact-organization-comment">{organization.comment}</div>
+            <div data-testid="contact-organization-comment">
+              <FormattedText as="p">{organization.comment}</FormattedText>
+            </div>
           </Col>
         </Row>
       </Section>

@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import EditButton from '@/components/common/buttons/EditButton';
 import { RemoveIconButton } from '@/components/common/buttons/RemoveButton';
 import { SectionField } from '@/components/common/Section/SectionField';
+import { FormattedText } from '@/components/common/styles';
 import TooltipIcon from '@/components/common/TooltipIcon';
 import { Claims } from '@/constants';
 import { cannotEditMessage } from '@/features/mapSideBar/acquisition/common/constants';
@@ -147,7 +148,7 @@ const DispositionOfferDetails: React.FunctionComponent<IDispositionOfferDetailsP
         tooltip="Provide any additional details such as offer terms or conditions, and any commentary on why the offer was accepted/countered/rejected"
         valueTestId={`offer[${index}].notes`}
       >
-        {dispositionOffer.offerNote}
+        <FormattedText as="p">{dispositionOffer.offerNote}</FormattedText>
       </SectionField>
     </StyledOfferBorder>
   );

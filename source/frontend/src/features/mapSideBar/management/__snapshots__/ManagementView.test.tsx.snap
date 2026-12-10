@@ -243,6 +243,12 @@ exports[`ManagementView component > renders as expected 1`] = `
   width: 100%;
 }
 
+.c45 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .c18 {
   display: -webkit-box;
   display: -webkit-flex;
@@ -1802,7 +1808,11 @@ exports[`ManagementView component > renders as expected 1`] = `
                             </div>
                             <div
                               class="c40 text-left col"
-                            />
+                            >
+                              <p
+                                class="c45"
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>

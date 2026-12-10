@@ -2,6 +2,7 @@ import styled from 'styled-components';
 
 import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
+import { FormattedText } from '@/components/common/styles';
 import { ApiGen_Concepts_Lease } from '@/models/api/generated/ApiGen_Concepts_Lease';
 import { booleanToYesNoUnknownString } from '@/utils/formUtils';
 
@@ -70,7 +71,7 @@ export const DetailFeeDetermination: React.FunctionComponent<
         tooltip="Deviations from standard fees should be explained here"
         labelWidth={{ xs: 3 }}
       >
-        {feeDeterminationNote}
+        <FormattedText as="p">{feeDeterminationNote}</FormattedText>
       </SectionField>
     </Section>
   );
