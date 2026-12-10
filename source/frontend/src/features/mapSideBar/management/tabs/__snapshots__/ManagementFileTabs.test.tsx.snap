@@ -57,6 +57,12 @@ exports[`ManagementFileTabs component > matches snapshot 1`] = `
   text-shadow: 0.1rem 0 0 currentColor;
 }
 
+.c11 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .c9 {
   padding: 0 0.4rem;
   display: block;
@@ -713,7 +719,11 @@ exports[`ManagementFileTabs component > matches snapshot 1`] = `
                 </div>
                 <div
                   class="c6 text-left col"
-                />
+                >
+                  <p
+                    class="c11"
+                  />
+                </div>
               </div>
             </div>
           </div>

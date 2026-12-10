@@ -8,6 +8,7 @@ import { MultiselectTextList } from '@/components/common/MultiselectTextList';
 import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
 import { StyledEditWrapper } from '@/components/common/Section/SectionStyles';
+import { FormattedText } from '@/components/common/styles';
 import { Claims } from '@/constants/index';
 import { useQuery } from '@/hooks/use-query';
 import useKeycloakWrapper from '@/hooks/useKeycloakWrapper';
@@ -104,7 +105,7 @@ export const PropertyManagementDetailView: React.FC<IPropertyManagementDetailVie
         contentWidth={{ xs: 12 }}
         tooltip="Describe the purpose of the property for the Ministry"
       >
-        {propertyManagement?.additionalDetails}
+        <FormattedText>{propertyManagement?.additionalDetails}</FormattedText>
       </SectionField>
     </Section>
   );

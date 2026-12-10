@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 
 import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
-import { H2, H3 } from '@/components/common/styles';
+import { FormattedText, H2, H3 } from '@/components/common/styles';
 import { AddressField } from '@/features/contacts/interfaces';
 import { ApiGen_Concepts_Person } from '@/models/api/generated/ApiGen_Concepts_Person';
 import { ApiGen_Concepts_PersonOrganization } from '@/models/api/generated/ApiGen_Concepts_PersonOrganization';
@@ -112,7 +112,9 @@ const PersonFormView: React.FunctionComponent<React.PropsWithChildren<PersonForm
         <H2>Comments</H2>
         <Row>
           <Col>
-            <div data-testid="contact-person-comment">{person.comment}</div>
+            <div data-testid="contact-person-comment">
+              <FormattedText as="p">{person.comment}</FormattedText>
+            </div>
           </Col>
         </Row>
       </Section>

@@ -6,14 +6,20 @@ exports[`AcquisitionSummaryView component > matches snapshot 1`] = `
     class="Toastify"
   />
   <div />
-  .c8 {
+  .c7 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.c9 {
   color: #474543;
   font-size: 1.6rem;
   -webkit-text-decoration: none;
   text-decoration: none;
 }
 
-.c7 {
+.c8 {
   padding: 0 0.4rem;
   display: block;
 }
@@ -54,11 +60,11 @@ exports[`AcquisitionSummaryView component > matches snapshot 1`] = `
   margin-bottom: 2.4rem;
 }
 
-.c9 {
+.c10 {
   white-space: pre-line;
 }
 
-.c10 {
+.c11 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -621,7 +627,11 @@ exports[`AcquisitionSummaryView component > matches snapshot 1`] = `
           </div>
           <div
             class="c5 text-left col"
-          />
+          >
+            <p
+              class="c7"
+            />
+          </div>
         </div>
         <div
           class="pb-2 row"
@@ -697,7 +707,7 @@ exports[`AcquisitionSummaryView component > matches snapshot 1`] = `
             data-testid="teamMember[0]"
           >
             <a
-              class="c7"
+              class="c8"
               href="/contact/P1"
               rel="noopener noreferrer"
               target="_blank"
@@ -739,7 +749,7 @@ exports[`AcquisitionSummaryView component > matches snapshot 1`] = `
             data-testid="teamMember[0]"
           >
             <a
-              class="c7"
+              class="c8"
               href="/contact/P3"
               rel="noopener noreferrer"
               target="_blank"
@@ -786,7 +796,7 @@ exports[`AcquisitionSummaryView component > matches snapshot 1`] = `
         class="collapse show"
       >
         <p
-          class="c8"
+          class="c9"
         >
           Each property in this file should be owned by the owner(s) in this section
         </p>
@@ -897,7 +907,7 @@ exports[`AcquisitionSummaryView component > matches snapshot 1`] = `
               class="c5 text-left col"
             >
               <div
-                class="c9"
+                class="c10"
               >
                 456 Souris Street
 PO Box 250
@@ -1051,7 +1061,7 @@ Canada
               class="c5 text-left col"
             >
               <div
-                class="c9"
+                class="c10"
               >
                 123 Main Street
 PO Box 123
@@ -1115,7 +1125,7 @@ Canada
             data-testid="teamMember[0]"
           >
             <a
-              class="c7"
+              class="c8"
               href="/contact/O1"
               rel="noopener noreferrer"
               target="_blank"
@@ -1157,7 +1167,7 @@ Canada
             data-testid="primaryContact[0]"
           >
             <a
-              class="c7"
+              class="c8"
               href="/contact/P1"
               rel="noopener noreferrer"
               target="_blank"
@@ -1198,7 +1208,7 @@ Canada
             class="c5 text-left col"
           >
             <a
-              class="c10"
+              class="c11"
               href="/contact/P2"
               rel="noopener noreferrer"
               target="_blank"
