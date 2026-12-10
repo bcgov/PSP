@@ -96,6 +96,7 @@ namespace Pims.Dal.Repositories
                 .Include(x => x.NotificationUser)
                     .ThenInclude(y => y.Notification)
                         .ThenInclude(z => z.DispositionSale)
+                            .ThenInclude(z1 => z1.DispositionFile)
                 .Include(x => x.NotificationUser)
                     .ThenInclude(y => y.Notification)
                         .ThenInclude(z => z.DispositionOffer)
