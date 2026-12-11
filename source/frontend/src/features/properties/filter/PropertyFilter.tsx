@@ -1,6 +1,7 @@
 import { Formik } from 'formik';
 import { Feature, Geometry } from 'geojson';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { geoJSON } from 'leaflet';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Row } from 'react-bootstrap';
 import Col from 'react-bootstrap/Col';
 import { toast } from 'react-toastify';
@@ -16,8 +17,10 @@ import { TableSort } from '@/components/Table/TableSort';
 import { IGeographicNamesProperties } from '@/hooks/pims-api/interfaces/IGeographicNamesProperties';
 import { useGeocoderRepository } from '@/hooks/useGeocoderRepository';
 import { ApiGen_Concepts_Property } from '@/models/api/generated/ApiGen_Concepts_Property';
+import { PMBC_FullyAttributed_Feature_Properties } from '@/models/layers/parcelMapBC';
+import { PIMS_Property_View } from '@/models/layers/pimsPropertyView';
 import { useTenant } from '@/tenants';
-import { exists, pidFormatter } from '@/utils';
+import { exists, normalizePid, pidFormatter } from '@/utils';
 
 import { GeocoderAutoComplete } from '../components/GeocoderAutoComplete';
 import { CoordinateSearchForm } from './CoordinateSearch/CoordinateSearchForm';
@@ -78,6 +81,65 @@ const SurveyParcelLayerSync: React.FC<{ searchBy: string }> = ({ searchBy }) => 
   return null;
 };
 
+const dedupeByParcel = (
+  pimsFeatures: Feature<Geometry, PIMS_Property_View>[],
+  pmbcFeatures: Feature<Geometry, PMBC_FullyAttributed_Feature_Properties>[],
+): Feature<Geometry>[] => {
+  const seen = new Set<string>();
+  const distinct: Feature<Geometry>[] = [];
+  const add = (feature: Feature<Geometry>, pid: string, pin: string | null | undefined) => {
+    const key = pid ? `pid:${pid}` : pin ? `pin:${pin}` : null;
+    if (key === null) {
+      distinct.push(feature);
+    } else if (!seen.has(key)) {
+      seen.add(key);
+      distinct.push(feature);
+    }
+  };
+
+  pimsFeatures.forEach(f =>
+    add(f, normalizePid(f.properties?.PID_PADDED), f.properties?.PIN?.toString()),
+  );
+  pmbcFeatures.forEach(f =>
+    add(f, normalizePid(f.properties?.PID?.toString()), f.properties?.PIN?.toString()),
+  );
+  return distinct;
+};
+
+/** Zooms the map to the result a search when it contains exactly one feature. */
+const SingleResultZoom: React.FC<{ pending: boolean; onHandled: () => void }> = ({
+  pending,
+  onHandled,
+}) => {
+  const { mapFeatureData, requestFlyToBounds } = useMapStateMachine();
+  const baselineData = useRef(mapFeatureData);
+
+  useEffect(() => {
+    if (!pending) {
+      baselineData.current = mapFeatureData;
+      return;
+    }
+    // wait for the search to deliver new results
+    if (mapFeatureData === baselineData.current) {
+      return;
+    }
+
+    const features = dedupeByParcel(
+      mapFeatureData?.pimsFeatures?.features ?? [],
+      mapFeatureData?.fullyAttributedFeatures?.features ?? [],
+    );
+    if (features.length === 1) {
+      const bounds = geoJSON(features[0]).getBounds();
+      if (bounds.isValid()) {
+        requestFlyToBounds(bounds);
+      }
+    }
+    onHandled();
+  }, [pending, mapFeatureData, requestFlyToBounds, onHandled]);
+
+  return null;
+};
+
 /**
  * Property filter bar to search for properties.
  * Applied filter will be added to the URL query parameters and stored in a redux store.
@@ -93,6 +155,8 @@ export const PropertyFilter: React.FC<React.PropsWithChildren<IPropertyFilterPro
   const { landTitleDistricts } = useTenant();
   const [selectedSurveyParcelSearch, setSelectedSurveyParcelSearch] =
     useState<SurveyParcelOptions | null>(null);
+  const [zoomToSingleResult, setZoomToSingleResult] = useState(false);
+  const clearZoomToSingleResult = useCallback(() => setZoomToSingleResult(false), []);
 
   const initialValues = useMemo(() => {
     const values = { ...defaultFilter, ...propertyFilter };
@@ -150,6 +214,9 @@ export const PropertyFilter: React.FC<React.PropsWithChildren<IPropertyFilterPro
       validationSchema={PropertyFilterValidationSchema}
       onSubmit={(values, { setSubmitting }) => {
         setSubmitting(true);
+        setZoomToSingleResult(
+          toggle === SearchToggleOption.Map && ['coordinates', 'address'].includes(values.searchBy),
+        );
         changeFilter(values);
         setSubmitting(false);
       }}
@@ -157,6 +224,7 @@ export const PropertyFilter: React.FC<React.PropsWithChildren<IPropertyFilterPro
       {({ isSubmitting, setFieldValue, values, resetForm, isValid }) => (
         <>
           <SurveyParcelLayerSync searchBy={values.searchBy} />
+          <SingleResultZoom pending={zoomToSingleResult} onHandled={clearZoomToSingleResult} />
           <Form>
             <Row noGutters>
               <Col xs="12">
