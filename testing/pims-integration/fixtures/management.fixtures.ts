@@ -1,4 +1,5 @@
 import { expect, test as base } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { ManagementCreatePage } from '../pages/management/management-create.page';
 import { ManagementSummaryPage } from '../pages/management/management-summary.page';
 import { generateFileName } from '../utils/utils';
@@ -6,6 +7,7 @@ import { generateFileName } from '../utils/utils';
 type ManagementWithNoticeOfClaim = {
   fileName: string;
   receivedDate: string;
+  historicalReference: string;
 };
 
 type ManagementFixtures = {
@@ -32,12 +34,14 @@ export const test = base.extend<ManagementFixtures>({
     use
   ) => {
     const receivedDate = 'Aug 15, 2026';
-    const fileName = generateFileName('Management');
+    const fileName = generateFileName(`Management-${randomUUID().slice(0, 8)}`);
+    const historicalReference = `MANFILE-${randomUUID().slice(0, 8)}`;
 
     // Test setup
     await managementCreatePage.goto();
 
     await managementCreatePage.setFileNameInput(fileName);
+    await page.locator('#input-legacyFileNum').fill(historicalReference);
     await managementCreatePage.setFilePurposeInput('AGRICULT');
     await managementCreatePage.setNoticeOfClaimReceivedDateInput(receivedDate);
 
@@ -56,22 +60,7 @@ export const test = base.extend<ManagementFixtures>({
       await expect(claimsDialog).toBeHidden();
     }
 
-    const responsePromise = page.waitForResponse(
-      (response) =>
-        response.url().includes('api/managementfiles') && response.request().method() === 'POST'
-    );
-
-    await managementCreatePage.confirmButtonClick();
-
-    const response = await responsePromise;
-
-    if (!response.ok()) {
-      const responseBody = await response.text();
-
-      throw new Error(
-        `Management file creation failed: ${response.status()} ${response.url()}\n${responseBody}`
-      );
-    }
+    await managementCreatePage.saveNewFile();
 
     await managementSummaryPage.fileDetailsTab.waitFor({
       state: 'visible',
@@ -81,6 +70,7 @@ export const test = base.extend<ManagementFixtures>({
     await use({
       fileName,
       receivedDate,
+      historicalReference,
     });
   },
 });
