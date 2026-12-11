@@ -182,7 +182,7 @@ export const AcquisitionFileTabs: React.FC<IAcquisitionFileTabsProps> = ({
           file={acquisitionFile}
           View={CompensationListView}
           statusUpdateSolver={solverStatus}
-          canEdit={acquisitionFile.canEdit === true}
+          canEdit={canEdit}
         />
       ),
       key: FileTabType.COMPENSATIONS,
