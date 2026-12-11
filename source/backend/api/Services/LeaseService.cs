@@ -807,6 +807,27 @@ namespace Pims.Api.Services
                         _propertyService.PopulateNewProperty(leaseProperty.Property, true, false);
                     }
                 }
+                else if (!string.IsNullOrWhiteSpace(leaseProperty.Property.SurveyPlanNumber))
+                {
+                    var plan = leaseProperty.Property.SurveyPlanNumber;
+                    try
+                    {
+                        var foundProperty = _propertyRepository.GetWithOnlyPlan(plan);
+                        if (foundProperty.IsRetired.HasValue && foundProperty.IsRetired.Value)
+                        {
+                            throw new BusinessRuleViolationException("Retired property can not be selected.");
+                        }
+
+                        leaseProperty.PropertyId = foundProperty.Internal_Id;
+                        _propertyService.UpdateLocation(leaseProperty.Property, ref foundProperty, userOverrides);
+                        leaseProperty.Property = foundProperty;
+                    }
+                    catch (KeyNotFoundException)
+                    {
+                        _logger.LogDebug("Adding new property with no pid or pin. plan:{plan}", plan);
+                        leaseProperty.Property = _propertyService.PopulateNewProperty(leaseProperty.Property);
+                    }
+                }
                 else
                 {
                     _logger.LogDebug("Adding new property without a pid or pin");
