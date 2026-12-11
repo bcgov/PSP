@@ -105,8 +105,10 @@ const StyledTerminationMessage = styled.div`
   background-color: white;
   border-radius: 0.5rem;
   align-content: center;
-  text-align: center;
+  text-align: left;
   font-style: italic;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 `;
 
 export default LeaseViewPageForm;

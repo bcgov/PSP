@@ -17,6 +17,12 @@ exports[`Disposition Offer Detail View component > renders as expected 1`] = `
   font-weight: bold;
 }
 
+.c6 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .c5 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
@@ -289,7 +295,11 @@ exports[`Disposition Offer Detail View component > renders as expected 1`] = `
         class="c3 text-left col"
         data-testid="offer[0].notes"
       >
-        MY OFFER NOTES
+        <p
+          class="c6"
+        >
+          MY OFFER NOTES
+        </p>
       </div>
     </div>
   </div>
