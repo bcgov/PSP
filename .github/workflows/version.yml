@@ -1,9 +1,13 @@
 name: Bump version
 
 on:
-  pull_request_target:
-    types: [closed]
+  push:
     branches: [dev]
+
+# Run one bump at a time so merges close together don't race each other on `git push`
+concurrency:
+  group: bump-version-dev
+  cancel-in-progress: false
 
 # Default to source read access; grant additional permissions only in jobs that need them.
 permissions:
@@ -11,12 +15,14 @@ permissions:
 
 jobs:
   bump-version:
-    # this job will only run if the PR has been merged
-    if: github.event.pull_request.merged == true
+    # Skip the commit this workflow pushes itself. The push uses DEPLOY_KEY,
+    # which (unlike GITHUB_TOKEN) DOES trigger workflows, so without this it would loop forever.
+    if: "!startsWith(github.event.head_commit.message, 'CI: Bump version')"
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 #6.0.3
         with:
+          ref: dev
           ssh-key: ${{ secrets.DEPLOY_KEY }} # with this we can bypass branch protection rules here (no-push)
 
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
@@ -39,4 +45,4 @@ jobs:
           # create commit
           git add source/frontend/package.json source/backend/api/Pims.Api.csproj
           git commit -m "CI: Bump version to v${NEW_VERSION}"
-          git push
+          git push origin HEAD:dev

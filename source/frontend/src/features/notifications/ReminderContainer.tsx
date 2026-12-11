@@ -95,6 +95,7 @@ const ReminderContainer: React.FC<IReminderContainerProps> = ({
         expropOwnerHistoryId: notificationSource.expropOwnerHistoryId ?? undefined,
         agreementId: notificationSource.agreementId ?? undefined,
         dispositionAgreementId: notificationSource.dispositionAgreementId ?? undefined,
+        dispositionSaleId: notificationSource.dispositionSaleId ?? undefined,
         dispositionOfferId: notificationSource.dispositionOfferId ?? undefined,
       };
       await searchNotifications(criteria);
