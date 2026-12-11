@@ -93,6 +93,8 @@ namespace Pims.Api.Models.Concepts.Notification
                 nameof(NotificationTypes.DSP_AGMT_COMPTDT) => notification.DispositionAgreement?.CompletionDate.ToNullableDateTime() ?? null,
                 nameof(NotificationTypes.DSP_AGMT_TERMDT) => notification.DispositionAgreement?.TerminationDate.ToNullableDateTime() ?? null,
                 nameof(NotificationTypes.DSP_AGMT_POSNDT) => notification.DispositionAgreement?.PossessionDate.ToNullableDateTime() ?? null,
+                nameof(NotificationTypes.DSP_SALE_LSTCONDDT) => notification.DispositionSale?.FinalConditionRemovalDt.ToNullableDateTime() ?? null,
+                nameof(NotificationTypes.DSP_SALE_COMPTDT) => notification.DispositionSale?.SaleCompletionDt.ToNullableDateTime() ?? null,
 
                 nameof(NotificationTypes.DSP_OFFR_EXPDT) => notification.DispositionOffer?.OfferExpiryDt.ToNullableDateTime() ?? null,
                 _ => null,

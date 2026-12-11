@@ -111,6 +111,10 @@ namespace Pims.Dal.Repositories
             {
                 predicate = predicate.And(n => n.DispositionAgreementId == criteria.DispositionAgreementId.Value);
             }
+            if (criteria.DispositionSaleId.HasValue)
+            {
+                predicate = predicate.And(n => n.DispositionSaleId == criteria.DispositionSaleId.Value);
+            }
             if (criteria.DispositionOfferId.HasValue)
             {
                 predicate = predicate.And(n => n.DispositionOfferId == criteria.DispositionOfferId.Value);
