@@ -1,0 +1,96 @@
+/* -----------------------------------------------------------------------------
+Drop PIMS PROPERTY PMBC COMPARISON tables.
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Author        Date         Comment
+------------  -----------  -----------------------------------------------------
+Arturo Reyes  2026-Dec-11  Initial version
+----------------------------------------------------------------------------- */
+SET XACT_ABORT ON;
+GO
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+GO
+BEGIN TRANSACTION;
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+
+-- Drop the dependent tables before the tables and sequences they reference.
+PRINT N'Drop table dbo.PIMS_PROPERTY_COMPARISON_JOB_STATUS';
+GO
+DROP TABLE IF EXISTS [dbo].[PIMS_PROPERTY_COMPARISON_JOB_STATUS];
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+
+PRINT N'Drop table dbo.PIMS_PROPERTY_PARCEL_SNAPSHOT';
+GO
+DROP TABLE IF EXISTS [dbo].[PIMS_PROPERTY_PARCEL_SNAPSHOT];
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+
+PRINT N'Drop table dbo.PIMS_PROPERTY_COMPARISON_EXECUTION';
+GO
+DROP TABLE IF EXISTS [dbo].[PIMS_PROPERTY_COMPARISON_EXECUTION];
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+
+PRINT N'Drop table dbo.PIMS_PROPERTY_COMPARISON_EXECUTION_STATUS_TYPE';
+GO
+DROP TABLE IF EXISTS [dbo].[PIMS_PROPERTY_COMPARISON_EXECUTION_STATUS_TYPE];
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+
+PRINT N'Drop table dbo.PIMS_PROPERTY_COMPARISON_JOB_STATUS_TYPE';
+GO
+DROP TABLE IF EXISTS [dbo].[PIMS_PROPERTY_COMPARISON_JOB_STATUS_TYPE];
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+
+PRINT N'Drop table dbo.PIMS_PROPERTY_COMPARISON_OUTCOME_TYPE';
+GO
+DROP TABLE IF EXISTS [dbo].[PIMS_PROPERTY_COMPARISON_OUTCOME_TYPE];
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+
+PRINT N'Drop sequence dbo.PIMS_PROPERTY_COMPARISON_SCAN_ID_SEQ';
+GO
+DROP SEQUENCE IF EXISTS [dbo].[PIMS_PROPERTY_COMPARISON_SCAN_ID_SEQ];
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+
+PRINT N'Drop sequence dbo.PIMS_PROPERTY_COMPARISON_WORK_ITEM_ID_SEQ';
+GO
+DROP SEQUENCE IF EXISTS [dbo].[PIMS_PROPERTY_COMPARISON_WORK_ITEM_ID_SEQ];
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+
+PRINT N'Drop sequence dbo.PIMS_PROPERTY_BOUNDARY_SNAPSHOT_ID_SEQ';
+GO
+DROP SEQUENCE IF EXISTS [dbo].[PIMS_PROPERTY_BOUNDARY_SNAPSHOT_ID_SEQ];
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+
+COMMIT TRANSACTION;
+GO
+IF @@ERROR <> 0 SET NOEXEC ON;
+GO
+DECLARE @Success AS BIT;
+SET @Success = 1;
+SET NOEXEC OFF;
+IF (@Success = 1)
+    PRINT 'The database update succeeded';
+ELSE
+    BEGIN
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+        PRINT 'The database update failed';
+    END
+GO
