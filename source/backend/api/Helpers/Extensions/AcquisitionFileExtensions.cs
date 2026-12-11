@@ -81,7 +81,8 @@ namespace Pims.Api.Helpers.Extensions
                 principal.GetUserKey());
 
             // Check if contractor is not in team
-            if (pimsUser?.IsContractor == true && !acquisitionFile.HasAccessToFile(pimsUser, acquisitionFile.Project))
+            var project = acquisitionFile.ProjectId.HasValue ? projectRepository.TryGet(acquisitionFile.ProjectId.Value) : null;
+            if (pimsUser?.IsContractor == true && !acquisitionFile.HasAccessToFile(pimsUser, project))
             {
                 throw new ContractorNotInTeamException(
                     "Contractor is not assigned to the Acquisition File's team or the associated Project's team");
