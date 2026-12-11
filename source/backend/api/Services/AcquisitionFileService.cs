@@ -585,7 +585,7 @@ namespace Pims.Api.Services
                 throw new BusinessRuleViolationException("The file you are editing is not active, so you cannot save changes. Refresh your browser to see file state.");
             }
 
-             // Load the existing file for authorization
+            // Load the existing file for authorization
             var currentAcquisitionFile = _acqFileRepository.GetById(acquisitionFileId);
             currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
