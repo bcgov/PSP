@@ -1,11 +1,9 @@
-/// <reference types="vitest" />
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
 import viteCompression from 'vite-plugin-compression';
 import eslint from 'vite-plugin-eslint';
 import svgr from 'vite-plugin-svgr';
-import viteTsconfigPaths from 'vite-tsconfig-paths';
+import { defineConfig } from 'vitest/config';
 
 import packageJson from './package.json';
 
@@ -28,30 +26,24 @@ export default defineConfig({
       include: ['src/**/*.{js,jsx,ts,tsx}'],
       exclude: [
         'node_modules/**',
-        'test-config',
+        '**/test-config/**',
         'src/interfaces/**',
-        'jestGlobalMocks.ts',
-        '*.module.ts',
-        '<rootDir>/src/index.tsx',
-        '*.mock.ts',
-        '*.ignore.ts',
-        'msw.ts',
-        'setupProxy.js',
+        '**/jestGlobalMocks.ts',
+        '**/*.module.ts',
+        'src/index.tsx',
+        '**/*.mock.ts',
+        '**/*.ignore.ts',
+        '**/msw.ts',
+        '**/setupProxy.js',
       ],
     },
     outputFile: 'coverage/sonar-report.xml',
     globals: true,
     testTimeout: 10000,
     reporters: ['default', ['vitest-sonar-reporter', { outputFile: 'test-report.xml' }]],
-    poolOptions: {
-      vmThreads: {
-        memoryLimit: '500M',
-        useAtomics: true,
-      },
-    },
     deps: {
       optimizer: {
-        web: {
+        client: {
           enabled: true,
         },
       },
@@ -59,6 +51,7 @@ export default defineConfig({
     maxConcurrency: 32,
   },
   resolve: {
+    tsconfigPaths: true,
     alias: [{ find: '@', replacement: path.resolve(__dirname, 'src') }],
   },
   server: {
@@ -111,7 +104,6 @@ export default defineConfig({
   plugins: [
     react(),
     eslint(),
-    viteTsconfigPaths(),
     svgr({
       include: '**/*.svg?react',
     }),
