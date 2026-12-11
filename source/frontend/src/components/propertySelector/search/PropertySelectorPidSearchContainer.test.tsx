@@ -50,6 +50,7 @@ describe('PropertySearchPidSelector component', () => {
       <PropertySelectorPidSearchContainer
         PropertySelectorPidSearchView={TestView}
         setSelectProperty={setSelectProperty}
+        {...renderOptions.props}
       />,
       {
         history,
@@ -73,6 +74,16 @@ describe('PropertySearchPidSelector component', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('forwards optional parent PID selector test IDs to the view', async () => {
+    const props = {
+      dataTestIdSection: 'parent-pid-section',
+      dataTestIdSearchButton: 'parent-pid-search',
+    };
+    await setup({ props });
+
+    expect(viewProps).toMatchObject(props);
   });
 
   it('calls setSelectedProperty when onSearch', async () => {
