@@ -114,6 +114,19 @@ describe('LeaseDetailSubForm component', () => {
     expect(asFragment()).toMatchSnapshot();
   });
 
+  it('toggles the month to month checkbox', async () => {
+    const { formikRef } = await setup({});
+    const checkbox = document.querySelector('input[name="isMonthToMonth"]') as HTMLInputElement;
+
+    expect(screen.getByText('Month to Month:')).toBeVisible();
+    expect(checkbox).not.toBeChecked();
+
+    await act(async () => userEvent.click(checkbox));
+
+    expect(checkbox).toBeChecked();
+    expect(formikRef.current.values.isMonthToMonth).toBe(true);
+  });
+
   it.each([
     [ApiGen_CodeTypes_LeaseStatusTypes.ACTIVE, true],
     [ApiGen_CodeTypes_LeaseStatusTypes.ARCHIVED, false],

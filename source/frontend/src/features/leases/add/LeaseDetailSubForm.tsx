@@ -2,6 +2,7 @@ import { FormikProps } from 'formik/dist/types';
 import { useCallback, useEffect, useState } from 'react';
 
 import {
+  Check,
   FastDatePicker,
   ProjectSelector,
   Select,
@@ -246,6 +247,9 @@ export const LeaseDetailSubForm: React.FunctionComponent<ILeaseDetailsSubFormPro
           }
         >
           <FastDatePicker formikProps={formikProps} field="expiryDate" />
+        </SectionField>
+        <SectionField label="Month to Month" labelWidth={{ xs: 4 }}>
+          <Check field="isMonthToMonth" />
         </SectionField>
         {statusTypeCode === ApiGen_CodeTypes_LeaseStatusTypes.TERMINATED && (
           <>

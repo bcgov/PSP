@@ -106,6 +106,9 @@ export const LeaseDetailView: React.FunctionComponent<
             </SectionField>
           </Col>
         </Row>
+        <SectionField label="Month to Month" labelWidth={{ xs: 3 }}>
+          {lease.isMonthToMonth ? 'True' : 'False'}
+        </SectionField>
         {lease.fileStatusTypeCode.id === ApiGen_CodeTypes_LeaseStatusTypes.TERMINATED && (
           <>
             <SectionField

@@ -178,6 +178,11 @@ namespace Pims.Api.Models.Concepts.Lease
 
         public bool IsExpired { get; set; }
 
+        /// <summary>
+        /// get/set - Whether the lease is a month-to-month lease.
+        /// </summary>
+        public bool IsMonthToMonth { get; set; }
+
         public long? ProjectId { get; set; }
 
         /// <summary>
