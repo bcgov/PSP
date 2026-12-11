@@ -329,7 +329,7 @@ namespace Pims.Api.Services
             _user.ThrowIfNotAllAuthorized(Permissions.AcquisitionFileEdit, Permissions.PropertyView, Permissions.PropertyAdd);
             _user.ThrowInvalidAccessToAcquisitionFile(_userRepository, _acqFileRepository, _projectRepository, acquisitionFile.Internal_Id);
 
-             // Load the existing file for authorization
+            // Load the existing file for authorization
             var currentAcquisitionFile = _acqFileRepository.GetById(acquisitionFile.Internal_Id);
             currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
