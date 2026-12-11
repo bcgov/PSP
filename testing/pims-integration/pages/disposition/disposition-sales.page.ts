@@ -1,5 +1,5 @@
 import { expect, Page, Locator } from '@playwright/test';
-import { DispositionOffer, DispositionSale } from '../../fixtures/disposition-sale.data';
+import { DispositionOffer, DispositionSale } from '../../data/disposition/disposition-sale.data';
 import { DispositionPage, formatDispositionDate } from './disposition.page';
 
 export function dispositionMoney(value: string) {
@@ -28,10 +28,24 @@ export class DispositionSalesPage {
   readonly appraisal = this.page.getByTitle('Edit Appraisal', { exact: true });
   readonly editSale = this.page.getByTitle('Edit Sale', { exact: true });
   readonly addOffer = this.page.getByRole('button', { name: 'Add Offer', exact: true });
+  readonly confirmDeleteOfferButton: Locator;
   private readonly file: DispositionPage;
 
   constructor(private readonly page: Page) {
     this.file = new DispositionPage(page);
+    this.confirmDeleteOfferButton = this.file.dialog.getByTestId('ok-modal-button');
+  }
+
+  editOfferButton(index: number) {
+    return this.page.getByTestId(`Offer[${index}].edit-btn`);
+  }
+
+  deleteOfferButton(index: number) {
+    return this.page.getByTestId(`Offer[${index}].delete-btn`);
+  }
+
+  offerName(name: string) {
+    return this.page.getByText(name, { exact: true });
   }
 
   async save(returnTo: Locator) {

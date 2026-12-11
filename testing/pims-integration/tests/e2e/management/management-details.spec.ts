@@ -5,7 +5,7 @@ import {
   draftManagementDetails,
   editedManagementDetails,
   ManagementDetailsData,
-} from '../../../fixtures/management-details.data';
+} from '../../../data/management/management-details.data';
 import { ManagementListPage } from '../../../pages/management/management-list.page';
 import { NotesListPage } from '../../../pages/notes/notes-list.page';
 

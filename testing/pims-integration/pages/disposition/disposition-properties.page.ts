@@ -9,6 +9,10 @@ export class DispositionPropertiesPage extends PropertiesFileSelectionPage {
     super(page);
   }
 
+  propertyLink(index: number) {
+    return this.page.getByTestId(`menu-item-property-${index}`);
+  }
+
   async edit() {
     await this.editPropertiesButton.click();
     await expect(this.page.getByTestId('save-button')).toBeVisible();

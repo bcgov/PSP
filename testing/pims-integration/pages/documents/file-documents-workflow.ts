@@ -1,6 +1,6 @@
 import { expect, Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { ManagementDocumentData } from '../../fixtures/management-documents.data';
+import { ManagementDocumentData } from '../../data/management/management-documents.data';
 import { ManagementDocumentsPage } from '../management/management-documents.page';
 
 export class FileDocumentsWorkflow extends ManagementDocumentsPage {

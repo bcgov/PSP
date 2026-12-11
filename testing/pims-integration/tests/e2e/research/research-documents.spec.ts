@@ -104,7 +104,11 @@ test('uploads, edits, filters and deletes research documents', async ({ page }) 
     for (const [key, value] of Object.entries(document.metadata)) {
       await dialog.getByTestId(`metadata-input-${key}`).fill(value);
     }
+
     await dialog.getByRole('button', { name: 'Yes', exact: true }).click();
+
+    //Verify Document Details View Modal:
+    await openDetails(filename);
     await expect(dialog.locator('#input-documentTypeId')).toBeHidden();
     await expect(dialog).toContainText(document.type);
     await expect(dialog).toContainText(document.status);
@@ -114,6 +118,7 @@ test('uploads, edits, filters and deletes research documents', async ({ page }) 
     await closeDetails.click();
   }
 
+  //Updating digital document
   const filename = filenames[0];
   const updatedType = 'Legal correspondence (ex: to AG/external lawyers)';
   const updatedDescription =
@@ -135,6 +140,9 @@ test('uploads, edits, filters and deletes research documents', async ({ page }) 
   await dialog.locator('#input-documentStatusCode').selectOption({ label: 'Amended' });
   await dialog.getByTestId('metadata-input-SHORT_DESCRIPTOR').fill(updatedDescription);
   await dialog.getByRole('button', { name: 'Yes', exact: true }).click();
+
+  //Checking the updated changes:
+  await openDetails(filename);
   await expect(dialog).toContainText(updatedType);
   await expect(dialog).toContainText('Amended');
   await expect(dialog).toContainText(updatedDescription);

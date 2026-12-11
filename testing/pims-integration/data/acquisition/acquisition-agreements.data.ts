@@ -1,3 +1,5 @@
+import type { AgreementData } from '../../pages/agreements/agreement.component';
+
 // AcquisitionFiles rows 10–11 reference Agreements rows 1–6.
 export const acquisitionAgreements = [
   {
@@ -86,4 +88,4 @@ export const acquisitionAgreements = [
       possessionDate: '2024-09-30',
     },
   },
-];
+] as const satisfies readonly AgreementData[];

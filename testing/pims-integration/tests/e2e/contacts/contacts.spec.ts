@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { contactCases, ContactData, ContactKind } from '../../../fixtures/contacts.data';
+import { contactCases, ContactData, ContactKind } from '../../../data/contacts/contacts.data';
 import { ContactDetailsPage } from '../../../pages/contacts/contact-details.page';
 import { ContactsListPage } from '../../../pages/contacts/contacts-list.page';
 

@@ -40,7 +40,7 @@ export class AcquisitionCreatePage extends LayoutPage {
     await this.acquisitionTypeSelect.selectOption({ value });
   }
 
-  async selectRegion(index: number = 1) {
+  async selectRegion(region: number | string = 1) {
     // The Region dropdown is filtered to only the logged-in user's assigned MOTT region(s), so an
     // account with none assigned (Admin > Manage Users > Edit User) will never have a real option.
     await expect
@@ -50,7 +50,9 @@ export class AcquisitionCreatePage extends LayoutPage {
         timeout: 15_000,
       })
       .toBeGreaterThan(1);
-    await this.regionSelect.selectOption({ index });
+    await this.regionSelect.selectOption(
+      typeof region === 'number' ? { index: region } : { label: region }
+    );
   }
 
   async setNoticeOfClaimReceivedDate(formattedDate: string) {

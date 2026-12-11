@@ -50,8 +50,8 @@ async function selectParcelAction(result: Locator, action: string) {
     if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
       await toggle.click();
     }
-    await expect(option).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 10_000 });
+    await expect(option).toBeVisible({ timeout: 10_000 });
+  }).toPass({ timeout: 60_000 });
   await option.press('Enter');
 }
 

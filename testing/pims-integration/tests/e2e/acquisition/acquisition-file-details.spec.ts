@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import {
   AcquisitionDetailData,
   acquisitionDetails,
-} from '../../../fixtures/acquisition-details.data';
+} from '../../../data/acquisition/acquisition-details.data';
 import { AcquisitionCreatePage } from '../../../pages/acquisition/acquisition-create.page';
 import { AcquisitionListPage } from '../../../pages/acquisition/acquisition-list.page';
 import { selectContact } from '../../../pages/layout/select-contact';

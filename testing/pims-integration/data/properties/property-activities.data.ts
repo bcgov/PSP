@@ -1,4 +1,4 @@
-import { ActivityInvoiceData } from './management-activities.data';
+import { ActivityInvoiceData } from '../management/management-activities.data';
 
 export interface PropertyActivityData {
   type: string;

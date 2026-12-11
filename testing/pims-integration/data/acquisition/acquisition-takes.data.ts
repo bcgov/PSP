@@ -86,3 +86,11 @@ export const acquisitionTakes = [
     },
   },
 ];
+export const acquisitionTakeParcels = {
+  searches: [
+    { type: 'PID', value: '010-764-135' },
+    { type: 'PIN', value: '1821391' },
+    { type: 'Address', value: '1818 Corn' },
+  ],
+  identifiers: ['010-764-135', '015-069-940', '007-095-333'],
+} as const;

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { leaseInsurance } from '../../../fixtures/lease-insurance.data';
+import { leaseInsurance } from '../../../data/leases/lease-insurance.data';
 import { createWorkbookLease, expectLeaseListed } from '../../../pages/leases/lease-workflow';
 
 const money = (value: string) =>

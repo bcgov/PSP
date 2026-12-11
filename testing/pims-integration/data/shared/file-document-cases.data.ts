@@ -1,4 +1,4 @@
-import { ManagementDocumentData } from './management-documents.data';
+import { ManagementDocumentData } from '../management/management-documents.data';
 
 // DocumentsIndex rows 1, 4, 5 and 7.
 export const leaseDocuments: ManagementDocumentData[] = [

@@ -4,7 +4,7 @@ import {
   investigation,
   landlordImprovements,
   utilityBills,
-} from '../../../fixtures/management-activities.data';
+} from '../../../data/management/management-activities.data';
 import { ManagementActivitiesPage } from '../../../pages/management/management-activities.page';
 import { ManagementListPage } from '../../../pages/management/management-list.page';
 import { ManagementPropertiesPage } from '../../../pages/management/management-properties.page';

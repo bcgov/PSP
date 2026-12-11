@@ -1,5 +1,5 @@
 import { expect, Locator, Page } from '@playwright/test';
-import { PropertyActivityData } from '../../fixtures/property-activities.data';
+import { PropertyActivityData } from '../../data/properties/property-activities.data';
 import { MapViewPage } from '../map-view.page';
 import { ManagementActivitiesPage } from '../management/management-activities.page';
 import { PagedTable } from '../layout/paged-table';

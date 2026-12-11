@@ -3,8 +3,8 @@ import { test, expect } from '../../../fixtures/management.fixtures';
 import {
   managementDocuments,
   updatedManagementDocument,
-} from '../../../fixtures/management-documents.data';
-import { utilityBills } from '../../../fixtures/management-activities.data';
+} from '../../../data/management/management-documents.data';
+import { utilityBills } from '../../../data/management/management-activities.data';
 import { ManagementActivitiesPage } from '../../../pages/management/management-activities.page';
 import { ManagementDocumentsPage } from '../../../pages/management/management-documents.page';
 import { ManagementListPage } from '../../../pages/management/management-list.page';

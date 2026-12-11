@@ -4,13 +4,37 @@ interface ResearchDocument {
   metadata: Record<string, string>;
 }
 
+export const metadataLocators: Record<string, string> = {
+  DISTRICT_LOT_NUMBER: 'metadata-input-DISTRICT_LOT_NUMBER',
+  ELECTORAL_DISTRICT: 'metadata-input-ELECTORAL_DISTRICT',
+  END_DATE: 'metadata-input-END_DATE',
+  FIELD_BOOK_NUMBER_YEAR: 'metadata-input-FIELD_BOOK_NUMBER_YEAR',
+  FILE_NUMBER: 'metadata-input-FILE_NUMBER',
+  GAZETTE_DATE: 'metadata-input-GAZETTE_DATE',
+  GAZETTE_PAGE_NUMBER: 'metadata-input-GAZETTE_PAGE_NUMBER',
+  GAZETTE_PUBLISHED_DATE: 'metadata-input-GAZETTE_PUBLISHED_DATE',
+  GAZETTE_TYPE: 'metadata-input-GAZETTE_TYPE',
+  HIGHWAY_DISTRICT: 'metadata-input-HIGHWAY_DISTRICT',
+  LAND_DISTRICT: 'metadata-input-LAND_DISTRICT',
+  LEGAL_DESCRIPTION: 'metadata-input-LEGAL_DESCRIPTION',
+  LEGAL_SURVEY_PLAN_NUMBER: 'metadata-input-LEGAL_SURVEY_PLAN_NUMBER',
+  LTSA_SCHEDULE_FILING_NUMBER: 'metadata-input-LTSA_SCHEDULE_FILING_NUMBER',
+  MOTI_PLAN_NUMBER: 'metadata-input-MOTI_PLAN_NUMBER',
+  PHYSICAL_LOCATION: 'metadata-input-PHYSICAL_LOCATION',
+  ROAD_NAME: 'metadata-input-ROAD_NAME',
+  SECTION_NUMBER: 'metadata-input-SECTION_NUMBER',
+  SHORT_DESCRIPTOR: 'metadata-input-SHORT_DESCRIPTOR',
+  START_DATE: 'metadata-input-START_DATE',
+};
+
+
 export const researchDocuments: ResearchDocument[] = [
   {
     type: 'Condition of entry (H0443)',
     status: 'Final',
     metadata: { SHORT_DESCRIPTOR: 'Create automatic Condition of entry (H0443) document' },
   },
-  { type: 'Crown grant', status: 'Amended', metadata: { CROWN_GRANT_NUMBER: 'CR-000988-890' } },
+  { type: 'Crown grant', status: 'Amended', metadata: { CROWN_GRANT_NUMBER: 'CR-000988-890', LEGAL_DESCRIPTION: 'Crown Grant property' } },
   {
     type: 'District road register',
     status: 'Cancelled',

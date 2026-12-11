@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { projectRecord } from '../../../fixtures/projects.data';
+import { projectRecord } from '../../../data/projects/projects.data';
 import { ProjectDetailsPage } from '../../../pages/projects/project-details.page';
 import { ProjectsListPage } from '../../../pages/projects/projects-list.page';
 

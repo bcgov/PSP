@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import {
   originalPropertyDocuments,
   relatedPropertyDocuments,
-} from '../../../fixtures/property-documents.data';
+} from '../../../data/properties/property-documents.data';
 import {
   PropertyDetailsPage,
   propertyDetailsRow,

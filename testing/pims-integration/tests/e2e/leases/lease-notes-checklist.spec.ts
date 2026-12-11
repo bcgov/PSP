@@ -3,7 +3,7 @@ import {
   leaseChecklist,
   leaseEditedNote,
   leaseNotes,
-} from '../../../fixtures/file-notes-checklist.data';
+} from '../../../data/shared/file-notes-checklist.data';
 import { exerciseChecklist } from '../../../pages/layout/checklist-workflow';
 import { createWorkbookLease, expectLeaseListed } from '../../../pages/leases/lease-workflow';
 import { FileNotesWorkflow } from '../../../pages/notes/file-notes-workflow';

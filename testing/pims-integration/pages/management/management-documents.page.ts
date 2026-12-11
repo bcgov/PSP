@@ -1,7 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test';
 import { DocumentUploadModalPage } from '../documents/document-upload-modal.page';
 import { DocumentsListPage } from '../documents/documents-list.page';
-import { ManagementDocumentData } from '../../fixtures/management-documents.data';
+import { ManagementDocumentData } from '../../data/management/management-documents.data';
 
 export class ManagementDocumentsPage {
   readonly list: DocumentsListPage;

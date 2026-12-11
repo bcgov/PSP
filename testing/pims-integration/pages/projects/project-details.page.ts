@@ -1,5 +1,5 @@
 import { expect, Page } from '@playwright/test';
-import { ProjectData } from '../../fixtures/projects.data';
+import { ProjectData } from '../../data/projects/projects.data';
 
 function displayDate(date: string) {
   return date

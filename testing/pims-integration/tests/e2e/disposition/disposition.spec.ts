@@ -1,31 +1,29 @@
-import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import {
   dispositionRecord,
   dispositionRows,
   dispositionTeam,
-} from '../../../fixtures/disposition.data';
-import { DispositionPage } from '../../../pages/disposition/disposition.page';
-import { MapViewPage } from '../../../pages/map-view.page';
-import { NotesListPage } from '../../../pages/notes/notes-list.page';
+} from '../../../data/disposition/disposition.data';
+import { expect, test } from '../../../fixtures/disposition.fixtures';
 
-test('Disposition Files list controls, paging, sorting and filters', async ({ page }) => {
+test('Disposition Files list controls, paging, sorting and filters', async ({
+  dispositionPage: file,
+}) => {
   test.setTimeout(120_000);
-  const file = new DispositionPage(page);
-  await page.goto('/disposition/list');
-  await expect(page.getByRole('heading', { name: /Disposition Files/ })).toBeVisible();
+  await file.openList();
+  await expect(file.listHeading).toBeVisible();
   for (const item of [
     file.listName,
     file.search,
     file.reset,
     file.table.next,
     file.table.size,
-    page.locator('#input-searchBy'),
-    page.locator('#input-dispositionTeamMemberProfileTypeCode'),
-    page.getByRole('combobox', { name: 'Team Member' }),
-    page.locator('#input-dispositionStatusCode'),
-    page.locator('#input-dispositionTypeCode'),
-    page.locator('#input-dispositionFileStatusCode'),
+    file.listSearchBy,
+    file.listTeamProfile,
+    file.listTeamMember,
+    file.listDispositionStatus,
+    file.listDispositionType,
+    file.listFileStatus,
   ]) {
     await expect(item).toBeVisible();
   }
@@ -62,20 +60,20 @@ test('Disposition Files list controls, paging, sorting and filters', async ({ pa
   await file.table.expectNextPageChangesFirstRow(0);
 
   await file.reset.click();
-  await page.locator('#input-searchBy').selectOption({ label: 'PID' });
-  await page.getByPlaceholder('Enter a PID').fill('003-549-551');
+  await file.listSearchBy.selectOption({ label: 'PID' });
+  await file.listPid.fill('003-549-551');
   await file.listName.fill('Disposition Example File');
-  await page.locator('#input-dispositionFileStatusCode').selectOption({ label: 'Archived' });
-  await page.locator('#input-dispositionStatusCode').selectOption({ label: 'On Hold' });
+  await file.listFileStatus.selectOption({ label: 'Archived' });
+  await file.listDispositionStatus.selectOption({ label: 'On Hold' });
   await file.search.click();
   await expect(file.table.rows).toHaveCount(0);
 
   await file.reset.click();
   const data = dispositionRows[2];
   await file.listName.fill(data.name);
-  await page.locator('#input-dispositionFileStatusCode').selectOption({ label: data.status });
-  await page.locator('#input-dispositionStatusCode').selectOption({ label: data.category });
-  await page.locator('#input-dispositionTypeCode').selectOption({ label: data.type });
+  await file.listFileStatus.selectOption({ label: data.status });
+  await file.listDispositionStatus.selectOption({ label: data.category });
+  await file.listDispositionType.selectOption({ label: data.type });
   await file.search.click();
   const row = file.table.rows.first();
   for (const [index, value] of [
@@ -90,38 +88,25 @@ test('Disposition Files list controls, paging, sorting and filters', async ({ pa
   }
 });
 
-test('creates a Disposition File from the map parcel after cancelling twice', async ({ page }) => {
+test('creates a Disposition File from the map parcel after cancelling twice', async ({
+  dispositionPage: file,
+  dispositionPropertiesPage: properties,
+  mapViewPage,
+}) => {
   test.setTimeout(120_000);
   const data = dispositionRecord(12);
-  const map = new MapViewPage(page);
-  const file = new DispositionPage(page);
-  const openFromParcel = async () => {
-    await map.goto();
-    await map.searchPropertiesPanelToggle();
-    await map.searchPropertiesPanel.locator('#input-searchBy').selectOption({ label: 'PID' });
-    await map.searchPropertiesPanel.locator('#input-pid').fill(data.parcel!);
-    await map.searchPropertiesPanel.locator('#search-button').click();
-    const row = map.searchPropertiesPanel
-      .getByTestId('pmbc-search-results-section')
-      .getByTestId('search-property-0');
-    await row.hover();
-    await row.getByRole('button', { name: 'More options', exact: true }).click();
-    await row.getByRole('button', { name: /Create Disposition/ }).click();
-    await file.expectCreateForm();
-  };
-  const cancel = page.getByRole('button', { name: 'Cancel', exact: true });
-  await openFromParcel();
-  await cancel.click();
+  await file.openCreateFromParcel(mapViewPage, data.parcel!);
+  await file.cancelButton.click();
   await expect(file.input('fileName')).toBeHidden();
-  await openFromParcel();
+  await file.openCreateFromParcel(mapViewPage, data.parcel!);
   await file.fillMinimum(data);
-  await cancel.click();
+  await file.cancelButton.click();
   await file.dialog.getByTestId('ok-modal-button').click();
   await expect(file.input('fileName')).toBeHidden();
-  await openFromParcel();
+  await file.openCreateFromParcel(mapViewPage, data.parcel!);
   await file.fillMinimum(data);
   await file.save.click();
-  await expect(page.getByTestId('menu-item-property-0')).toContainText(data.parcel!);
+  await expect(properties.propertyLink(0)).toContainText(data.parcel!);
   await file.edit();
   await file.fillDetails(data);
   await file.save.click();
@@ -129,26 +114,31 @@ test('creates a Disposition File from the map parcel after cancelling twice', as
   await file.expectListed(data);
 });
 
-test('refuses to complete a Disposition File with no sale price', async ({ page }) => {
-  const data = dispositionRecord(14);
-  const file = new DispositionPage(page);
-  await file.create(data);
-  await file.edit();
-  await file.fillDetails(data);
-  await file.save.click();
-  await expect(file.dialog.getByText('Error', { exact: true })).toBeVisible();
-  await expect(file.dialog.locator('.modal-body')).toHaveText(
-    'You have not added a Sales Price. Please add a Sales Price before completion.'
-  );
+test.describe('Completion without a sale price', () => {
+  test.use({ dispositionWorkbookRow: 14 });
+
+  test('refuses to complete a Disposition File with no sale price', async ({
+    dispositionFile: data,
+    dispositionPage: file,
+  }) => {
+    await file.edit();
+    await file.fillDetails(data);
+    await file.save.click();
+    await expect(file.dialog.getByText('Error', { exact: true })).toBeVisible();
+    await expect(file.dialogMessage).toHaveText(
+      'You have not added a Sales Price. Please add a Sales Price before completion.'
+    );
+  });
 });
 
-test('edits Disposition details, discards changes, and records status notes', async ({ page }) => {
+test('edits Disposition details, discards changes, and records status notes', async ({
+  dispositionPage: file,
+  notesListPage: notes,
+}) => {
   test.setTimeout(150_000);
   const suffix = randomUUID().slice(0, 8);
   const original = dispositionRecord(2, suffix);
   const update = dispositionRecord(3, suffix);
-  const file = new DispositionPage(page);
-  const notes = new NotesListPage(page);
   await file.create(original);
   await file.edit();
   for (const [field, message] of [
@@ -157,7 +147,7 @@ test('edits Disposition details, discards changes, and records status notes', as
   ] as const) {
     await file.input(field).fill('A'.repeat(201));
     await file.input(field).press('Tab');
-    await expect(page.getByText(message, { exact: true })).toBeVisible();
+    await expect(file.validationMessage(message)).toBeVisible();
     await file.input(field).fill(field === 'fileName' ? original.name : original.reference!);
   }
   await file.fillDetails(original);
@@ -175,7 +165,7 @@ test('edits Disposition details, discards changes, and records status notes', as
   await file.edit();
   await file.fillDetails(update);
   await file.fillTeam(dispositionTeam.slice(7), 7);
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await file.cancelButton.click();
   await file.dialog.getByTestId('ok-modal-button').click();
   await file.expectDetails(original);
 

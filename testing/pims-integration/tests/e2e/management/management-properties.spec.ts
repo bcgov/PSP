@@ -6,7 +6,7 @@ import {
   ManagementPropertiesPage,
 } from '../../../pages/management/management-properties.page';
 import { NotesListPage } from '../../../pages/notes/notes-list.page';
-import { investigation } from '../../../fixtures/management-activities.data';
+import { investigation } from '../../../data/management/management-activities.data';
 import { ManagementActivitiesPage } from '../../../pages/management/management-activities.page';
 
 const parcels: readonly ManagementParcelSearch[] = [

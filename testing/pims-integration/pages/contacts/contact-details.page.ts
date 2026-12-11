@@ -1,5 +1,5 @@
 import { expect, Page } from '@playwright/test';
-import { ContactData, ContactKind } from '../../fixtures/contacts.data';
+import { ContactData, ContactKind } from '../../data/contacts/contacts.data';
 
 const addressLabels: Record<string, string> = {
   mailingAddress: 'Mailing address',

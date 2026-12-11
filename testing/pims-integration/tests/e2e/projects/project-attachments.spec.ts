@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { projectRecord } from '../../../fixtures/projects.data';
+import { projectRecord } from '../../../data/projects/projects.data';
 import {
   projectDocuments,
   projectNotes,
   updatedProjectDocument,
   updatedProjectNote,
-} from '../../../fixtures/project-attachments.data';
+} from '../../../data/projects/project-attachments.data';
 import { NotesListPage } from '../../../pages/notes/notes-list.page';
 import { ManagementDocumentsPage } from '../../../pages/management/management-documents.page';
 import { ProjectDetailsPage } from '../../../pages/projects/project-details.page';

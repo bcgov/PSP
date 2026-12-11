@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { propertyActivities } from '../../../fixtures/property-activities.data';
-import { propertyActivityDocuments } from '../../../fixtures/property-documents.data';
+import { propertyActivities } from '../../../data/properties/property-activities.data';
+import { propertyActivityDocuments } from '../../../data/properties/property-documents.data';
 import { PropertyDocumentsPage } from '../../../pages/documents/property-documents.page';
 import { PropertyManagementPage } from '../../../pages/properties/property-management.page';
 

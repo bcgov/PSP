@@ -1,4 +1,4 @@
-import { ManagementDocumentData } from './management-documents.data';
+import { ManagementDocumentData } from '../management/management-documents.data';
 
 // Source: DocumentsIndex rows 8 and 9 in PIMS_Testing_Data.xlsx.
 export const projectDocuments: ManagementDocumentData[] = [

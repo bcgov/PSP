@@ -1,5 +1,5 @@
 import { expect, Page } from '@playwright/test';
-import { ContactKind } from '../../fixtures/contacts.data';
+import { ContactKind } from '../../data/contacts/contacts.data';
 
 export class ContactsListPage {
   readonly table = this.page.getByTestId('contactsTable');

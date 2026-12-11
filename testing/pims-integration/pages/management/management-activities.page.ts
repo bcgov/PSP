@@ -2,7 +2,7 @@ import { expect, Locator, Page } from '@playwright/test';
 import {
   ActivityInvoiceData,
   ManagementActivityData,
-} from '../../fixtures/management-activities.data';
+} from '../../data/management/management-activities.data';
 
 export class ManagementActivitiesPage {
   readonly table: Locator;

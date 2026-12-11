@@ -1,6 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test';
-import { DispositionData, dispositionTeam } from '../../fixtures/disposition.data';
+import { DispositionData, dispositionTeam } from '../../data/disposition/disposition.data';
+import { AgreementComponent } from '../agreements/agreement.component';
 import { PagedTable } from '../layout/paged-table';
+import { MapViewPage } from '../map-view.page';
 
 const selectors = [
   ['dispositionStatusTypeCode', 'category', 'Disposition status'],
@@ -34,6 +36,22 @@ export function formatDispositionDate(value: string) {
 }
 
 export class DispositionPage {
+  readonly agreementsTab: Locator;
+  readonly agreements: AgreementComponent;
+  readonly checklistTab: Locator;
+  readonly editChecklistButton: Locator;
+  readonly checklistItems: Locator;
+  readonly checklistUpdatedMessage: Locator;
+  readonly dialogMessage: Locator;
+  readonly cancelButton: Locator;
+  readonly listHeading: Locator;
+  readonly listSearchBy: Locator;
+  readonly listTeamProfile: Locator;
+  readonly listTeamMember: Locator;
+  readonly listDispositionStatus: Locator;
+  readonly listDispositionType: Locator;
+  readonly listFileStatus: Locator;
+  readonly listPid: Locator;
   readonly save = this.page.getByTestId('save-button');
   readonly dialog = this.page.getByRole('dialog');
   readonly table = new PagedTable(this.page, this.page.getByTestId('dispositionFilesTable'));
@@ -43,7 +61,48 @@ export class DispositionPage {
     'Disposition file number or name or reference number'
   );
 
-  constructor(readonly page: Page) {}
+  constructor(readonly page: Page) {
+    this.agreementsTab = page.getByRole('tab', { name: 'Agreements', exact: true });
+    this.agreements = new AgreementComponent(page);
+    this.checklistTab = page.getByRole('tab', { name: 'Checklist', exact: true });
+    this.editChecklistButton = page.getByTitle('Edit checklist', { exact: true });
+    this.checklistItems = page.locator('select[name^="checklistSections"][name$=".statusType"]');
+    this.checklistUpdatedMessage = page.getByText(/This checklist was last updated/);
+    this.dialogMessage = this.dialog.locator('.modal-body');
+    this.cancelButton = page.getByRole('button', { name: 'Cancel', exact: true });
+    this.listHeading = page.getByRole('heading', { name: /Disposition Files/ });
+    this.listSearchBy = page.locator('#input-searchBy');
+    this.listTeamProfile = page.locator('#input-dispositionTeamMemberProfileTypeCode');
+    this.listTeamMember = page.getByRole('combobox', { name: 'Team Member' });
+    this.listDispositionStatus = page.locator('#input-dispositionStatusCode');
+    this.listDispositionType = page.locator('#input-dispositionTypeCode');
+    this.listFileStatus = page.locator('#input-dispositionFileStatusCode');
+    this.listPid = page.getByPlaceholder('Enter a PID');
+  }
+
+  async openAgreements() {
+    await this.agreementsTab.click();
+    await this.agreements.heading.waitFor({ state: 'visible' });
+  }
+
+  async openChecklist() {
+    await this.checklistTab.click();
+    await this.editChecklistButton.waitFor({ state: 'visible' });
+  }
+
+  async fillChecklist(statuses: readonly string[]) {
+    await expect(this.checklistItems).toHaveCount(statuses.length);
+    for (const [index, status] of statuses.entries()) {
+      await this.checklistItems.nth(index).selectOption({ label: status });
+    }
+  }
+
+  async expectSelectedChecklistStatuses(statuses: readonly string[]) {
+    await expect(this.checklistItems).toHaveCount(statuses.length);
+    for (const [index, status] of statuses.entries()) {
+      await expect(this.checklistItems.nth(index).locator('option:checked')).toHaveText(status);
+    }
+  }
 
   async create(data: DispositionData) {
     await this.page.goto('/mapview/sidebar/disposition/new');
@@ -52,6 +111,22 @@ export class DispositionPage {
     await this.save.click();
     await expect(this.page).toHaveURL(/\/disposition\/\d+$/);
     await expect(this.page.getByRole('tab', { name: 'File Details', exact: true })).toBeVisible();
+  }
+
+  async openCreateFromParcel(map: MapViewPage, pid: string) {
+    await map.goto();
+    await map.searchPropertiesPanelToggle();
+    const panel = map.searchPropertiesPanel;
+    await panel.locator('#input-searchBy').selectOption({ label: 'PID' });
+    await panel.locator('#input-pid').fill(pid);
+    await panel.locator('#search-button').click();
+    const result = panel
+      .getByTestId('pmbc-search-results-section')
+      .getByTestId('search-property-0');
+    await result.hover();
+    await result.getByRole('button', { name: 'More options', exact: true }).click();
+    await result.getByRole('button', { name: /Create Disposition/ }).click();
+    await this.expectCreateForm();
   }
 
   async expectCreateForm() {
@@ -220,11 +295,27 @@ export class DispositionPage {
     }
   }
 
-  async expectListed(data: DispositionData) {
+  async openList() {
     await this.page.goto('/disposition/list');
+  }
+
+  async expectListed(data: DispositionData) {
+    await this.openList();
     await this.listName.fill(data.name);
     await this.search.click();
     await expect(this.table.rows.getByRole('cell', { name: data.name, exact: true })).toBeVisible();
+  }
+
+  async reopenFromList(data: DispositionData) {
+    await this.expectListed(data);
+    const row = this.table.rows.filter({
+      has: this.page.getByRole('cell', { name: data.name, exact: true }),
+    });
+    const [filePage] = await Promise.all([
+      this.page.waitForEvent('popup'),
+      row.getByRole('cell').first().getByRole('link').click(),
+    ]);
+    return new DispositionPage(filePage);
   }
 
   value(label: string) {
@@ -235,5 +326,9 @@ export class DispositionPage {
 
   input(field: string) {
     return this.page.locator(`[id="input-${field}"]`);
+  }
+
+  validationMessage(message: string) {
+    return this.page.getByText(message, { exact: true });
   }
 }

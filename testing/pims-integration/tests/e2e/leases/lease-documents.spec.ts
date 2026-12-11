@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { leaseDocuments, leaseDocumentUpdate } from '../../../fixtures/file-document-cases.data';
+import { leaseDocuments, leaseDocumentUpdate } from '../../../data/shared/file-document-cases.data';
 import { LeaseCreatePage } from '../../../pages/leases/lease-create.page';
 import { FileDocumentsWorkflow } from '../../../pages/documents/file-documents-workflow';
 

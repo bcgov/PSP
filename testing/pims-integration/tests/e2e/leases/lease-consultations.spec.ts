@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { leaseConsultations } from '../../../fixtures/lease-consultations.data';
+import { leaseConsultations } from '../../../data/leases/lease-consultations.data';
 import { createWorkbookLease, expectLeaseListed } from '../../../pages/leases/lease-workflow';
 import { selectContact } from '../../../pages/layout/select-contact';
 
