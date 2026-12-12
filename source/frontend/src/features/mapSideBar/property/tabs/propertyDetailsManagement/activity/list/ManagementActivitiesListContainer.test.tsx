@@ -97,7 +97,7 @@ describe('ManagementActivitiesListContainer component', () => {
 
   it('confirming delete modal sends delete call', async () => {
     mockGetApi.execute.mockResolvedValue([getMockManagementActivityNotStarted()]);
-    setup({
+    await setup({
       claims: [Claims.MANAGEMENT_DELETE],
     });
 

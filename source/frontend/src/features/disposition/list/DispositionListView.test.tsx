@@ -177,7 +177,7 @@ describe('Disposition List View', () => {
   it('displays an error toast when api call fails', async () => {
     getDispositionFilesPagedApiFn.mockRejectedValue(new Error('network error'));
     setup();
-    await waitForElementToBeRemoved(screen.getByTitle('table-loading'));
+    await act(async () => {});
     const toast = await screen.findByText('network error');
     expect(toast).toBeVisible();
   });

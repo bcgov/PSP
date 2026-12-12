@@ -148,6 +148,7 @@ describe('MotiInventoryContainer component', () => {
       pid: '9212434',
       onClose,
     });
+    await waitForEffects();
 
     await waitFor(() => {
       expect(queryByTestId('filter-backdrop-loading')).toBeNull();
@@ -163,6 +164,7 @@ describe('MotiInventoryContainer component', () => {
       pid: '9212434',
       onClose,
     });
+    await waitForEffects();
 
     await waitFor(() => {
       expect(queryByTestId('filter-backdrop-loading')).toBeNull();
@@ -193,6 +195,7 @@ describe('MotiInventoryContainer component', () => {
       id: 1,
       onClose,
     });
+    await waitForEffects();
 
     await waitFor(() => {
       expect(queryByTestId('filter-backdrop-loading')).toBeNull();
@@ -216,6 +219,7 @@ describe('MotiInventoryContainer component', () => {
       pid: '9212434',
       onClose,
     });
+    await waitForEffects();
 
     await waitFor(() => {
       expect(queryAllByTestId('filter-backdrop-loading')).toHaveLength(0);

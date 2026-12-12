@@ -2,7 +2,15 @@ import { createMemoryHistory } from 'history';
 
 import { mockLookups } from '@/mocks/lookups.mock';
 import { lookupCodesSlice } from '@/store/slices/lookupCodes';
-import { act, render, RenderOptions, userEvent, waitFor } from '@/utils/test-utils';
+import { useNotificationRepository } from '@/hooks/repositories/useNotificationRepository';
+import {
+  act,
+  render,
+  RenderOptions,
+  userEvent,
+  waitFor,
+  getMockRepositoryObj,
+} from '@/utils/test-utils';
 
 import { vi } from 'vitest';
 import ConsultationListView, { IConsultationListViewProps } from './ConsultationListView';
@@ -13,6 +21,14 @@ import { useOrganizationRepository } from '@/features/contacts/repositories/useO
 import { ApiGen_CodeTypes_ConsultationOutcomeTypes } from '@/models/api/generated/ApiGen_CodeTypes_ConsultationOutcomeTypes';
 import { ApiGen_CodeTypes_ConsultationTypeTypes } from '@/models/api/generated/ApiGen_CodeTypes_ConsultationTypeTypes';
 import { toTypeCodeNullable } from '@/utils/formUtils';
+
+vi.mock('@/hooks/repositories/useNotificationRepository');
+vi.mocked(useNotificationRepository, { partial: true }).mockReturnValue({
+  addNotification: getMockRepositoryObj(),
+  updateNotification: getMockRepositoryObj(),
+  deleteNotification: getMockRepositoryObj(),
+  searchNotifications: getMockRepositoryObj([]),
+});
 
 const history = createMemoryHistory();
 const storeState = {

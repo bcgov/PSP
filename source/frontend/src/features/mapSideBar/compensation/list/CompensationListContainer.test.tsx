@@ -149,14 +149,14 @@ describe('compensation list view container', () => {
 
   it('renders as expected', async () => {
     const { asFragment } = await setup({});
-    waitForEffects();
+    await waitForEffects();
 
     const fragment = await waitFor(() => asFragment());
     expect(fragment).toMatchSnapshot();
   });
 
   it('Delete compensation calls displays delete modal', async () => {
-    setup({
+    await setup({
       claims: [],
     });
     await act(async () => {
@@ -168,7 +168,7 @@ describe('compensation list view container', () => {
   });
 
   it('confirming delete modal sends delete call', async () => {
-    setup({
+    await setup({
       claims: [],
     });
     await act(async () => {
@@ -181,10 +181,10 @@ describe('compensation list view container', () => {
   });
 
   it('fetchs data when no data is currently available in container', async () => {
-    setup({
+    await setup({
       claims: [],
     });
-    waitForEffects();
+    await waitForEffects();
 
     expect(mockGetFileCompensationsApi.execute).toHaveBeenCalledTimes(1);
   });
