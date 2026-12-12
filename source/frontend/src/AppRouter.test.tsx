@@ -53,6 +53,9 @@ const storeState = {
   keycloakReady: true,
 };
 
+// test-utils mocks the map state machine globally, these tests need the actual provider to render its children
+vi.unmock('@/components/common/mapFSM/MapStateMachineContext');
+
 vi.mock('./hooks/pims-api/useApiTenants');
 vi.mocked(useApiTenants).mockImplementation(() => ({ getSettings: vi.fn() }));
 
