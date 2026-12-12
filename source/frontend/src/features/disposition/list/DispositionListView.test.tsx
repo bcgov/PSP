@@ -19,7 +19,6 @@ import {
   RenderOptions,
   screen,
   userEvent,
-  waitForElementToBeRemoved,
 } from '@/utils/test-utils';
 
 import DispositionListView from './DispositionListView';
@@ -97,7 +96,8 @@ describe('Disposition List View', () => {
     const results = mockPagedResults([mockDispositionFileResponse()]);
     getDispositionFilesPagedApiFn.mockResolvedValue(results);
     const { asFragment } = setup();
-    await waitForElementToBeRemoved(screen.getByTitle('table-loading'));
+    await act(async () => {});
+    expect(screen.queryByTitle('table-loading')).toBeNull();
     expect(asFragment()).toMatchSnapshot();
   });
 
@@ -106,7 +106,8 @@ describe('Disposition List View', () => {
     getDispositionFilesPagedApiFn.mockResolvedValue(results);
 
     const { getSearchButton } = setup();
-    await waitForElementToBeRemoved(screen.getByTitle('table-loading'));
+    await act(async () => {});
+    expect(screen.queryByTitle('table-loading')).toBeNull();
     expect(await screen.queryByText(/test disposition/i)).toBeNull();
 
     results = mockPagedResults([mockDispositionFileResponse(1, 'test disposition')]);
@@ -186,7 +187,8 @@ describe('Disposition List View', () => {
     const results = mockPagedResults([]);
     getDispositionFilesPagedApiFn.mockResolvedValue(results);
     setup({ claims: [Claims.DISPOSITION_VIEW, Claims.DISPOSITION_ADD] });
-    await waitForElementToBeRemoved(screen.getByTitle('table-loading'));
+    await act(async () => {});
+    expect(screen.queryByTitle('table-loading')).toBeNull();
     const button = await screen.findByText(/Add a Disposition File/i);
     expect(button).toBeVisible();
   });
@@ -195,7 +197,8 @@ describe('Disposition List View', () => {
     const results = mockPagedResults([]);
     getDispositionFilesPagedApiFn.mockResolvedValue(results);
     setup({ claims: [Claims.DISPOSITION_VIEW] });
-    await waitForElementToBeRemoved(screen.getByTitle('table-loading'));
+    await act(async () => {});
+    expect(screen.queryByTitle('table-loading')).toBeNull();
     const button = await screen.queryByText(/Add a Disposition File/i);
     expect(button).toBeNull();
   });
@@ -204,7 +207,8 @@ describe('Disposition List View', () => {
     const results = mockPagedResults([]);
     getDispositionFilesPagedApiFn.mockResolvedValue(results);
     setup({ claims: [Claims.DISPOSITION_VIEW, Claims.DISPOSITION_ADD] });
-    await waitForElementToBeRemoved(screen.getByTitle('table-loading'));
+    await act(async () => {});
+    expect(screen.queryByTitle('table-loading')).toBeNull();
     const button = await screen.findByText(/Add a Disposition File/i);
     expect(button).toBeVisible();
     await act(async () => userEvent.click(button));
@@ -215,7 +219,8 @@ describe('Disposition List View', () => {
     const results = mockPagedResults([]);
     getDispositionFilesPagedApiFn.mockResolvedValue(results);
     setup({ claims: [Claims.DISPOSITION_VIEW, Claims.DISPOSITION_ADD] });
-    await waitForElementToBeRemoved(screen.getByTitle('table-loading'));
+    await act(async () => {});
+    expect(screen.queryByTitle('table-loading')).toBeNull();
     const button = await screen.findByTestId(/excel-icon/i);
     expect(button).toBeVisible();
     await act(async () => userEvent.click(button));
