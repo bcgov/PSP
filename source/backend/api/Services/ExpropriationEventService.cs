@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Security.Claims;
 using Microsoft.Extensions.Logging;
 using Pims.Core.Extensions;
+using Pims.Api.Helpers.Extensions;
 using Pims.Core.Security;
 using Pims.Dal.Entities;
 using Pims.Dal.Repositories;
@@ -11,6 +12,10 @@ namespace Pims.Api.Services
     public class ExpropriationEventService : IExpropriationEventService
     {
         private readonly IExpropriationEventRepository _expropriationEventRepository;
+        private readonly IAcquisitionFileRepository _acqFileRepository;
+        private readonly IUserRepository _userRepository;
+        private readonly IProjectRepository _projectRepository;
+        private readonly ILookupRepository _lookupRepository;
         private readonly ClaimsPrincipal _user;
         private readonly ILogger _logger;
 
@@ -20,11 +25,15 @@ namespace Pims.Api.Services
         /// <param name="user"></param>
         /// <param name="logger"></param>
         /// <param name="expropriationEventRepository"></param>
-        public ExpropriationEventService(ClaimsPrincipal user, ILogger<ExpropriationEventService> logger, IExpropriationEventRepository expropriationEventRepository)
+        public ExpropriationEventService(ClaimsPrincipal user, ILogger<ExpropriationEventService> logger, IExpropriationEventRepository expropriationEventRepository, IAcquisitionFileRepository acqFileRepository, IUserRepository userRepository, IProjectRepository projectRepository, ILookupRepository lookupRepository)
         {
             _user = user;
             _logger = logger;
             _expropriationEventRepository = expropriationEventRepository;
+            _acqFileRepository = acqFileRepository;
+            _userRepository = userRepository;
+            _projectRepository = projectRepository;
+            _lookupRepository = lookupRepository;
         }
 
         public IEnumerable<PimsExpropOwnerHistory> GetExpropriationEvents(long acquisitionFileId)
@@ -48,6 +57,9 @@ namespace Pims.Api.Services
             _logger.LogInformation("Adding expropriation event with AcquisitionFile Id: {Id}", acquisitionFileId);
             _user.ThrowIfNotAuthorized(Permissions.AcquisitionFileEdit);
 
+            var currentAcquisitionFile = _acqFileRepository.GetById(acquisitionFileId);
+            currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
+
             // Add expropriation event to the event history
             var addedEvent = _expropriationEventRepository.AddExpropriationEvent(expropriationEvent);
             _expropriationEventRepository.CommitTransaction();
@@ -60,6 +72,9 @@ namespace Pims.Api.Services
             _logger.LogInformation("Updating expropriation event with AcquisitionFile Id: {Id}", acquisitionFileId);
             _user.ThrowIfNotAuthorized(Permissions.AcquisitionFileEdit);
 
+            var currentAcquisitionFile = _acqFileRepository.GetById(acquisitionFileId);
+            currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
+
             // Update the expropriation event
             var updatedEvent = _expropriationEventRepository.UpdateExpropriationEvent(expropriationEvent);
             _expropriationEventRepository.CommitTransaction();
@@ -71,6 +86,9 @@ namespace Pims.Api.Services
         {
             _logger.LogInformation("Deleting expropriation event with ExpropriationHistoryId: {Id}", expropriationEventId);
             _user.ThrowIfNotAuthorized(Permissions.AcquisitionFileEdit);
+
+            var currentAcquisitionFile = _acqFileRepository.GetById(acquisitionFileId);
+            currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
             // Delete the expropriation event
             var deleteResult = _expropriationEventRepository.TryDeleteExpropriationEvent(acquisitionFileId, expropriationEventId);

@@ -7,6 +7,7 @@ import {
   emptyCompensationRequisition,
   getMockApiCompensationList,
 } from '@/mocks/compensations.mock';
+import { getMockApiLease } from '@/mocks/lease.mock';
 import { mockAcquisitionFileResponse, mockLookups } from '@/mocks/index.mock';
 import { ApiGen_Concepts_CompensationRequisition } from '@/models/api/generated/ApiGen_Concepts_CompensationRequisition';
 import { lookupCodesSlice } from '@/store/slices/lookupCodes';
@@ -17,6 +18,7 @@ import CompensationListView, { ICompensationListViewProps } from './Compensation
 import { ApiGen_CodeTypes_AcquisitionStatusTypes } from '@/models/api/generated/ApiGen_CodeTypes_AcquisitionStatusTypes';
 import { ApiGen_CodeTypes_FileTypes } from '@/models/api/generated/ApiGen_CodeTypes_FileTypes';
 import AcquisitionFileStatusUpdateSolver from '../../acquisition/tabs/fileDetails/detail/AcquisitionFileStatusUpdateSolver';
+import { ApiGen_CodeTypes_LeasePaymentReceivableTypes } from '@/models/api/generated/ApiGen_CodeTypes_LeasePaymentReceivableTypes';
 
 const storeState = {
   [lookupCodesSlice.name]: { lookupCodes: mockLookups },
@@ -42,6 +44,7 @@ describe('compensation list view', () => {
       <CompensationListView
         fileType={renderOptions?.fileType ?? ApiGen_CodeTypes_FileTypes.Acquisition}
         file={renderOptions?.file ?? { ...mockAcquisitionfile }}
+        canEdit={renderOptions?.canEdit ?? true}
         compensationsResults={renderOptions?.compensationsResults ?? []}
         subFilescompensations={renderOptions?.subFilescompensations ?? []}
         isLoading={false}
@@ -119,6 +122,16 @@ describe('compensation list view', () => {
     });
   });
 
+  it('does not allow adding a requisition when canEdit is false', () => {
+    const { queryByText } = setup({
+      compensationsResults: getMockApiCompensationList(),
+      claims: [Claims.COMPENSATION_REQUISITION_VIEW, Claims.COMPENSATION_REQUISITION_ADD],
+      canEdit: false,
+    });
+
+    expect(queryByText('Add Requisition')).not.toBeInTheDocument();
+  });
+
   it('displays the calculated total for the final compensations with the subfiles', async () => {
     const mockList: ApiGen_Concepts_CompensationRequisition[] = [
       {
@@ -167,7 +180,7 @@ describe('compensation list view', () => {
     });
   });
 
-  it('Does not display payment total for subfiles on LEASES', async () => {
+  it('does not display payment total for subfiles on LEASES', async () => {
     const { getByTestId, queryByTestId } = setup({
       fileType: ApiGen_CodeTypes_FileTypes.Lease,
       compensationsResults: [],
@@ -298,10 +311,30 @@ describe('compensation list view', () => {
     });
   });
 
+  it('displays Delete Compensation when canEdit is true', () => {
+    const { queryByTestId } = setup({
+      compensationsResults: getMockApiCompensationList(),
+      claims: [Claims.COMPENSATION_REQUISITION_VIEW, Claims.COMPENSATION_REQUISITION_DELETE],
+      canEdit: true,
+    });
+
+    expect(queryByTestId('compensation-delete-3')).toBeVisible();
+  });
+
+  it('delete action hidden if canEdit is false', async () => {
+    const { queryByTestId } = setup({
+      compensationsResults: getMockApiCompensationList(),
+      claims: [Claims.COMPENSATION_REQUISITION_VIEW, Claims.COMPENSATION_REQUISITION_DELETE],
+      canEdit: false,
+    });
+    expect(queryByTestId('compensation-delete-3')).not.toBeInTheDocument();
+  });
+
   it('can click the Add Compensation button', async () => {
     const { getByText } = setup({
       compensationsResults: getMockApiCompensationList(),
       claims: [Claims.COMPENSATION_REQUISITION_VIEW, Claims.COMPENSATION_REQUISITION_ADD],
+      canEdit: true,
     });
 
     const addButton = getByText('Add Requisition');
@@ -310,5 +343,51 @@ describe('compensation list view', () => {
     await waitFor(() => {
       expect(onAddCompensationRequisition).toHaveBeenCalled();
     });
+  });
+
+  it('hides Add Requisition when canEdit is false', () => {
+    const { queryByText } = setup({
+      compensationsResults: getMockApiCompensationList(),
+      claims: [Claims.COMPENSATION_REQUISITION_VIEW, Claims.COMPENSATION_REQUISITION_ADD],
+      canEdit: false,
+    });
+
+    expect(queryByText('Add Requisition')).not.toBeInTheDocument();
+  });
+
+  it('displays total allowable compensation when canEdit is false', () => {
+    const file = {
+      ...mockAcquisitionfile,
+      totalAllowableCompensation: 125000,
+    };
+
+    const { getByText } = setup({
+      file,
+      canEdit: false,
+      claims: [Claims.COMPENSATION_REQUISITION_VIEW],
+    });
+
+    expect(getByText('$125,000.00')).toBeVisible();
+  });
+
+  it('displays Add Compensation Requisition button for Lease', async () => {
+    const lease = {
+      ...getMockApiLease(),
+      paymentReceivableType: {
+        id: ApiGen_CodeTypes_LeasePaymentReceivableTypes.PYBLBCTFA.toString(),
+        description: 'Payable (BCTFA as tenant)',
+        isDisabled: false,
+        displayOrder: 0,
+      },
+    };
+
+    const { getByText } = await setup({
+      claims: [Claims.COMPENSATION_REQUISITION_EDIT, Claims.COMPENSATION_REQUISITION_ADD],
+      fileType: ApiGen_CodeTypes_FileTypes.Lease,
+      file: lease,
+      canEdit: true,
+    });
+
+    expect(getByText('Add Requisition')).toBeVisible();
   });
 });
