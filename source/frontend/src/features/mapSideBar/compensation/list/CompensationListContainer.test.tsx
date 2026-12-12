@@ -134,6 +134,8 @@ describe('compensation list view container', () => {
         claims: renderOptions?.claims ?? [],
       },
     );
+    // flush pending effects (e.g. mocked API calls) before running assertions
+    await act(async () => {});
 
     return {
       ...component,

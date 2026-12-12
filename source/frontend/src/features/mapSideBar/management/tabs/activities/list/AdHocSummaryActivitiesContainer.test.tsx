@@ -2,7 +2,7 @@ import React from 'react';
 import { render } from '@testing-library/react';
 import AdHocFileActivitiesSummaryContainer from './AdHocSummaryActivitiesContainer';
 import { SideBarContext } from '@/features/mapSideBar/context/sidebarContext';
-import { waitForEffects } from '@/utils/test-utils';
+import { act, waitForEffects } from '@/utils/test-utils';
 import { getMockManagementActivity } from '@/mocks/managementActivity.mock';
 
 vi.mock('@/hooks/repositories/useManagementActivityRepository', () => ({
@@ -47,6 +47,8 @@ describe('AdHocFileActivitiesSummaryContainer', () => {
         <AdHocFileActivitiesSummaryContainer managementFileId={managementFileId} View={TestView} />
       </SideBarContext.Provider>,
     );
+    // flush pending effects (e.g. mocked API calls) before running assertions
+    await act(async () => {});
 
     return { rendered };
   };
