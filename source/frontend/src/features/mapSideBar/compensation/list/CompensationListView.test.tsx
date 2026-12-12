@@ -371,13 +371,14 @@ describe('compensation list view', () => {
   });
 
   it('displays Add Compensation Requisition button for Lease', async () => {
-    const lease = {...getMockApiLease(),
+    const lease = {
+      ...getMockApiLease(),
       paymentReceivableType: {
         id: ApiGen_CodeTypes_LeasePaymentReceivableTypes.PYBLBCTFA.toString(),
         description: 'Payable (BCTFA as tenant)',
         isDisabled: false,
         displayOrder: 0,
-      }
+      },
     };
 
     const { getByText } = await setup({
@@ -387,6 +388,6 @@ describe('compensation list view', () => {
       canEdit: true,
     });
 
-      expect(getByText('Add Requisition')).toBeVisible();
+    expect(getByText('Add Requisition')).toBeVisible();
   });
 });
