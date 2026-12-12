@@ -95,7 +95,8 @@ export function fakeText(length = 50): string {
  * @returns a Promise
  */
 export const waitForEffects = async () => {
-  return act(noop);
+  // the callback must be async, otherwise act() exits before pending promises (e.g. mocked API calls) are settled
+  await act(async () => {});
 };
 
 /**
