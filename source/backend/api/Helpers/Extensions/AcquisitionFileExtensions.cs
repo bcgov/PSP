@@ -81,7 +81,11 @@ namespace Pims.Api.Helpers.Extensions
                 principal.GetUserKey());
 
             // Check if contractor is not in team
-            var project = acquisitionFile.ProjectId.HasValue ? projectRepository.TryGet(acquisitionFile.ProjectId.Value) : null;
+            var project = acquisitionFile.Project
+                ?? (acquisitionFile.ProjectId.HasValue
+                    ? projectRepository?.TryGet(acquisitionFile.ProjectId.Value)
+                    : null);
+
             if (pimsUser?.IsContractor == true && !acquisitionFile.HasAccessToFile(pimsUser, project))
             {
                 throw new ContractorNotInTeamException(
@@ -108,7 +112,10 @@ namespace Pims.Api.Helpers.Extensions
             var pimsUser = userRepository.GetUserInfoByKeycloakUserId(
                 principal.GetUserKey());
 
-            var project = acquisitionFile.ProjectId.HasValue ? projectRepository.TryGet(acquisitionFile.ProjectId.Value) : null;
+            var project = acquisitionFile.Project
+                ?? (acquisitionFile.ProjectId.HasValue
+                    ? projectRepository?.TryGet(acquisitionFile.ProjectId.Value)
+                    : null);
 
             var cannotDetermineRegion = lookupRepository.GetAllRegions()
                 .FirstOrDefault(x => x.RegionName == "Cannot determine");

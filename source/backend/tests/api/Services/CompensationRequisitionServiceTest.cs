@@ -1189,8 +1189,11 @@ namespace Pims.Api.Test.Services
             acqFileRepository.Setup(x => x.GetById(It.IsAny<long>())).Returns(
               new PimsAcquisitionFile()
               {
-                  AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+                  AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString(),
+                  RegionCode = 1
               });
+
+            SetupAuthorizedAcquisitionUser(1);
 
             var solver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();
             solver.Setup(x => x.CanEditOrDeleteCompensation(It.IsAny<AcquisitionStatusTypes?>(), It.IsAny<bool?>(), It.IsAny<bool?>())).Returns(false);
@@ -1242,8 +1245,10 @@ namespace Pims.Api.Test.Services
               new PimsAcquisitionFile()
               {
                   AcquisitionFileId = 1,
-                  AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+                  AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString(),
+                  RegionCode = 1
               });
+            SetupAuthorizedAcquisitionUser(1);
 
             var solver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();
             solver.Setup(x => x.CanEditOrDeleteCompensation(It.IsAny<AcquisitionStatusTypes?>(), It.IsAny<bool?>(), It.IsAny<bool?>())).Returns(true);
@@ -1261,6 +1266,19 @@ namespace Pims.Api.Test.Services
             var user = PrincipalHelper.CreateForPermission(permissions);
             this._helper.CreatePimsContext(user, true);
             return this._helper.Create<CompensationRequisitionService>(user);
+        }
+
+        private void SetupAuthorizedAcquisitionUser(short regionCode = 1)
+        {
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+
+            var user = EntityHelper.CreateUser(
+                "Test",
+                regionCode: regionCode);
+
+            userRepository
+                .Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(user);
         }
     }
 }

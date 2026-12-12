@@ -34,7 +34,10 @@ namespace Pims.Api.Services
             ITakeRepository repository,
             IAcquisitionStatusSolver statusSolver,
             ITakeInteractionSolver takeInteractionSolver,
-            IPropertyRepository propertyRepository)
+            IPropertyRepository propertyRepository,
+            IUserRepository userRepository,
+            IProjectRepository projectRepository,
+            ILookupRepository lookupRepository)
         {
             _user = user;
             _logger = logger;
@@ -43,6 +46,9 @@ namespace Pims.Api.Services
             _statusSolver = statusSolver;
             _takeInteractionSolver = takeInteractionSolver;
             _propertyRepository = propertyRepository;
+            _userRepository = userRepository;
+            _projectRepository = projectRepository;
+            _lookupRepository = lookupRepository;
         }
 
         public PimsTake GetById(long takeId)

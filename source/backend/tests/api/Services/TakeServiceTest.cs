@@ -159,9 +159,19 @@ namespace Pims.Api.Test.Services
             takeRepository.Setup(x =>
                 x.AddTake(It.IsAny<PimsTake>()));
 
+            var acqFile = new PimsAcquisitionFile
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode =
+                    AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
             acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile() { AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString() });
             acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(new PimsProperty());
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             var solver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();
             solver.Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>())).Returns(true);
@@ -190,6 +200,13 @@ namespace Pims.Api.Test.Services
         public void Add_InvalidStatus_AcquisitionFile_Complete()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode =
+                    AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
             var takeRepository = this._helper.GetService<Mock<ITakeRepository>>();
             takeRepository.Setup(x =>
@@ -197,6 +214,9 @@ namespace Pims.Api.Test.Services
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
             acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile() { AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString() });
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             var solver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();
             solver.Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>())).Returns(false);
@@ -212,6 +232,13 @@ namespace Pims.Api.Test.Services
         public void Add_CompleteTake_No_Date()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode =
+                    AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -221,6 +248,9 @@ namespace Pims.Api.Test.Services
                     AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
                 }
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -247,6 +277,13 @@ namespace Pims.Api.Test.Services
         public void Add_CompleteTake_LandActType_No_EndDt()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode =
+                    AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -256,6 +293,10 @@ namespace Pims.Api.Test.Services
                     AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
                 }
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
+
 
             PimsTake completedTake = new()
             {
@@ -286,11 +327,20 @@ namespace Pims.Api.Test.Services
         public void Add_AcquisitionFile_Active_Update_CompleteTake_Admin_Success()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode =
+                    AcquisitionStatusTypes.ACTIVE.ToString()
+            };
             var service = this.CreateWithPermissions(Permissions.SystemAdmin, Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
             acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(new PimsProperty() { PropertyId = 1 });
             acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile() { AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString() });
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -316,11 +366,18 @@ namespace Pims.Api.Test.Services
         public void Add_AcquisitionFile_Active_Update_CompleteTake_Error()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
             acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(new PimsProperty() { PropertyId = 1 });
-            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile() { AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString() });
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -355,6 +412,12 @@ namespace Pims.Api.Test.Services
         public void Add_Success_Transfer_MultipleTakes_Core(List<PimsTake> takes, bool solverResult, bool expectTransfer)
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
             var takeRepository = this._helper.GetService<Mock<ITakeRepository>>();
             takeRepository.Setup(x =>
@@ -369,6 +432,9 @@ namespace Pims.Api.Test.Services
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
             acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(new PimsProperty() { PropertyId = 1 });
             acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile() { AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString() });
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             var acqStatusSolver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();
             acqStatusSolver.Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>())).Returns(true);
@@ -388,14 +454,21 @@ namespace Pims.Api.Test.Services
         public void Update_Success()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
             var takeRepository = this._helper.GetService<Mock<ITakeRepository>>();
             takeRepository.Setup(x =>
                 x.UpdateTake(It.IsAny<PimsTake>()));
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
-            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile() { AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString() });
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
             acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(new PimsProperty());
+
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             var solver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();
             solver.Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>())).Returns(true);
@@ -424,13 +497,19 @@ namespace Pims.Api.Test.Services
         public void Update_InvalidStatus_AcquisitionFile_Complete()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
             var takeRepository = this._helper.GetService<Mock<ITakeRepository>>();
             takeRepository.Setup(x =>
                 x.UpdateTake(It.IsAny<PimsTake>()));
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
-            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile() { AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString() });
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             var solver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();
             solver.Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>())).Returns(false);
@@ -446,6 +525,12 @@ namespace Pims.Api.Test.Services
         public void Update_CompleteTake_No_Date()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -455,6 +540,8 @@ namespace Pims.Api.Test.Services
                     AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
                 }
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -481,6 +568,11 @@ namespace Pims.Api.Test.Services
         public void Update_CompleteTake_LandActType_No_EndDt()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -490,6 +582,8 @@ namespace Pims.Api.Test.Services
                     AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
                 }
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -520,11 +614,18 @@ namespace Pims.Api.Test.Services
         public void Update_AcquisitionFile_Active_Update_CompleteTake_Admin_Success()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.SystemAdmin, Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
             acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(new PimsProperty() { PropertyId = 1 });
-            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile() { AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString() });
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -551,11 +652,18 @@ namespace Pims.Api.Test.Services
         public void Update_AcquisitionFile_Active_Update_CompleteTake_Error()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
             acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(new PimsProperty() { PropertyId = 1 });
-            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile() { AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString() });
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -590,6 +698,11 @@ namespace Pims.Api.Test.Services
         public void Update_Success_Transfer_MultipleTakes_Core(List<PimsTake> takes, bool solverResult, bool expectTransfer)
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
             var takeRepository = this._helper.GetService<Mock<ITakeRepository>>();
             takeRepository.Setup(x =>
@@ -603,7 +716,8 @@ namespace Pims.Api.Test.Services
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
             acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(new PimsProperty() { PropertyId = 1 });
-            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile() { AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString() });
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             var acqStatusSolver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();
             acqStatusSolver.Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>())).Returns(true);
@@ -636,6 +750,12 @@ namespace Pims.Api.Test.Services
         public void Delete_AcquisitionFile_Active_DeleteCompleteTake_Success()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView, Permissions.SystemAdmin);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -648,6 +768,8 @@ namespace Pims.Api.Test.Services
             acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(
                 EntityHelper.CreateProperty(1)
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -683,6 +805,11 @@ namespace Pims.Api.Test.Services
         public void Delete_AcquisitionFile_Active_DeleteCompleteTake_Success_Owned()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView, Permissions.SystemAdmin);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -695,6 +822,8 @@ namespace Pims.Api.Test.Services
             acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(
                 EntityHelper.CreateProperty(1)
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -733,6 +862,12 @@ namespace Pims.Api.Test.Services
         public void Delete_AcquisitionFile_Active_DeleteCompleteTake_NotAdmin()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -742,6 +877,8 @@ namespace Pims.Api.Test.Services
                     AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
                 }
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -769,6 +906,11 @@ namespace Pims.Api.Test.Services
         public void Delete_AcquisitionFile_Active_DeleteTake_CompleteFile_NotAdmin()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -778,6 +920,8 @@ namespace Pims.Api.Test.Services
                     AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
                 }
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -805,6 +949,12 @@ namespace Pims.Api.Test.Services
         public void Delete_AcquisitionFile_Active_DeleteTake_IsRetired()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -814,6 +964,8 @@ namespace Pims.Api.Test.Services
                     AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
                 }
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -849,6 +1001,11 @@ namespace Pims.Api.Test.Services
         public void Delete_InvalidStatus_AcquisitionFile_Active_DeleteTake_CompleteDisposition()
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -858,6 +1015,8 @@ namespace Pims.Api.Test.Services
                     AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
                 }
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             PimsTake completedTake = new()
             {
@@ -906,6 +1065,11 @@ namespace Pims.Api.Test.Services
         public void Delete_UserOverride(List<PimsTake> takes, UserOverrideCode expectedOverride, bool hasDisposition, List<UserOverrideCode> userOverrideCodes)
         {
             // Arrange
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
             var service = this.CreateWithPermissions(Permissions.SystemAdmin, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -915,6 +1079,8 @@ namespace Pims.Api.Test.Services
                     AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
                 }
             );
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
             var propertyRepository = this._helper.GetService<Mock<IPropertyRepository>>();
             var property = EntityHelper.CreateProperty(1);
@@ -949,6 +1115,17 @@ namespace Pims.Api.Test.Services
             {
                 var result = act.Should().NotThrow();
             }
+        }
+
+        private void SetupAuthorizedAcquisitionUser(short regionCode = 1)
+        {
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+
+            userRepository
+                .Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(EntityHelper.CreateUser(
+                    "Test",
+                    regionCode: regionCode));
         }
     }
 }
