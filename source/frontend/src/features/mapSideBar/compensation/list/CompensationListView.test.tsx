@@ -7,6 +7,7 @@ import {
   emptyCompensationRequisition,
   getMockApiCompensationList,
 } from '@/mocks/compensations.mock';
+import { getMockApiLease } from '@/mocks/lease.mock';
 import { mockAcquisitionFileResponse, mockLookups } from '@/mocks/index.mock';
 import { ApiGen_Concepts_CompensationRequisition } from '@/models/api/generated/ApiGen_Concepts_CompensationRequisition';
 import { lookupCodesSlice } from '@/store/slices/lookupCodes';
@@ -17,6 +18,7 @@ import CompensationListView, { ICompensationListViewProps } from './Compensation
 import { ApiGen_CodeTypes_AcquisitionStatusTypes } from '@/models/api/generated/ApiGen_CodeTypes_AcquisitionStatusTypes';
 import { ApiGen_CodeTypes_FileTypes } from '@/models/api/generated/ApiGen_CodeTypes_FileTypes';
 import AcquisitionFileStatusUpdateSolver from '../../acquisition/tabs/fileDetails/detail/AcquisitionFileStatusUpdateSolver';
+import { ApiGen_CodeTypes_LeasePaymentReceivableTypes } from '@/models/api/generated/ApiGen_CodeTypes_LeasePaymentReceivableTypes';
 
 const storeState = {
   [lookupCodesSlice.name]: { lookupCodes: mockLookups },
@@ -178,7 +180,7 @@ describe('compensation list view', () => {
     });
   });
 
-  it('Does not display payment total for subfiles on LEASES', async () => {
+  it('does not display payment total for subfiles on LEASES', async () => {
     const { getByTestId, queryByTestId } = setup({
       fileType: ApiGen_CodeTypes_FileTypes.Lease,
       compensationsResults: [],
@@ -366,5 +368,25 @@ describe('compensation list view', () => {
     });
 
     expect(getByText('$125,000.00')).toBeVisible();
+  });
+
+  it('displays Add Compensation Requisition button for Lease', async () => {
+    const lease = {...getMockApiLease(),
+      paymentReceivableType: {
+        id: ApiGen_CodeTypes_LeasePaymentReceivableTypes.PYBLBCTFA.toString(),
+        description: 'Payable (BCTFA as tenant)',
+        isDisabled: false,
+        displayOrder: 0,
+      }
+    };
+
+    const { getByText } = await setup({
+      claims: [Claims.COMPENSATION_REQUISITION_EDIT, Claims.COMPENSATION_REQUISITION_ADD],
+      fileType: ApiGen_CodeTypes_FileTypes.Lease,
+      file: lease,
+      canEdit: true,
+    });
+
+      expect(getByText('Add Requisition')).toBeVisible();
   });
 });

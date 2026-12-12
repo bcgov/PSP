@@ -195,6 +195,83 @@ namespace Pims.Api.Test.Services
         }
 
         [Fact]
+        public void Add_Success_ContractorOnProjectTeamOnly()
+        {
+            // Arrange
+            var service = this.CreateAcquisitionServiceWithPermissions(
+                Permissions.AcquisitionFileAdd);
+
+            var acqFile = EntityHelper.CreateAcquisitionFile();
+            acqFile.ProjectId = 1;
+            acqFile.Project = null;
+            acqFile.PimsAcquisitionFileTeams.Clear();
+
+            var contractorUser = EntityHelper.CreateUser(
+                1,
+                Guid.NewGuid(),
+                username: "Test",
+                isContractor: true,
+                regionCode: 1);
+            contractorUser.PersonId = 1;
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository
+                .Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(contractorUser);
+
+            // The contractor belongs to the project team, not the file team.
+            var project = new PimsProject
+            {
+                Id = 1,
+                PimsProjectPeople = new List<PimsProjectPerson>
+                {
+                    new PimsProjectPerson
+                    {
+                        PersonId = contractorUser.PersonId,
+                        ProjectId = 1
+                    }
+                }
+            };
+
+            var projectRepository = this._helper.GetService<Mock<IProjectRepository>>();
+            projectRepository
+                .Setup(x => x.TryGet(1))
+                .Returns(project);
+
+            var repository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
+            repository
+                .Setup(x => x.Add(It.IsAny<PimsAcquisitionFile>()))
+                .Returns(acqFile);
+
+            var lookupRepository = this._helper.GetService<Mock<ILookupRepository>>();
+            lookupRepository
+                .Setup(x => x.GetAllRegions())
+                .Returns(new List<PimsRegion>
+                {
+                    new PimsRegion
+                    {
+                        Code = 4,
+                        RegionName = "Cannot determine"
+                    }
+                });
+
+            // Act
+            var result = service.Add(acqFile, new List<UserOverrideCode>());
+
+            // Assert
+            result.Should().NotBeNull();
+
+            projectRepository.Verify(
+                x => x.TryGet(1),
+                Times.AtLeastOnce);
+
+            repository.Verify(
+                x => x.Add(It.IsAny<PimsAcquisitionFile>()),
+                Times.Once);
+        }
+
+
+        [Fact]
         public void Add_CannotDetermineRegion_Error()
         {
             // Arrange

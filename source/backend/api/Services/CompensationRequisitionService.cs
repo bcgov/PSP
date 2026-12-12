@@ -124,6 +124,9 @@ namespace Pims.Api.Services
 
             if (currentCompensation.AcquisitionFileId is not null)
             {
+                var currentAcquisitionFile = _acqFileRepository.GetById((long)currentCompensation.AcquisitionFileId);
+                currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
+
                 var currentAcquisitionStatus = GetCurrentAcquisitionStatus((long)currentCompensation.AcquisitionFileId);
 
                 if (!_acquisitionStatusSolver.CanEditOrDeleteCompensation(currentAcquisitionStatus, currentCompensation.IsDraft, _user.HasPermission(Permissions.SystemAdmin)))

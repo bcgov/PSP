@@ -182,7 +182,7 @@ export const AcquisitionFileTabs: React.FC<IAcquisitionFileTabsProps> = ({
           file={acquisitionFile}
           View={CompensationListView}
           statusUpdateSolver={solverStatus}
-          canEdit={acquisitionFile.canEdit === true}
+          canEdit={canEdit}
         />
       ),
       key: FileTabType.COMPENSATIONS,
@@ -211,7 +211,7 @@ export const AcquisitionFileTabs: React.FC<IAcquisitionFileTabsProps> = ({
           fileId={acquisitionFile.id}
           relationshipType={ApiGen_CodeTypes_DocumentRelationType.AcquisitionFiles}
           onSuccess={onChildSuccess}
-          canEdit={acquisitionFile.canEdit === true}
+          canEdit={canEdit}
         />
       ),
       key: FileTabType.DOCUMENTS,
@@ -227,7 +227,7 @@ export const AcquisitionFileTabs: React.FC<IAcquisitionFileTabsProps> = ({
           entityId={acquisitionFile?.id}
           onSuccess={onChildSuccess}
           View={NoteListView}
-          canEdit={acquisitionFile.canEdit === true}
+          canEdit={canEdit}
         />
       ),
       key: FileTabType.NOTES,
