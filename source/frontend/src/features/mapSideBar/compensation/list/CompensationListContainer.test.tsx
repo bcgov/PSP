@@ -399,9 +399,9 @@ describe('compensation list view container', () => {
 
     await setup({});
     await act(async () => {
-      expect(async () => await viewProps?.onUpdateTotalCompensation(1000)).rejects.toThrowError(
-        'total allowable update error',
-      );
+      await expect(
+        async () => await viewProps?.onUpdateTotalCompensation(1000),
+      ).rejects.toThrowError('total allowable update error');
     });
     await screen.findByText('total allowable update error');
   });
