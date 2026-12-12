@@ -48,7 +48,7 @@ export const SubFileListView: React.FunctionComponent<ISubFileListViewProps> = (
               hasClaim(Claims.ACQUISITION_ADD) &&
               !isFileFinalStatus &&
               exists(onAdd) &&
-              acquisitionFile.canEdit && (
+              acquisitionFile.canEdit === true && (
                 <StyledSectionAddButton onClick={onAdd}>
                   <FaPlus size="2rem" className="mr-2" />
                   Add Sub-interest File
