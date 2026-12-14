@@ -43,6 +43,38 @@ namespace Pims.Api.Test.Services
             return this._helper.Create<LeaseService>();
         }
 
+        private PimsLease CreateActiveLease(bool isMonthToMonth, bool hasStartDate, bool hasExpiryDate)
+        {
+            var lease = EntityHelper.CreateLease(1);
+            lease.LeaseStatusTypeCode = LeaseStatusTypes.ACTIVE.ToString();
+            lease.LeaseStatusTypeCodeNavigation = new PimsLeaseStatusType()
+            {
+                Id = LeaseStatusTypes.ACTIVE.ToString(),
+            };
+            lease.IsMonthToMonth = isMonthToMonth;
+            lease.OrigStartDate = hasStartDate ? new DateTime(2024, 1, 1) : null;
+            lease.OrigExpiryDate = hasExpiryDate ? new DateTime(2025, 1, 31) : null;
+            lease.PimsLeaseRenewals = new List<PimsLeaseRenewal>();
+
+            return lease;
+        }
+
+        private LeaseService CreateLeaseServiceForActiveLeaseUpdate(PimsLease currentLease)
+        {
+            var service = this.CreateLeaseService(Permissions.LeaseEdit, Permissions.PropertyAdd, Permissions.PropertyView);
+            var leaseRepository = this._helper.GetService<Mock<ILeaseRepository>>();
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+
+            leaseRepository.Setup(x => x.GetNoTracking(It.IsAny<long>())).Returns(currentLease);
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test"));
+
+            var solver = this._helper.GetService<Mock<ILeaseStatusSolver>>();
+            solver.Setup(x => x.GetCurrentLeaseStatus(It.IsAny<string>())).Returns(LeaseStatusTypes.ACTIVE);
+            solver.Setup(x => x.CanEditDetails(It.IsAny<LeaseStatusTypes?>())).Returns(true);
+
+            return service;
+        }
+
         #region Tests
 
         [Theory]
@@ -1372,6 +1404,60 @@ namespace Pims.Api.Test.Services
             // Assert
             var ex = act.Should().Throw<UserOverrideException>();
             ex.Which.UserOverride.Should().Be(UserOverrideCode.CommencementOverlapExpiryDate);
+        }
+
+        [Theory]
+        [InlineData(false, true, false, "Active leases must have commencement and expiry dates")]
+        [InlineData(false, false, true, "Active leases must have commencement and expiry dates")]
+        [InlineData(true, false, false, "Active month to month leases must have a commencement date")]
+        [InlineData(true, false, true, "Active month to month leases must have a commencement date")]
+        [InlineData(false, true, true, null)]
+        [InlineData(true, true, true, null)]
+        [InlineData(true, true, false, null)]
+        public void Update_ActiveLease_ExpiryDateOnlyOptionalWhenMonthToMonth(bool isMonthToMonth, bool hasStartDate, bool hasExpiryDate, string expectedError)
+        {
+            // Arrange
+            var lease = this.CreateActiveLease(isMonthToMonth, hasStartDate, hasExpiryDate);
+            var service = this.CreateLeaseServiceForActiveLeaseUpdate(lease);
+
+            // Act
+            Action act = () => service.Update(lease, new List<UserOverrideCode>());
+
+            // Assert
+            if (expectedError is null)
+            {
+                act.Should().NotThrow();
+            }
+            else
+            {
+                act.Should().Throw<BusinessRuleViolationException>().WithMessage(expectedError);
+            }
+        }
+
+        [Fact]
+        public void Update_MonthToMonth_NoExpiryDate_NewRenewal_DoesNotRequireOverride()
+        {
+            // Arrange
+            var currentLease = this.CreateActiveLease(true, true, false);
+            var service = this.CreateLeaseServiceForActiveLeaseUpdate(currentLease);
+
+            var updatedLease = this.CreateActiveLease(true, true, false);
+            updatedLease.PimsLeaseRenewals = new List<PimsLeaseRenewal>()
+            {
+                new()
+                {
+                    LeaseId = updatedLease.LeaseId,
+                    CommencementDt = new DateTime(2025, 1, 1),
+                    ExpiryDt = new DateTime(2025, 12, 31),
+                    IsExercised = true,
+                },
+            };
+
+            // Act
+            Action act = () => service.Update(updatedLease, new List<UserOverrideCode>());
+
+            // Assert
+            act.Should().NotThrow();
         }
 
         [Fact]

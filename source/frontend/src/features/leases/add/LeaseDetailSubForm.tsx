@@ -41,6 +41,7 @@ export const LeaseDetailSubForm: React.FunctionComponent<ILeaseDetailsSubFormPro
     cancellationReason,
     project,
     paymentReceivableTypeCode,
+    isMonthToMonth,
   } = values;
 
   const { setModalContent, setDisplayModal } = useModalContext();
@@ -237,7 +238,7 @@ export const LeaseDetailSubForm: React.FunctionComponent<ILeaseDetailsSubFormPro
         <SectionField
           label="Expiry"
           labelWidth={{ xs: 4 }}
-          required={statusTypeCode === ApiGen_CodeTypes_LeaseStatusTypes.ACTIVE}
+          required={statusTypeCode === ApiGen_CodeTypes_LeaseStatusTypes.ACTIVE && !isMonthToMonth}
           tooltip={
             <TooltipIcon
               toolTipId="lease-expiry-tooltip"
