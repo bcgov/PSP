@@ -533,7 +533,7 @@ exports[`AddProjectForm component > renders as expected 1`] = `
                   tabindex="-1"
                 >
                   <div
-                    style="display: flex; flex: 1; height: 100%; position: relative;"
+                    style="display: flex; flex: 1 1 0%; height: 100%; position: relative;"
                   >
                     <input
                       aria-autocomplete="both"
@@ -586,7 +586,7 @@ exports[`AddProjectForm component > renders as expected 1`] = `
                   tabindex="-1"
                 >
                   <div
-                    style="display: flex; flex: 1; height: 100%; position: relative;"
+                    style="display: flex; flex: 1 1 0%; height: 100%; position: relative;"
                   >
                     <input
                       aria-autocomplete="both"
@@ -639,7 +639,7 @@ exports[`AddProjectForm component > renders as expected 1`] = `
                   tabindex="-1"
                 >
                   <div
-                    style="display: flex; flex: 1; height: 100%; position: relative;"
+                    style="display: flex; flex: 1 1 0%; height: 100%; position: relative;"
                   >
                     <input
                       aria-autocomplete="both"
@@ -1386,7 +1386,7 @@ exports[`AddProjectForm component > renders as expected with existing data 1`] =
                   tabindex="-1"
                 >
                   <div
-                    style="display: flex; flex: 1; height: 100%; position: relative;"
+                    style="display: flex; flex: 1 1 0%; height: 100%; position: relative;"
                   >
                     <input
                       aria-autocomplete="both"
@@ -1439,7 +1439,7 @@ exports[`AddProjectForm component > renders as expected with existing data 1`] =
                   tabindex="-1"
                 >
                   <div
-                    style="display: flex; flex: 1; height: 100%; position: relative;"
+                    style="display: flex; flex: 1 1 0%; height: 100%; position: relative;"
                   >
                     <input
                       aria-autocomplete="both"
@@ -1492,7 +1492,7 @@ exports[`AddProjectForm component > renders as expected with existing data 1`] =
                   tabindex="-1"
                 >
                   <div
-                    style="display: flex; flex: 1; height: 100%; position: relative;"
+                    style="display: flex; flex: 1 1 0%; height: 100%; position: relative;"
                   >
                     <input
                       aria-autocomplete="both"

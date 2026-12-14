@@ -632,7 +632,7 @@ exports[`Lease and License List View > matches snapshot 1`] = `
                               >
                                 <div
                                   class="search-wrapper searchWrapper "
-                                  style="background: white; border: 1px solid #606060; padding-top: 0.8rem; padding-bottom: 0.8rem; padding-left: 1.2rem;"
+                                  style="background: white; border: 1px solid rgb(96, 96, 96); padding-top: 0.8rem; padding-bottom: 0.8rem; padding-left: 1.2rem;"
                                 >
                                   <span
                                     class="chip  false false"
@@ -922,7 +922,7 @@ exports[`Lease and License List View > matches snapshot 1`] = `
                               >
                                 <div
                                   class="search-wrapper searchWrapper "
-                                  style="background: white; border: 1px solid #606060; padding-top: 0.8rem; padding-bottom: 0.8rem; padding-left: 1.2rem;"
+                                  style="background: white; border: 1px solid rgb(96, 96, 96); padding-top: 0.8rem; padding-bottom: 0.8rem; padding-left: 1.2rem;"
                                 >
                                   <input
                                     autocomplete="off"
@@ -1193,7 +1193,7 @@ exports[`Lease and License List View > matches snapshot 1`] = `
                               >
                                 <div
                                   class="search-wrapper searchWrapper "
-                                  style="background: white; border: 1px solid #606060; padding-top: 0.8rem; padding-bottom: 0.8rem; padding-left: 1.2rem;"
+                                  style="background: white; border: 1px solid rgb(96, 96, 96); padding-top: 0.8rem; padding-bottom: 0.8rem; padding-left: 1.2rem;"
                                 >
                                   <span
                                     class="chip  false false"
@@ -1274,7 +1274,7 @@ exports[`Lease and License List View > matches snapshot 1`] = `
                               >
                                 <div
                                   class="search-wrapper searchWrapper "
-                                  style="background: white; border: 1px solid #606060; padding-top: 0.8rem; padding-bottom: 0.8rem; padding-left: 1.2rem;"
+                                  style="background: white; border: 1px solid rgb(96, 96, 96); padding-top: 0.8rem; padding-bottom: 0.8rem; padding-left: 1.2rem;"
                                 >
                                   <input
                                     autocomplete="off"
