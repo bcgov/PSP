@@ -18,7 +18,7 @@
     "@tmcw/togeojson": "7.1.2",
     "@turf/turf": "7.0.0",
     "@types/polylabel": "1.0.5",
-    "@xmldom/xmldom": "0.8.11",
+    "@xmldom/xmldom": "0.8.15",
     "@xstate/react": "3.2.2",
     "axios": "1.6.7",
     "bootstrap": "4.6.2",
