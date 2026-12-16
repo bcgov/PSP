@@ -113,9 +113,9 @@ describe('SearchContainer component', () => {
       userEvent.click(searchButton);
     });
 
-    // it tells the map FSM to execute a map click and center on the lat/long
+    // it tells the map FSM to execute a map click and fly to the lat/long
     expect(mapMachineBaseMock.mapClick).toHaveBeenCalled();
-    expect(mapMachineBaseMock.requestCenterToLocation).toHaveBeenCalled();
+    expect(mapMachineBaseMock.requestFlyToLocation).toHaveBeenCalled();
   });
 
   it('searches by geographic name', async () => {
