@@ -192,7 +192,7 @@ const MapLeafletView: React.FC<React.PropsWithChildren<MapLeafletViewProps>> = (
         mapRef?.current?.flyToBounds(requestedFlyTo.bounds, { animate: true });
       }
       if (requestedFlyTo.location !== null) {
-        mapRef?.current?.flyTo(requestedFlyTo.location, MAP_MAX_ZOOM, {
+        mapRef?.current?.flyTo(requestedFlyTo.location, requestedFlyTo.zoom ?? MAP_MAX_ZOOM, {
           animate: true,
         });
       }

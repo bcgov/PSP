@@ -131,6 +131,7 @@ const mapRequestStates = {
             requestedFlyTo: (_, event: any) => ({
               bounds: null,
               location: event.latlng,
+              zoom: event.zoom,
             }),
           }),
           target: 'pendingFlyTo',
@@ -148,6 +149,7 @@ const mapRequestStates = {
             requestedFlyTo: (_, event: any) => ({
               bounds: event.bounds,
               location: null,
+              zoom: null,
             }),
           }),
           target: 'pendingFlyTo',
@@ -201,6 +203,7 @@ const mapRequestStates = {
             requestedFlyTo: () => ({
               bounds: null,
               location: null,
+              zoom: null,
             }),
           }),
           target: 'nothingPending',
@@ -648,6 +651,7 @@ export const mapMachine = createMachine<MachineContext>({
     requestedFlyTo: {
       location: null,
       bounds: null,
+      zoom: null,
     },
     requestedCenterTo: {
       location: null,
