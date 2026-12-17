@@ -94,7 +94,7 @@ describe('LeaseContainer component', () => {
     );
 
     // wait for useEffects to complete
-    await act(() => {});
+    await act(async () => {});
 
     return { ...rendered };
   };
