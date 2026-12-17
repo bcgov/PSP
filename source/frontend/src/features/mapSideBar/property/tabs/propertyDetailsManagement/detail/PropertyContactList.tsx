@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
-import { Col, Row } from 'react-bootstrap';
 import { FaEdit } from 'react-icons/fa';
 import { CellProps } from 'react-table';
+import styled from 'styled-components';
 
 import { LinkButton } from '@/components/common/buttons/LinkButton';
 import { RemoveIconButton } from '@/components/common/buttons/RemoveButton';
-import { StyledLink } from '@/components/common/styles';
+import { InlineFlexDiv, StyledLink } from '@/components/common/styles';
 import { ColumnWithProps, Table } from '@/components/Table';
 import Claims from '@/constants/claims';
 import useKeycloakWrapper from '@/hooks/useKeycloakWrapper';
@@ -104,14 +104,12 @@ export function createContactTableColumns(
       Cell: (cellProps: CellProps<ApiGen_Concepts_PropertyContact>) => {
         const { hasClaim } = useKeycloakWrapper();
         return (
-          <Row className="no-gutters">
+          <ActionsDiv>
             {hasClaim(Claims.PROPERTY_EDIT) && (
-              <Col>
-                <LinkButton
-                  icon={<FaEdit size={'2rem'} />}
-                  onClick={() => cellProps.row.original.id && onEdit(cellProps.row.original.id)}
-                ></LinkButton>
-              </Col>
+              <LinkButton
+                icon={<FaEdit size={'2rem'} />}
+                onClick={() => cellProps.row.original.id && onEdit(cellProps.row.original.id)}
+              />
             )}
             {hasClaim(Claims.PROPERTY_EDIT) && (
               <RemoveIconButton
@@ -121,7 +119,7 @@ export function createContactTableColumns(
                 title="Delete contact"
               />
             )}
-          </Row>
+          </ActionsDiv>
         );
       },
     },
@@ -180,3 +178,14 @@ const PropertyContactList: React.FunctionComponent<IPropertyContactListProps> = 
 };
 
 export default PropertyContactList;
+
+const ActionsDiv = styled(InlineFlexDiv)`
+  align-items: center;
+  gap: 0.8rem;
+
+  > button.btn {
+    flex: 0 0 2.5rem;
+    justify-content: center;
+    padding-inline: 0;
+  }
+`;

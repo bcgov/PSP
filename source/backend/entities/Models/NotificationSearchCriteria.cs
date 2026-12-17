@@ -33,6 +33,11 @@ namespace Pims.Dal.Entities.Models
         public long? LeaseId { get; set; }
 
         /// <summary>
+        /// get/set - The lease period id to search by.
+        /// </summary>
+        public long? LeasePeriodId { get; set; }
+
+        /// <summary>
         /// get/set - The take id to search by.
         /// </summary>
         public long? TakeId { get; set; }
@@ -71,5 +76,10 @@ namespace Pims.Dal.Entities.Models
         /// get/set - The disposition agreement id to search by.
         /// </summary>
         public long? DispositionAgreementId { get; set; }
+
+        /// <summary>
+        /// get/set - The disposition offer id to search by.
+        /// </summary>
+        public long? DispositionOfferId { get; set; }
     }
 }

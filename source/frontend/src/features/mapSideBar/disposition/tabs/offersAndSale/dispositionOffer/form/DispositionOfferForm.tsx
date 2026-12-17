@@ -130,7 +130,11 @@ const DispositionOfferForm: React.FC<IDispositionOfferFormProps> = ({
                       <FastDatePicker field="offerDate" formikProps={formikProps} />
                     </SectionField>
                     <SectionField label="Offer expiry date">
-                      <FastDatePicker field="offerExpiryDate" formikProps={formikProps} />
+                      <FastDatePicker
+                        field="offerExpiryDate"
+                        formikProps={formikProps}
+                        className="flex-grow-1"
+                      />
                     </SectionField>
                     <SectionField label="Offer price ($)" contentWidth={{ xs: 5 }} required>
                       <FastCurrencyInput formikProps={formikProps} field="offerAmount" />

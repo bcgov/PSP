@@ -212,70 +212,70 @@ exports[`PropertyContactListView component > renders as expected when provided v
   margin-right: 0;
 }
 
-.c7.c7.btn {
+.c9.c9.btn {
   background-color: unset;
   border: none;
 }
 
-.c7.c7.btn:hover,
-.c7.c7.btn:focus,
-.c7.c7.btn:active {
+.c9.c9.btn:hover,
+.c9.c9.btn:focus,
+.c9.c9.btn:active {
   background-color: unset;
   outline: none;
   box-shadow: none;
 }
 
-.c7.c7.btn svg {
+.c9.c9.btn svg {
   -webkit-transition: all 0.3s ease-out;
   transition: all 0.3s ease-out;
 }
 
-.c7.c7.btn svg:hover {
+.c9.c9.btn svg:hover {
   -webkit-transition: all 0.3s ease-in;
   transition: all 0.3s ease-in;
 }
 
-.c7.c7.btn.btn-primary svg {
+.c9.c9.btn.btn-primary svg {
   color: #013366;
 }
 
-.c7.c7.btn.btn-primary svg:hover {
+.c9.c9.btn.btn-primary svg:hover {
   color: #013366;
 }
 
-.c7.c7.btn.btn-light svg {
+.c9.c9.btn.btn-light svg {
   color: var(--surface-color-primary-button-default);
 }
 
-.c7.c7.btn.btn-light svg:hover {
+.c9.c9.btn.btn-light svg:hover {
   color: #CE3E39;
 }
 
-.c7.c7.btn.btn-info svg {
+.c9.c9.btn.btn-info svg {
   color: var(--surface-color-primary-button-default);
 }
 
-.c7.c7.btn.btn-info svg:hover {
+.c9.c9.btn.btn-info svg:hover {
   color: var(--surface-color-primary-button-hover);
 }
 
-.c8.c8.btn.btn-primary {
+.c10.c10.btn.btn-primary {
   -webkit-text-decoration: none;
   text-decoration: none;
   line-height: unset;
 }
 
-.c8.c8.btn.btn-primary svg {
+.c10.c10.btn.btn-primary svg {
   color: #aaaaaa !important;
 }
 
-.c8.c8.btn.btn-primary .text {
+.c10.c10.btn.btn-primary .text {
   display: none;
 }
 
-.c8.c8.btn.btn-primary svg:hover,
-.c8.c8.btn.btn-primary svg:active,
-.c8.c8.btn.btn-primary svg:focus {
+.c10.c10.btn.btn-primary svg:hover,
+.c10.c10.btn.btn-primary svg:active,
+.c10.c10.btn.btn-primary svg:focus {
   color: #d8292f !important;
   -webkit-text-decoration: none;
   text-decoration: none;
@@ -285,18 +285,18 @@ exports[`PropertyContactListView component > renders as expected when provided v
   flex-direction: row;
 }
 
-.c8.c8.btn.btn-primary svg:hover .text,
-.c8.c8.btn.btn-primary svg:active .text,
-.c8.c8.btn.btn-primary svg:focus .text {
+.c10.c10.btn.btn-primary svg:hover .text,
+.c10.c10.btn.btn-primary svg:active .text,
+.c10.c10.btn.btn-primary svg:focus .text {
   display: inline;
   line-height: 2rem;
 }
 
-.c9 {
+.c11 {
   margin-top: 0.3rem;
 }
 
-.c10 {
+.c12 {
   min-width: 5rem;
   max-width: 5rem;
   margin-left: 1rem;
@@ -305,12 +305,22 @@ exports[`PropertyContactListView component > renders as expected when provided v
   padding: 0;
 }
 
-.c10:-moz-read-only {
+.c12:-moz-read-only {
   background: white;
 }
 
-.c10:read-only {
+.c12:read-only {
   background: white;
+}
+
+.c7 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-wrap: nowrap;
+  -ms-flex-wrap: nowrap;
+  flex-wrap: nowrap;
 }
 
 .c3.btn.btn-primary,
@@ -355,6 +365,25 @@ exports[`PropertyContactListView component > renders as expected when provided v
   color: var(--theme-blue-100);
   border-bottom: 0.2rem var(--theme-blue-90) solid;
   margin-bottom: 2.4rem;
+}
+
+.c8 {
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.c8 > button.btn {
+  -webkit-flex: 0 0 2.5rem;
+  -ms-flex: 0 0 2.5rem;
+  flex: 0 0 2.5rem;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  padding-inline: 0;
 }
 
 <div
@@ -549,36 +578,32 @@ exports[`PropertyContactListView component > renders as expected when provided v
                 title=""
               >
                 <div
-                  class="no-gutters row"
+                  class="c7 c8"
                 >
-                  <div
-                    class="col"
-                  >
-                    <button
-                      class="c2 Button Button--icon-only btn btn-link"
-                      type="button"
-                    >
-                      <div
-                        class="Button__icon"
-                      >
-                        <svg
-                          fill="currentColor"
-                          height="2rem"
-                          stroke="currentColor"
-                          stroke-width="0"
-                          viewBox="0 0 576 512"
-                          width="2rem"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            d="M402.6 83.2l90.2 90.2c3.8 3.8 3.8 10 0 13.8L274.4 405.6l-92.8 10.3c-12.4 1.4-22.9-9.1-21.5-21.5l10.3-92.8L388.8 83.2c3.8-3.8 10-3.8 13.8 0zm162-22.9l-48.8-48.8c-15.2-15.2-39.9-15.2-55.2 0l-35.4 35.4c-3.8 3.8-3.8 10 0 13.8l90.2 90.2c3.8 3.8 10 3.8 13.8 0l35.4-35.4c15.2-15.3 15.2-40 0-55.2zM384 346.2V448H64V128h229.8c3.2 0 6.2-1.3 8.5-3.5l40-40c7.6-7.6 2.2-20.5-8.5-20.5H48C21.5 64 0 85.5 0 112v352c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V306.2c0-10.7-12.9-16-20.5-8.5l-40 40c-2.2 2.3-3.5 5.3-3.5 8.5z"
-                          />
-                        </svg>
-                      </div>
-                    </button>
-                  </div>
                   <button
-                    class="c2 Button c7 c8 btn btn-primary"
+                    class="c2 Button Button--icon-only btn btn-link"
+                    type="button"
+                  >
+                    <div
+                      class="Button__icon"
+                    >
+                      <svg
+                        fill="currentColor"
+                        height="2rem"
+                        stroke="currentColor"
+                        stroke-width="0"
+                        viewBox="0 0 576 512"
+                        width="2rem"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M402.6 83.2l90.2 90.2c3.8 3.8 3.8 10 0 13.8L274.4 405.6l-92.8 10.3c-12.4 1.4-22.9-9.1-21.5-21.5l10.3-92.8L388.8 83.2c3.8-3.8 10-3.8 13.8 0zm162-22.9l-48.8-48.8c-15.2-15.2-39.9-15.2-55.2 0l-35.4 35.4c-3.8 3.8-3.8 10 0 13.8l90.2 90.2c3.8 3.8 10 3.8 13.8 0l35.4-35.4c15.2-15.3 15.2-40 0-55.2zM384 346.2V448H64V128h229.8c3.2 0 6.2-1.3 8.5-3.5l40-40c7.6-7.6 2.2-20.5-8.5-20.5H48C21.5 64 0 85.5 0 112v352c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V306.2c0-10.7-12.9-16-20.5-8.5l-40 40c-2.2 2.3-3.5 5.3-3.5 8.5z"
+                        />
+                      </svg>
+                    </div>
+                  </button>
+                  <button
+                    class="c2 Button c9 c10 btn btn-primary"
                     data-testid="contact-delete-0"
                     title="Delete contact"
                     type="button"
@@ -633,19 +658,19 @@ exports[`PropertyContactListView component > renders as expected when provided v
                 class="d-flex"
               >
                 <span
-                  class="c9"
+                  class="c11"
                 >
                   Show
                 </span>
                 <input
-                  class="c10 form-control"
+                  class="c12 form-control"
                   data-testid="input-page-size"
                   readonly=""
                   type="number"
                   value="10"
                 />
                 <span
-                  class="c9"
+                  class="c11"
                 >
                   Entries
                 </span>

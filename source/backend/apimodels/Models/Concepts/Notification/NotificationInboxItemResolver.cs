@@ -83,6 +83,7 @@ namespace Pims.Api.Models.Concepts.Notification
                 nameof(NotificationTypes.L_INSURANCE) => notification.Insurance?.ExpiryDate.ToNullableDateTime() ?? null,
                 nameof(NotificationTypes.L_CONSULTFN) => notification.LeaseConsultation?.RequestedOn ?? null,
                 nameof(NotificationTypes.L_ORIG_AGMT_EXPDT) => notification.Lease?.OrigExpiryDate ?? null,
+                nameof(NotificationTypes.L_PERIOD_EXPDT) => notification.LeasePeriod?.PeriodExpiryDate ?? null,
 
                 // Notice of Claim sub-entity (can be in either Acquisition of Management files)
                 nameof(NotificationTypes.NOC) => notification.NoticeOfClaim?.ReceivedDt.ToNullableDateTime() ?? null,
@@ -93,6 +94,7 @@ namespace Pims.Api.Models.Concepts.Notification
                 nameof(NotificationTypes.DSP_AGMT_TERMDT) => notification.DispositionAgreement?.TerminationDate.ToNullableDateTime() ?? null,
                 nameof(NotificationTypes.DSP_AGMT_POSNDT) => notification.DispositionAgreement?.PossessionDate.ToNullableDateTime() ?? null,
 
+                nameof(NotificationTypes.DSP_OFFR_EXPDT) => notification.DispositionOffer?.OfferExpiryDt.ToNullableDateTime() ?? null,
                 _ => null,
             };
         }

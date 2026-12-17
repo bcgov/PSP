@@ -18,7 +18,7 @@ import { useSearch } from '@/hooks/useSearch';
 import { MultiSelectOption } from '@/interfaces/MultiSelectOption';
 import { ApiGen_Concepts_Project } from '@/models/api/generated/ApiGen_Concepts_Project';
 import { getUserRegionsOptions } from '@/utils/formUtils';
-import { formatApiPersonNames } from '@/utils/personUtils';
+import { formatApiPersonNamesWithStatus, sortDisabledTeamMembersLast } from '@/utils/personUtils';
 import { exists, formatGuid } from '@/utils/utils';
 
 import { IProjectFilter } from '../interfaces';
@@ -85,9 +85,9 @@ export const ProjectListView: React.FunctionComponent<React.PropsWithChildren<un
 
   const projectTeamMembersOptions = useMemo(() => {
     if (exists(team)) {
-      return team?.map<MultiSelectOption>(x => ({
+      return sortDisabledTeamMembersLast(team).map<MultiSelectOption>(x => ({
         id: `P-${x.personId}`,
-        text: formatApiPersonNames(x.person),
+        text: formatApiPersonNamesWithStatus(x.person),
       }));
     } else {
       return [];

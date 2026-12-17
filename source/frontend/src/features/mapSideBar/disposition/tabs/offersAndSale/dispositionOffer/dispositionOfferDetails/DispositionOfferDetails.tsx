@@ -7,8 +7,11 @@ import { SectionField } from '@/components/common/Section/SectionField';
 import TooltipIcon from '@/components/common/TooltipIcon';
 import { Claims } from '@/constants';
 import { cannotEditMessage } from '@/features/mapSideBar/acquisition/common/constants';
+import ReminderContainer from '@/features/notifications/ReminderContainer';
+import { ReminderView } from '@/features/notifications/ReminderView';
 import useKeycloakWrapper from '@/hooks/useKeycloakWrapper';
 import { getDeleteModalProps, useModalContext } from '@/hooks/useModalContext';
+import { ApiGen_CodeTypes_NotificationTypes } from '@/models/api/generated/ApiGen_CodeTypes_NotificationTypes';
 import { ApiGen_Concepts_DispositionFile } from '@/models/api/generated/ApiGen_Concepts_DispositionFile';
 import { ApiGen_Concepts_DispositionFileOffer } from '@/models/api/generated/ApiGen_Concepts_DispositionFileOffer';
 import { prettyFormatDate } from '@/utils/dateUtils';
@@ -115,7 +118,21 @@ const DispositionOfferDetails: React.FunctionComponent<IDispositionOfferDetailsP
         labelWidth={{ xs: 4 }}
         valueTestId={`offer[${index}].offerExpiryDate`}
       >
-        {prettyFormatDate(dispositionOffer.offerExpiryDate)}
+        <StyledReminderContent>
+          {prettyFormatDate(dispositionOffer.offerExpiryDate)}
+          {dispositionOffer.offerExpiryDate && (
+            <ReminderContainer
+              keyDate={'offerExpiryDate'}
+              keyDateLabel={'Offer expiry date'}
+              notificationType={ApiGen_CodeTypes_NotificationTypes.DSP_OFFR_EXPDT}
+              notificationSource={{
+                dispositionFileId: dispositionOffer.dispositionFileId,
+                dispositionOfferId: dispositionOffer.id,
+              }}
+              View={ReminderView}
+            />
+          )}
+        </StyledReminderContent>
       </SectionField>
       <SectionField
         label="Offer price ($)"
@@ -137,6 +154,12 @@ const DispositionOfferDetails: React.FunctionComponent<IDispositionOfferDetailsP
 };
 
 export default DispositionOfferDetails;
+
+const StyledReminderContent = styled.div`
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+`;
 
 const StyledOfferBorder = styled.div`
   border: solid 0.2rem ${props => props.theme.css.headerBorderColor};
