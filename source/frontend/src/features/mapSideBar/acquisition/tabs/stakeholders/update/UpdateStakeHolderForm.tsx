@@ -10,7 +10,6 @@ import LoadingBackdrop from '@/components/common/LoadingBackdrop';
 import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
 import { StyledSummarySection } from '@/components/common/Section/SectionStyles';
-import { StyledLink } from '@/components/common/styles';
 import FilePropertiesTable from '@/components/filePropertiesTable/FilePropertiesTable';
 import { InterestHolderType } from '@/constants/interestHolderTypes';
 import { ApiGen_Concepts_AcquisitionFile } from '@/models/api/generated/ApiGen_Concepts_AcquisitionFile';
@@ -57,14 +56,6 @@ export const UpdateStakeHolderForm: React.FunctionComponent<IUpdateStakeHolderFo
           <LoadingBackdrop parentScreen show={loading} />
           <StyledSummarySection>
             <Section header="Interests">
-              <p>
-                Interests will need to be in the{' '}
-                <StyledLink to="/contact/list" target="_blank" rel="noopener noreferrer">
-                  Contact Manager
-                </StyledLink>{' '}
-                in order to select them here.
-              </p>
-              <hr />
               <FieldArray
                 name="interestHolders"
                 render={arrayHelpers => (
@@ -121,11 +112,7 @@ export const UpdateStakeHolderForm: React.FunctionComponent<IUpdateStakeHolderFo
             <Section header="Non-interest Payees">
               <p>
                 These are additional payees for the file who are not interest holders. (ex:
-                construction for fences). Payees will need to be in the{' '}
-                <StyledLink to="/contact/list" target="_blank" rel="noopener noreferrer">
-                  Contact Manager
-                </StyledLink>{' '}
-                in order to select them here.
+                construction for fences).
               </p>
               <hr />
               <FieldArray

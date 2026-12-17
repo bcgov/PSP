@@ -668,7 +668,7 @@ exports[`AddLeaseContainer component > renders as expected 1`] = `
                       tabindex="-1"
                     >
                       <div
-                        style="display: flex; flex: 1; height: 100%; position: relative;"
+                        style="display: flex; flex: 1 1 0%; height: 100%; position: relative;"
                       >
                         <input
                           aria-autocomplete="both"
@@ -1692,7 +1692,7 @@ exports[`AddLeaseContainer component > renders as expected 1`] = `
                       >
                         <div
                           class="search-wrapper searchWrapper "
-                          style="background: white; border: 1px solid #606060; padding-top: 0.8rem; padding-bottom: 0.8rem; padding-left: 1.2rem;"
+                          style="background: white; border: 1px solid rgb(96, 96, 96); padding-top: 0.8rem; padding-bottom: 0.8rem; padding-left: 1.2rem;"
                         >
                           <input
                             autocomplete="off"

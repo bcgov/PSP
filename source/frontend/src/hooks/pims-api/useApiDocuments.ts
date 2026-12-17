@@ -1,4 +1,3 @@
-import { File } from 'buffer';
 import queryString from 'query-string';
 import React from 'react';
 

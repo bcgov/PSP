@@ -124,7 +124,7 @@ describe('Lease and License List View', () => {
       },
     ]);
     const { container, searchButton, findByText } = await setup();
-    waitForEffects();
+    await waitForEffects();
 
     await act(async () => {
       fillInput(container, 'searchBy', 'pid', 'select');
@@ -132,7 +132,7 @@ describe('Lease and License List View', () => {
     });
 
     await act(async () => userEvent.click(searchButton));
-    waitForEffects();
+    await waitForEffects();
 
     expect(getLeases).toHaveBeenCalledWith(
       expect.objectContaining<IPaginateLeases>({

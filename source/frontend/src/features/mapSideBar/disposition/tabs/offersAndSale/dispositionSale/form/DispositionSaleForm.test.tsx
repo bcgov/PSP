@@ -165,12 +165,12 @@ describe('DispositionSaleForm  component', () => {
     await act(async () => {
       fireEvent.change(getFinalSaleAmountTextbox(), { target: { value: '$1,050,000.00' } });
     });
-    waitForEffects();
+    await waitForEffects();
 
     await act(async () => {
       fillInput(container, 'isGstRequired', 'true', 'select');
     });
-    waitForEffects();
+    await waitForEffects();
 
     expect(getGSTCollectedAmountTextbox()).toBeVisible();
     expect(getGSTCollectedAmountTextbox()).toHaveValue('$50,000.00');
@@ -194,12 +194,12 @@ describe('DispositionSaleForm  component', () => {
     await act(async () => {
       fireEvent.change(getFinalSaleAmountTextbox(), { target: { value: '$1,050,000.00' } });
     });
-    waitForEffects();
+    await waitForEffects();
 
     await act(async () => {
       fillInput(container, 'isGstRequired', 'true', 'select');
     });
-    waitForEffects();
+    await waitForEffects();
 
     expect(getGSTCollectedAmountTextbox()).toBeVisible();
     expect(getGSTCollectedAmountTextbox()).toHaveValue('$50,000.00');
@@ -207,7 +207,7 @@ describe('DispositionSaleForm  component', () => {
     await act(async () => {
       fillInput(container, 'isGstRequired', 'false', 'select');
     });
-    waitForEffects();
+    await waitForEffects();
 
     expect(
       await findByText(/The GST, if provided, will be cleared. Do you wish to proceed/i),

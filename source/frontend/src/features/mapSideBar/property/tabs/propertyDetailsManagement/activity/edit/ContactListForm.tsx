@@ -18,7 +18,7 @@ export interface IContactListForm {
 
 export const ContactListForm: React.FunctionComponent<
   React.PropsWithChildren<IContactListForm>
-> = ({ field, formikProps }) => {
+> = ({ field, contactType, formikProps }) => {
   // clear out existing values instead of removing last item from array
   const onRemove = (array: Array<any>, index: number, arrayHelpers: ArrayHelpers) => {
     if (array.length > 1) {
@@ -40,11 +40,15 @@ export const ContactListForm: React.FunctionComponent<
                 <ContactInputContainer
                   field={`${field}[${index}]`}
                   View={ContactInputView}
-                  restrictContactType={[
-                    RestrictContactType.ONLY_ORGANIZATIONS,
-                    RestrictContactType.ONLY_INDIVIDUALS,
-                    RestrictContactType.ONLY_PIMSUSERS,
-                  ]}
+                  restrictContactType={
+                    contactType
+                      ? [contactType]
+                      : [
+                          RestrictContactType.ONLY_ORGANIZATIONS,
+                          RestrictContactType.ONLY_INDIVIDUALS,
+                          RestrictContactType.ONLY_PIMSUSERS,
+                        ]
+                  }
                 />
               </Col>
               {contacts.length > 1 && (
