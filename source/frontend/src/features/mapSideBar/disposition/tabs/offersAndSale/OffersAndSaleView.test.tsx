@@ -1,4 +1,5 @@
 import { createMemoryHistory } from 'history';
+import { http, HttpResponse } from 'msw';
 
 import Claims from '@/constants/claims';
 import Roles from '@/constants/roles';
@@ -6,6 +7,7 @@ import {
   mockDispositionFileResponse,
   mockDispositionFileSaleApi,
 } from '@/mocks/dispositionFiles.mock';
+import { server } from '@/mocks/msw/server';
 import { render, RenderOptions, waitFor, waitForEffects } from '@/utils/test-utils';
 
 import OffersAndSaleView, { IOffersAndSaleViewProps } from './OffersAndSaleView';
@@ -49,6 +51,10 @@ describe('Disposition Offer Detail View component', () => {
       ...utils,
     };
   };
+
+  beforeEach(() => {
+    server.use(http.post('*/api/notifications/search', () => HttpResponse.json([])));
+  });
 
   afterEach(() => {
     vi.clearAllMocks();
