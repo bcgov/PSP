@@ -30,6 +30,7 @@ export interface MapFeatureData {
 export interface RequestedFlyTo {
   readonly location: LatLngLiteral | null;
   readonly bounds: LatLngBounds | null;
+  readonly zoom: number | null;
 }
 
 export interface RequestedCenterTo {
