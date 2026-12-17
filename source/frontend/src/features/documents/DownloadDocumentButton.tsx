@@ -1,5 +1,4 @@
 import { AxiosResponse } from 'axios';
-import { File } from 'buffer';
 import fileDownload from 'js-file-download';
 import { FaDownload } from 'react-icons/fa';
 import { toast } from 'react-toastify';

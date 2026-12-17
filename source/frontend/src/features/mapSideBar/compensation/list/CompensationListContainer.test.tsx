@@ -134,6 +134,8 @@ describe('compensation list view container', () => {
         claims: renderOptions?.claims ?? [],
       },
     );
+    // flush pending effects (e.g. mocked API calls) before running assertions
+    await act(async () => {});
 
     return {
       ...component,
@@ -147,14 +149,14 @@ describe('compensation list view container', () => {
 
   it('renders as expected', async () => {
     const { asFragment } = await setup({});
-    waitForEffects();
+    await waitForEffects();
 
     const fragment = await waitFor(() => asFragment());
     expect(fragment).toMatchSnapshot();
   });
 
   it('Delete compensation calls displays delete modal', async () => {
-    setup({
+    await setup({
       claims: [],
     });
     await act(async () => {
@@ -166,7 +168,7 @@ describe('compensation list view container', () => {
   });
 
   it('confirming delete modal sends delete call', async () => {
-    setup({
+    await setup({
       claims: [],
     });
     await act(async () => {
@@ -179,10 +181,10 @@ describe('compensation list view container', () => {
   });
 
   it('fetchs data when no data is currently available in container', async () => {
-    setup({
+    await setup({
       claims: [],
     });
-    waitForEffects();
+    await waitForEffects();
 
     expect(mockGetFileCompensationsApi.execute).toHaveBeenCalledTimes(1);
   });
@@ -399,9 +401,9 @@ describe('compensation list view container', () => {
 
     await setup({});
     await act(async () => {
-      expect(async () => await viewProps?.onUpdateTotalCompensation(1000)).rejects.toThrowError(
-        'total allowable update error',
-      );
+      await expect(
+        async () => await viewProps?.onUpdateTotalCompensation(1000),
+      ).rejects.toThrowError('total allowable update error');
     });
     await screen.findByText('total allowable update error');
   });

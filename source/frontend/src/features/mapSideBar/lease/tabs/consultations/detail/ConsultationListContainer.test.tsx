@@ -1,17 +1,17 @@
 import { FormikProps } from 'formik';
 import { createMemoryHistory } from 'history';
 import { forwardRef } from 'react';
+import { vi } from 'vitest';
 
+import { LeaseStatusUpdateSolver } from '@/features/leases/models/LeaseStatusUpdateSolver';
+import { useConsultationProvider } from '@/hooks/repositories/useConsultationProvider';
+import { getMockApiConsultation } from '@/mocks/consultations.mock';
 import { mockLookups } from '@/mocks/lookups.mock';
 import { lookupCodesSlice } from '@/store/slices/lookupCodes';
 import { act, render, RenderOptions, waitFor } from '@/utils/test-utils';
 
-import { vi } from 'vitest';
-import { useConsultationProvider } from '@/hooks/repositories/useConsultationProvider';
-import { IConsultationListViewProps } from './ConsultationListView';
 import ConsultationListContainer, { IConsultationListProps } from './ConsultationListContainer';
-import { getMockApiConsultation } from '@/mocks/consultations.mock';
-import { LeaseStatusUpdateSolver } from '@/features/leases/models/LeaseStatusUpdateSolver';
+import { IConsultationListViewProps } from './ConsultationListView';
 
 const history = createMemoryHistory();
 const storeState = {
