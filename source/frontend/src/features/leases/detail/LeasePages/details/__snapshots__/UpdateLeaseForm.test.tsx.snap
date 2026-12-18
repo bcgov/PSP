@@ -745,6 +745,42 @@ exports[`UpdateLeaseForm component > renders as expected 1`] = `
             </div>
           </div>
         </div>
+        <div
+          class="pb-2 row"
+        >
+          <div
+            class="pr-0 text-left col-4"
+          >
+            <label
+              class="c3"
+            >
+              Month to Month:
+            </label>
+          </div>
+          <div
+            class="c4 text-left col"
+          >
+            <div
+              class="form-group"
+            >
+              <div
+                class="check-field"
+              >
+                <div
+                  class="form-check"
+                >
+                  <input
+                    class="form-check-input position-static"
+                    id="input-isMonthToMonth"
+                    name="isMonthToMonth"
+                    type="checkbox"
+                    value="false"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <div

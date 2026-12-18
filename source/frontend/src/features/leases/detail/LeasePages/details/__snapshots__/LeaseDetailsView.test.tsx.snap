@@ -206,6 +206,24 @@ exports[`LeaseDetailView component > renders minimally as expected 1`] = `
           </div>
         </div>
       </div>
+      <div
+        class="pb-2 row"
+      >
+        <div
+          class="pr-0 text-left col-3"
+        >
+          <label
+            class="c2"
+          >
+            Month to Month:
+          </label>
+        </div>
+        <div
+          class="c3 text-left col"
+        >
+          False
+        </div>
+      </div>
     </div>
   </div>
 </DocumentFragment>
