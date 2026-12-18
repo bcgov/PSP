@@ -46,6 +46,14 @@ describe('File properties improvements list view', () => {
     expect(fragment).toMatchSnapshot();
   });
 
+  it('scopes the existing improvement fields to the indexed row', async () => {
+    const { getByTestId } = await setup({});
+
+    expect(getByTestId('property-improvement-0')).toContainElement(
+      getByTestId('improvement[1].name'),
+    );
+  });
+
   it('displays values', async () => {
     const { queryByTestId } = await setup({});
 
