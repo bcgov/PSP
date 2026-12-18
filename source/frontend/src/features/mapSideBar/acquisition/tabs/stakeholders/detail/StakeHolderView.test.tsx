@@ -64,9 +64,9 @@ describe('StakeHolderView component', () => {
 
     organizerMock.getInterestProperties.mockReturnValue(groupedInterestProperties);
     organizerMock.getNonInterestProperties.mockReturnValue(groupedNonInterestProperties);
-    vi.mocked(StakeholderOrganizer).mockImplementation(
-      () => organizerMock as unknown as StakeholderOrganizer,
-    );
+    vi.mocked(StakeholderOrganizer).mockImplementation(function () {
+      return organizerMock as unknown as StakeholderOrganizer;
+    });
   });
 
   afterEach(() => {

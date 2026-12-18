@@ -38,6 +38,12 @@ exports[`DetailFeeDetermination component > renders a complete lease as expected
   font-weight: bold;
 }
 
+.c6 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .c5 {
   font-size: 1.4rem;
   margin-top: 1rem;
@@ -216,7 +222,11 @@ exports[`DetailFeeDetermination component > renders a complete lease as expected
         <div
           class="c4 text-left col"
         >
-          fee determination test note
+          <p
+            class="c6"
+          >
+            fee determination test note
+          </p>
         </div>
       </div>
     </div>
@@ -260,6 +270,12 @@ exports[`DetailFeeDetermination component > renders minimally as expected 1`] = 
 
 .c3 {
   font-weight: bold;
+}
+
+.c6 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .c5 {
@@ -430,7 +446,11 @@ exports[`DetailFeeDetermination component > renders minimally as expected 1`] = 
         </div>
         <div
           class="c4 text-left col"
-        />
+        >
+          <p
+            class="c6"
+          />
+        </div>
       </div>
     </div>
   </div>

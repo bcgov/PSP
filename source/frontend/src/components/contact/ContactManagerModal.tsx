@@ -59,6 +59,7 @@ export const ContactManagerModal: React.FunctionComponent<
   return (
     <GenericModal
       variant="info"
+      scrollable
       display={props.display}
       headerIcon={<FaUser size={20} />}
       setDisplay={props.setDisplay}

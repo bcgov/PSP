@@ -588,7 +588,7 @@ exports[`Property list view > matches snapshot 1`] = `
                   >
                     <div
                       class="search-wrapper searchWrapper "
-                      style="background: white; border: 1px solid #606060;"
+                      style="background: white; border: 1px solid rgb(96, 96, 96);"
                     >
                       <span
                         class="chip  false false"
@@ -717,7 +717,7 @@ exports[`Property list view > matches snapshot 1`] = `
                   >
                     <div
                       class="search-wrapper searchWrapper "
-                      style="background: white; border: 1px solid #606060;"
+                      style="background: white; border: 1px solid rgb(96, 96, 96);"
                     >
                       <input
                         autocomplete="off"

@@ -4,9 +4,18 @@ import noop from 'lodash/noop';
 
 import { ApiGen_Concepts_Lease } from '@/models/api/generated/ApiGen_Concepts_Lease';
 import { getEmptyBaseAudit, getEmptyLease } from '@/models/defaultInitializers';
-import { render, RenderOptions, screen } from '@/utils/test-utils';
+import { useNotificationRepository } from '@/hooks/repositories/useNotificationRepository';
+import { render, RenderOptions, screen, getMockRepositoryObj } from '@/utils/test-utils';
 
 import { LeaseRenewalsView } from './LeaseRenewalsView';
+
+vi.mock('@/hooks/repositories/useNotificationRepository');
+vi.mocked(useNotificationRepository, { partial: true }).mockReturnValue({
+  addNotification: getMockRepositoryObj(),
+  updateNotification: getMockRepositoryObj(),
+  deleteNotification: getMockRepositoryObj(),
+  searchNotifications: getMockRepositoryObj([]),
+});
 
 const history = createMemoryHistory();
 

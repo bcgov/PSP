@@ -130,22 +130,56 @@ namespace Pims.Api.Services
                 nameof(NotificationTypes.L_INSURANCE)
                     => GetInsuranceSource(notification),
 
+                nameof(NotificationTypes.L_PERIOD_EXPDT)
+                    => GetPeriodExpirySource(notification),
+
                 nameof(NotificationTypes.L_CONSULTFN)
                     => GetConsultationSource(notification),
+
+                nameof(NotificationTypes.DSP_OFFR_EXPDT)
+                    => GetDispositionOfferExpirySource(notification),
 
                 nameof(NotificationTypes.DSP_AGMT_AGMTDT)
                 or nameof(NotificationTypes.DSP_AGMT_COMPTDT)
                 or nameof(NotificationTypes.DSP_AGMT_POSNDT)
                 or nameof(NotificationTypes.DSP_AGMT_TERMDT) when notification.DispositionFile is not null
                     => $"Disposition File #: D-{notification.DispositionFile.FileNumber}",
+                nameof(NotificationTypes.DSP_SALE_LSTCONDDT) when notification.DispositionSale is not null
+                    => GetDispositionSaleLastConditionSource(notification),
+                nameof(NotificationTypes.DSP_SALE_COMPTDT) when notification.DispositionSale is not null
+                    => GetDispositionSaleCompletionSource(notification),
 
                 _ => string.Empty,
             };
         }
 
+        private static string GetDispositionOfferExpirySource(PimsNotification notification)
+        {
+            if (notification.DispositionFile is not null)
+            {
+                return $"Disposition File #: D-{notification.DispositionFile.FileNumber} " +
+                       $"and Offer Expiry Date: {notification.DispositionOffer.OfferExpiryDt:yyyy-MM-dd}";
+            }
+            return string.Empty;
+        }
+
         private static bool IsLeaseReceivable(PimsLease lease)
         {
             return lease.LeasePayRvblTypeCode == LeasePaymentReceivableTypes.RCVBL.ToString();
+        }
+
+        private static string GetDispositionSaleLastConditionSource(PimsNotification notification)
+        {
+            var dispositionSale = notification.DispositionSale;
+
+            return $"Disposition File #: D-{dispositionSale.DispositionFile.FileNumber} and Last Condition Removal Date: {dispositionSale.FinalConditionRemovalDt:yyyy-MM-dd}";
+        }
+
+        private static string GetDispositionSaleCompletionSource(PimsNotification notification)
+        {
+            var dispositionSale = notification.DispositionSale;
+
+            return $"Disposition File #: D-{dispositionSale.DispositionFile.FileNumber} and Sale Completion Date: {dispositionSale.SaleCompletionDt:yyyy-MM-dd}";
         }
 
         private static string GetOriginalAgreementExpirySource(PimsNotification notification)
@@ -213,6 +247,23 @@ namespace Pims.Api.Services
             return $"Lease File #: {lease.LFileNo} " +
                 $"and First Nation Consultation with status: " +
                 $"{notification.LeaseConsultation.ConsultationOutcomeTypeCodeNavigation.Description}";
+        }
+
+        private static string GetPeriodExpirySource(PimsNotification notification)
+        {
+            var lease = notification.Lease;
+
+            if (lease.PimsLeaseStakeholders.Count > 0 && IsLeaseReceivable(lease))
+            {
+                var tenants = GetTenants(lease);
+
+                return $"Lease File #: {lease.LFileNo} " +
+                    $"with {tenants} as Tenants and " +
+                    $"Period end date on: {notification.LeasePeriod.PeriodExpiryDate}";
+            }
+
+            return $"Lease File #: {lease.LFileNo} " +
+                $"and Period end date on: {notification.LeasePeriod.PeriodExpiryDate}";
         }
 
         private static string GetTenants(PimsLease lease)

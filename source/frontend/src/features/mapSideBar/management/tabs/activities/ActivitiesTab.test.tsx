@@ -2,6 +2,7 @@ import Claims from '@/constants/claims';
 import { screen } from '@testing-library/react';
 
 import {
+  act,
   cleanup,
   getMockRepositoryObj,
   render,
@@ -44,6 +45,8 @@ describe('ManagementSummaryView component', () => {
         useMockAuthentication: true,
       },
     );
+    // flush pending effects (e.g. mocked API calls) before running assertions
+    await act(async () => {});
 
     return { ...utils };
   };

@@ -6,7 +6,8 @@ import { TypeCodeUtils } from '@/interfaces/ITypeCode';
 import { getMockInsurance } from '@/mocks/insurance.mock';
 import { ApiGen_Concepts_Insurance } from '@/models/api/generated/ApiGen_Concepts_Insurance';
 import { ILookupCode, lookupCodesSlice } from '@/store/slices/lookupCodes';
-import { RenderOptions, RenderResult, render } from '@/utils/test-utils';
+import { useNotificationRepository } from '@/hooks/repositories/useNotificationRepository';
+import { RenderOptions, RenderResult, render, getMockRepositoryObj } from '@/utils/test-utils';
 
 import {
   mockInsuranceTypeCar,
@@ -18,6 +19,14 @@ import InsuranceDetailsView from './Insurance';
 const storeState = {
   [lookupCodesSlice.name]: { lookupCodes: [] },
 };
+
+vi.mock('@/hooks/repositories/useNotificationRepository');
+vi.mocked(useNotificationRepository, { partial: true }).mockReturnValue({
+  addNotification: getMockRepositoryObj(),
+  updateNotification: getMockRepositoryObj(),
+  deleteNotification: getMockRepositoryObj(),
+  searchNotifications: getMockRepositoryObj([]),
+});
 
 const history = createMemoryHistory();
 

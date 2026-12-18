@@ -11,7 +11,7 @@ import { PrimaryContactSelectorDetails } from '@/components/common/form/PrimaryC
 import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
 import { StyledEditWrapper, StyledSummarySection } from '@/components/common/Section/SectionStyles';
-import { StyledSectionParagraph } from '@/components/common/styles';
+import { FormattedText, StyledSectionParagraph } from '@/components/common/styles';
 import TooltipIcon from '@/components/common/TooltipIcon';
 import { Claims, Roles } from '@/constants';
 import { InterestHolderType } from '@/constants/interestHolderTypes';
@@ -216,7 +216,7 @@ const AcquisitionSummaryView: React.FC<IAcquisitionSummaryViewProps> = ({
           label="Physical file details"
           tooltip="Location, the lawyer involved, which office it's with, and who currently has it."
         >
-          {detail.physicalFileDetails}
+          <FormattedText as="p">{detail.physicalFileDetails}</FormattedText>
         </SectionField>
         <SectionField label="Acquisition type">{detail.acquisitionTypeDescription}</SectionField>
         {detail.isSubFile && (

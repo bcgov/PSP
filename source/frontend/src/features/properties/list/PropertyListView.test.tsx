@@ -318,8 +318,8 @@ describe('Property list view', () => {
     } = setup({});
 
     // wait for table to finish loading
-    await waitFor(() => expect(findSpinner()).not.toBeInTheDocument());
     await act(async () => {});
+    await waitFor(() => expect(findSpinner()).not.toBeInTheDocument());
 
     expect(getByTestId('tooltip-icon-retired-tooltip')).toBeVisible();
   });
@@ -330,6 +330,7 @@ describe('Property list view', () => {
     const {
       component: { findByText },
     } = setup();
+    await act(async () => {});
 
     const results = await findByText(/301-9999/i);
     expect(results).toBeInTheDocument();

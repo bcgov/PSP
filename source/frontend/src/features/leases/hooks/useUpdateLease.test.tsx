@@ -59,7 +59,7 @@ describe('useUpdateLease functions', () => {
 
       const { updateApiLease } = setup();
       await act(async () => {
-        expect(() => updateApiLease.execute(defaultLeaseWithId, [])).rejects.toThrow();
+        await expect(() => updateApiLease.execute(defaultLeaseWithId, [])).rejects.toThrow();
       });
     });
   });

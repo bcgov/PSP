@@ -596,11 +596,19 @@ namespace Pims.Dal.Repositories
         public bool TryDeleteDispositionOffer(long dispositionId, long dispositionOfferId)
         {
             var deletedEntity = Context.PimsDispositionOffers.Where(x => x.DispositionFileId == dispositionId && x.DispositionOfferId == dispositionOfferId).FirstOrDefault();
-
+            var notificationIds = Context.PimsNotifications
+                .Where(n => n.DispositionOfferId == dispositionOfferId && n.DispositionFileId == dispositionId)
+                .Select(n => n.NotificationId).ToList();
             if (deletedEntity is not null)
             {
+                if (notificationIds.Count > 0)
+                {
+                    foreach (var notificationId in notificationIds)
+                    {
+                        _notificationRepository.Delete(notificationId);
+                    }
+                }
                 Context.PimsDispositionOffers.Remove(deletedEntity);
-
                 return true;
             }
 
@@ -678,6 +686,34 @@ namespace Pims.Dal.Repositories
                 Context.SaveChanges();
 
                 dispositionSale.DspPurchSolicitorId = dispositionSale.DspPurchSolicitor.DspPurchSolicitorId;
+            }
+
+            if (!dispositionSale.FinalConditionRemovalDt.HasValue)
+            {
+                var notificationIds = Context.PimsNotifications
+                    .Where(n => n.DispositionSaleId == dispositionSale.DispositionSaleId
+                        && n.NotificationTypeCode == nameof(NotificationTypes.DSP_SALE_LSTCONDDT))
+                    .Select(n => n.NotificationId)
+                    .ToList();
+
+                foreach (var notificationId in notificationIds)
+                {
+                    _notificationRepository.Delete(notificationId);
+                }
+            }
+
+            if (!dispositionSale.SaleCompletionDt.HasValue)
+            {
+                var notificationIds = Context.PimsNotifications
+                    .Where(n => n.DispositionSaleId == dispositionSale.DispositionSaleId
+                        && n.NotificationTypeCode == nameof(NotificationTypes.DSP_SALE_COMPTDT))
+                    .Select(n => n.NotificationId)
+                    .ToList();
+
+                foreach (var notificationId in notificationIds)
+                {
+                    _notificationRepository.Delete(notificationId);
+                }
             }
 
             Context.Entry(existingSale).CurrentValues.SetValues(dispositionSale);

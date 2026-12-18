@@ -1,8 +1,21 @@
 {
   "document_types": [
     {
-      "categories": ["ACQUIRE", "MANAGEMENT"],
+      "categories": ["MANAGEMENT"],
       "display_order": 0,
+      "label": "Accommodation Agreement",
+      "purpose": "Accommodation agreement",
+      "metadata_types": [
+        {
+          "name": "SHORT_DESCRIPTOR",
+          "required": false
+        }
+      ],
+      "name": "ACCOMAGR"
+    },
+    {
+      "categories": ["ACQUIRE", "MANAGEMENT"],
+      "display_order": 1,
       "label": "Affidavit of service",
       "purpose": "The Affidavit of Services and correspondence with the Process Server",
       "metadata_types": [
@@ -14,8 +27,21 @@
       "name": "AFFISERV"
     },
     {
+      "categories": ["MANAGEMENT"],
+      "display_order": 2,
+      "label": "Agreement to Grant SRW",
+      "purpose": "Agreement to grant a statutory right of way",
+      "metadata_types": [
+        {
+          "name": "SHORT_DESCRIPTOR",
+          "required": false
+        }
+      ],
+      "name": "AGRANTSRW"
+    },
+    {
       "categories": ["ACQUIRE", "DISPOSE"],
-      "display_order": 1,
+      "display_order": 3,
       "label": "Agricultural land commission (ALC)",
       "purpose": "For ALC Applications, Orders, and Resolutions",
       "metadata_types": [
@@ -32,7 +58,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT"],
-      "display_order": 25,
+      "display_order": 27,
       "label": "Form 5 - approval of expropriation",
       "purpose": "The Approval of Expropriation (Form 5) for Expropriations",
       "metadata_types": [
@@ -45,7 +71,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT"],
-      "display_order": 2,
+      "display_order": 4,
       "label": "Appraisals/Reviews",
       "purpose": "Appraisals property in draft / final state",
       "metadata_types": [
@@ -58,7 +84,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 4,
+      "display_order": 6,
       "label": "BC assessment search",
       "purpose": "BC Assessment search",
       "metadata_types": [
@@ -90,7 +116,7 @@
         "PROJECT",
         "RESEARCH"
       ],
-      "display_order": 5,
+      "display_order": 7,
       "label": "Briefing/ Decision notes",
       "purpose": "Draft / final versions of the briefing notes",
       "metadata_types": [
@@ -103,7 +129,7 @@
     },
     {
       "categories": ["ACQUIRE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 7,
+      "display_order": 9,
       "label": "Canada lands survey",
       "purpose": "Surveys registered in the Canada Land System",
       "metadata_types": [
@@ -124,7 +150,7 @@
     },
     {
       "categories": ["MANAGEMENT"],
-      "display_order": 6,
+      "display_order": 8,
       "label": "CDOGS Template",
       "purpose": "Templates used for document generation in PIMS",
       "metadata_types": [],
@@ -132,7 +158,7 @@
     },
     {
       "categories": ["DISPOSE", "MANAGEMENT"],
-      "display_order": 8,
+      "display_order": 10,
       "label": "Certificate of compliance",
       "purpose": "The Certificate of Compliance (CoC)",
       "metadata_types": [
@@ -145,7 +171,7 @@
     },
     {
       "categories": ["ACQUIRE", "LEASLIC", "MANAGEMENT"],
-      "display_order": 9,
+      "display_order": 11,
       "label": "Certificate of insurance (H0111)",
       "purpose": "The Certificate of Insurance H.0111",
       "metadata_types": [
@@ -158,7 +184,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT"],
-      "display_order": 11,
+      "display_order": 13,
       "label": "Compensation cheque",
       "purpose": "The compensation cheque",
       "metadata_types": [
@@ -171,7 +197,7 @@
     },
     {
       "categories": ["ACQUIRE", "LEASLIC", "MANAGEMENT"],
-      "display_order": 12,
+      "display_order": 14,
       "label": "Compensation requisition (H-120)",
       "purpose": "The H.120 Compensation Requisitions",
       "metadata_types": [
@@ -184,7 +210,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 10,
+      "display_order": 12,
       "label": "Company search",
       "purpose": "The company search",
       "metadata_types": [
@@ -197,7 +223,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT", "RESEARCH"],
-      "display_order": 13,
+      "display_order": 15,
       "label": "Condition of entry (H0443)",
       "purpose": "H.0443 Conditions of Entry",
       "metadata_types": [
@@ -210,7 +236,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT"],
-      "display_order": 14,
+      "display_order": 16,
       "label": "Conveyance closing documents (ex: PTT forms, Form A transfer etc.)",
       "purpose": "The conveyance closing documents which might include PTT, Form A Transfer, or Statement of Adjustments",
       "metadata_types": [
@@ -230,7 +256,7 @@
         "PROJECT",
         "RESEARCH"
       ],
-      "display_order": 15,
+      "display_order": 17,
       "label": "Correspondence",
       "purpose": "Attach letters, memos, emails (not record of negotiation, or legal correspondence)",
       "metadata_types": [
@@ -259,7 +285,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT", "RESEARCH"],
-      "display_order": 16,
+      "display_order": 18,
       "label": "Crown grant",
       "purpose": "The crown grant application and final crown grant",
       "metadata_types": [
@@ -276,7 +302,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT", "RESEARCH"],
-      "display_order": 17,
+      "display_order": 19,
       "label": "District road register",
       "purpose": "The District road register",
       "metadata_types": [
@@ -297,7 +323,7 @@
     },
     {
       "categories": ["DISPOSE", "MANAGEMENT"],
-      "display_order": 18,
+      "display_order": 20,
       "label": "Enhanced referral records",
       "purpose": "The Referral Record for both incoming and outgoing referrals",
       "metadata_types": [
@@ -310,7 +336,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "MANAGEMENT", "RESEARCH"],
-      "display_order": 19,
+      "display_order": 21,
       "label": "Field notes",
       "purpose": "The survey field notes",
       "metadata_types": [
@@ -338,7 +364,7 @@
         "PROJECT",
         "RESEARCH"
       ],
-      "display_order": 20,
+      "display_order": 22,
       "label": "Financial records (invoices, journal vouchers, received cheques etc.)",
       "purpose": "Financial records which could include invoices, JV\u2019s, contracts etc.",
       "metadata_types": [
@@ -351,7 +377,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 21,
+      "display_order": 23,
       "label": "First nations consultation",
       "purpose": "Record of engagement with first nations (ex: First Nations Consultation Log)",
       "metadata_types": [
@@ -364,7 +390,7 @@
     },
     {
       "categories": ["DISPOSE", "LEASLIC", "MANAGEMENT"],
-      "display_order": 22,
+      "display_order": 24,
       "label": "First nations strength of claim report",
       "purpose": "The First Nation Strength of Claim report",
       "metadata_types": [
@@ -377,7 +403,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 24,
+      "display_order": 26,
       "label": "Form 12",
       "purpose": "Form 12 - Certificate As To Highway In Statutory Right Of Way Plan, pre and post registration",
       "metadata_types": [
@@ -402,7 +428,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 29,
+      "display_order": 31,
       "label": "Gazette",
       "purpose": "Gazette notices \u2013 all types of gazettes (establishing, closing, widening, erratum\u2019s)",
       "metadata_types": [
@@ -450,7 +476,7 @@
         "PROJECT",
         "RESEARCH"
       ],
-      "display_order": 30,
+      "display_order": 32,
       "label": "Historical file",
       "purpose": "All types of scanned documents from a historical file",
       "metadata_types": [
@@ -479,7 +505,7 @@
     },
     {
       "categories": ["ACQUIRE"],
-      "display_order": 32,
+      "display_order": 34,
       "label": "Land act tenure/ Reserves",
       "purpose": "Applications and final Land Act Tenure Reserves (Sections 15/16/17)",
       "metadata_types": [
@@ -500,7 +526,7 @@
     },
     {
       "categories": ["ACQUIRE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 33,
+      "display_order": 35,
       "label": "Lease / License agreement",
       "purpose": "Draft or Final Lease/License agreement, amending agreement or extension",
       "metadata_types": [
@@ -520,7 +546,7 @@
         "PROJECT",
         "RESEARCH"
       ],
-      "display_order": 34,
+      "display_order": 36,
       "label": "Legal correspondence (ex: to AG/external lawyers)",
       "purpose": "Emails or letters with internal and external lawyers",
       "metadata_types": [
@@ -540,7 +566,7 @@
         "PROJECT",
         "RESEARCH"
       ],
-      "display_order": 35,
+      "display_order": 37,
       "label": "Legal survey plan",
       "purpose": "Attach copies of legal survey plans, draft or registered versions",
       "metadata_types": [
@@ -565,7 +591,7 @@
     },
     {
       "categories": ["DISPOSE"],
-      "display_order": 36,
+      "display_order": 38,
       "label": "Letter of intent",
       "purpose": "Letter of intent",
       "metadata_types": [
@@ -578,7 +604,7 @@
     },
     {
       "categories": ["LEASLIC", "MANAGEMENT"],
-      "display_order": 3,
+      "display_order": 5,
       "label": "Approval/ Sign-off",
       "purpose": "The record of correspondence (email) approving Lease/Licence",
       "metadata_types": [
@@ -591,7 +617,7 @@
     },
     {
       "categories": ["DISPOSE"],
-      "display_order": 37,
+      "display_order": 39,
       "label": "Listing agreement",
       "purpose": "Listing of agreement",
       "metadata_types": [
@@ -604,7 +630,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 31,
+      "display_order": 33,
       "label": "LTSA documents and plans (except title search)",
       "purpose": "Attach LTSA documents ie: copies of mortgages, SRW\u2019s, Easements, Pending Litigation (except title searches and legal plans)",
       "metadata_types": [
@@ -617,7 +643,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT", "RESEARCH"],
-      "display_order": 38,
+      "display_order": 40,
       "label": "Ministerial order",
       "purpose": "Ministerial Orders",
       "metadata_types": [
@@ -646,7 +672,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 39,
+      "display_order": 41,
       "label": "Miscellaneous notes (LTSA)",
       "purpose": "Miscellaneous Notes from the property title",
       "metadata_types": [
@@ -666,7 +692,7 @@
         "PROJECT",
         "RESEARCH"
       ],
-      "display_order": 40,
+      "display_order": 42,
       "label": "MoTT plan",
       "purpose": "Moti Plans, plans not found in LTSA (Road Surveys)",
       "metadata_types": [
@@ -695,7 +721,7 @@
     },
     {
       "categories": ["ACQUIRE"],
-      "display_order": 26,
+      "display_order": 28,
       "label": "Form 7 - Notice of abandonement",
       "purpose": "",
       "metadata_types": [
@@ -708,7 +734,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT"],
-      "display_order": 27,
+      "display_order": 29,
       "label": "Form 8 - Notice of advanced payment ",
       "purpose": "The Notice of Advance Payment  (Form 8) for Expropriation",
       "metadata_types": [
@@ -721,7 +747,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT", "RESEARCH"],
-      "display_order": 41,
+      "display_order": 43,
       "label": "Notice of claims/ Litigation documents",
       "purpose": "The Notice of Claims/Litigation documents",
       "metadata_types": [
@@ -734,7 +760,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT"],
-      "display_order": 23,
+      "display_order": 25,
       "label": "Form 1 - Notice of expropriation ",
       "purpose": "The Notice of Expropriation (Form 1)",
       "metadata_types": [
@@ -747,7 +773,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT", "RESEARCH"],
-      "display_order": 42,
+      "display_order": 44,
       "label": "Notice of possible entry (H0224)",
       "purpose": "The Notice of Possible Entry (H.0224)",
       "metadata_types": [
@@ -760,7 +786,7 @@
     },
     {
       "categories": ["ACQUIRE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 43,
+      "display_order": 45,
       "label": "Order in council (OIC)",
       "purpose": "The Order in Council",
       "metadata_types": [
@@ -796,7 +822,7 @@
         "PROJECT",
         "RESEARCH"
       ],
-      "display_order": 44,
+      "display_order": 46,
       "label": "Other",
       "purpose": "Uncategorized / Miscellaneous document",
       "metadata_types": [
@@ -821,7 +847,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT"],
-      "display_order": 45,
+      "display_order": 47,
       "label": "Other Land Agreement (Indemnity Letter, Letter of intended use, Assumption agreement, etc)",
       "purpose": "Other forms of Land Agreements such as Indemnity Letters, Letter of Intended Use, Assumption Agreements etc.",
       "metadata_types": [
@@ -834,7 +860,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT", "RESEARCH"],
-      "display_order": 46,
+      "display_order": 48,
       "label": "Owner agreement/ Offer",
       "purpose": "Attach copies of draft or final Offer to Purchase agreements (H.179s) or external Owner agreements for Offer and Purchase",
       "metadata_types": [
@@ -846,8 +872,8 @@
       "name": "OWNEAGRE"
     },
     {
-      "categories": ["ACQUIRE", "MANAGEMENT", "PROJECT", "RESEARCH"],
-      "display_order": 47,
+      "categories": ["ACQUIRE", "LEASLIC", "MANAGEMENT", "PROJECT", "RESEARCH"],
+      "display_order": 49,
       "label": "PA plans / Design drawings",
       "purpose": "Property acquisition drawings, design drawings, engineered drawings in draft and final versions",
       "metadata_types": [
@@ -879,7 +905,7 @@
         "PROJECT",
         "RESEARCH"
       ],
-      "display_order": 48,
+      "display_order": 50,
       "label": "Photos / Images / Video",
       "purpose": "Attach Photos, images or videos relevant to file/property",
       "metadata_types": [
@@ -908,7 +934,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT", "RESEARCH"],
-      "display_order": 49,
+      "display_order": 51,
       "label": "Privy council",
       "purpose": "The Privy Council",
       "metadata_types": [
@@ -921,7 +947,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 50,
+      "display_order": 52,
       "label": "Professional reports (ex: engineering/environmental etc.)",
       "purpose": "Professional/Expert Report in draft or final (Ie: Geotechnical, Environmental, Archeology, Engineering Reports)",
       "metadata_types": [
@@ -934,7 +960,7 @@
     },
     {
       "categories": ["DISPOSE", "MANAGEMENT"],
-      "display_order": 51,
+      "display_order": 53,
       "label": "Purchase and sale agreement",
       "purpose": "The Purchase and Sale Agreement for a road closure file (H.179RC)",
       "metadata_types": [
@@ -947,7 +973,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "MANAGEMENT"],
-      "display_order": 52,
+      "display_order": 54,
       "label": "Record of negotiation",
       "purpose": "The Record of Negotiations",
       "metadata_types": [
@@ -960,7 +986,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "MANAGEMENT"],
-      "display_order": 53,
+      "display_order": 55,
       "label": "Release of claims",
       "purpose": "The Release of Claims document, Draft and Final versions",
       "metadata_types": [
@@ -972,8 +998,21 @@
       "name": "RELECLAI"
     },
     {
+      "categories": ["LEASLIC", "MANAGEMENT"],
+      "display_order": 56,
+      "label": "Residential Tenancy Agreement",
+      "purpose": "Residential tenancy agreement",
+      "metadata_types": [
+        {
+          "name": "SHORT_DESCRIPTOR",
+          "required": false
+        }
+      ],
+      "name": "RESDTENAGR"
+    },
+    {
       "categories": ["ACQUIRE", "LEASLIC", "MANAGEMENT", "PROJECT"],
-      "display_order": 54,
+      "display_order": 57,
       "label": "Spending authority approval (SAA)",
       "purpose": "The Spending Authority Approval (SAA) document, Draft and Final versions",
       "metadata_types": [
@@ -986,7 +1025,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "PROJECT"],
-      "display_order": 55,
+      "display_order": 58,
       "label": "Surplus property declaration",
       "purpose": "The Surplus Property Declarations document in Draft or Final indicating surplus land",
       "metadata_types": [
@@ -999,7 +1038,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 56,
+      "display_order": 59,
       "label": "Tax notices and assessments",
       "purpose": "Tax notices or Tax assessments",
       "metadata_types": [
@@ -1012,7 +1051,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT"],
-      "display_order": 57,
+      "display_order": 60,
       "label": "Temporary license for construction access (H0074)",
       "purpose": "The Temporary License for Construction Access Agreement (TLCA) Draft or Final version",
       "metadata_types": [
@@ -1025,7 +1064,7 @@
     },
     {
       "categories": ["LEASLIC"],
-      "display_order": 58,
+      "display_order": 61,
       "label": "Term sheet/ Offer",
       "purpose": "The term or offer",
       "metadata_types": [
@@ -1038,7 +1077,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 59,
+      "display_order": 62,
       "label": "Title search/ Historical title",
       "purpose": "The Title Search from LTSA which could be a current or historical search",
       "metadata_types": [
@@ -1059,7 +1098,7 @@
     },
     {
       "categories": ["ACQUIRE", "DISPOSE", "LEASLIC", "MANAGEMENT", "RESEARCH"],
-      "display_order": 60,
+      "display_order": 63,
       "label": "Transfer of administration",
       "purpose": "The Transfer of Administration (TAC) document \u2013 Draft or Final version",
       "metadata_types": [
@@ -1087,8 +1126,8 @@
       "name": "TRANADMI"
     },
     {
-      "categories": ["LEASLIC"],
-      "display_order": 61,
+      "categories": ["LEASLIC", "MANAGEMENT"],
+      "display_order": 64,
       "label": "Utility bills",
       "purpose": "Utility Bills",
       "metadata_types": [
@@ -1101,7 +1140,7 @@
     },
     {
       "categories": ["ACQUIRE", "MANAGEMENT"],
-      "display_order": 28,
+      "display_order": 30,
       "label": "Form 9 - Vesting notice (Form 9)",
       "purpose": "The Vesting Notice (Form 9) for Expropriations",
       "metadata_types": [
@@ -1114,7 +1153,7 @@
     },
     {
       "categories": ["DISPOSE"],
-      "display_order": 62,
+      "display_order": 65,
       "label": "Waiver of conditions",
       "purpose": "",
       "metadata_types": [
@@ -1298,10 +1337,6 @@
     {
       "label": "Related gazette",
       "name": "RELATED_GAZETTE"
-    },
-    {
-      "label": "Road name",
-      "name": "ROAD_NAME"
     },
     {
       "label": "Road name",
