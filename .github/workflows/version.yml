@@ -3,6 +3,9 @@ name: Bump version
 on:
   push:
     branches: [dev]
+    paths-ignore:
+      - source/frontend/package.json
+      - source/backend/api/Pims.Api.csproj
 
 # Run one bump at a time so merges close together don't race each other on `git push`
 concurrency:

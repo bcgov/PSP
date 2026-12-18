@@ -72,6 +72,8 @@ describe('Update AcquisitionAgreementContainer component', () => {
         ...renderOptions,
       },
     );
+    // flush pending effects (e.g. mocked API calls) before running assertions
+    await act(async () => {});
 
     return {
       ...component,

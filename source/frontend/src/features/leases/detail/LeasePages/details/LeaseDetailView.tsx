@@ -4,7 +4,7 @@ import styled from 'styled-components';
 
 import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
-import { StyledLink } from '@/components/common/styles';
+import { FormattedText, StyledLink } from '@/components/common/styles';
 import TooltipIcon from '@/components/common/TooltipIcon';
 import ReminderContainer from '@/features/notifications/ReminderContainer';
 import ReminderView from '@/features/notifications/ReminderView';
@@ -76,7 +76,7 @@ export const LeaseDetailView: React.FunctionComponent<
 
         {lease.fileStatusTypeCode.id === ApiGen_CodeTypes_LeaseStatusTypes.DISCARD && (
           <SectionField label="Cancellation reason" contentWidth={{ xs: 12 }} required>
-            {lease.cancellationReason}
+            <FormattedText as="p">{lease.cancellationReason}</FormattedText>
           </SectionField>
         )}
 
@@ -122,7 +122,7 @@ export const LeaseDetailView: React.FunctionComponent<
               {prettyFormatDate(lease.terminationDate)}
             </SectionField>
             <SectionField label="Termination reason" labelWidth={{ xs: 3 }}>
-              {lease.terminationReason}
+              <FormattedText as="p">{lease.terminationReason}</FormattedText>
             </SectionField>
           </>
         )}

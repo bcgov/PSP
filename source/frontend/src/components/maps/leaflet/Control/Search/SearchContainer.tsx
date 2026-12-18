@@ -24,6 +24,8 @@ export interface ISearchContainerProps {
   View: React.FunctionComponent<ISearchViewProps>;
 }
 
+const LOCATION_SEARCH_ZOOM = 13;
+
 const useEnrichedDatasets = (
   baseDatasets: SelectedFeatureDataset[],
   findRegion: ReturnType<typeof useAdminBoundaryMapLayer>['findRegion'],
@@ -80,6 +82,7 @@ export const SearchContainer: React.FC<ISearchContainerProps> = ({ View }) => {
     setMapSearchCriteria,
     mapClick,
     requestCenterToLocation,
+    requestFlyToLocation,
     mapFeatureData,
     mapMarkLocation,
     mapClearLocationMark,
@@ -108,7 +111,13 @@ export const SearchContainer: React.FC<ISearchContainerProps> = ({ View }) => {
       }
       if (latLng) {
         mapMarkLocation(latLng);
-        requestCenterToLocation(latLng);
+
+        if (filter.searchBy === 'address' || filter.searchBy === 'coordinates') {
+          requestFlyToLocation(latLng, LOCATION_SEARCH_ZOOM);
+        } else {
+          requestCenterToLocation(latLng);
+        }
+
         mapClick(latLng);
         setMapSearchCriteria(filter);
       }

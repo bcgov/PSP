@@ -3549,5 +3549,35 @@ namespace Pims.Api.Test.Services
         }
 
         #endregion
+        #region Survey plan matching
+        [Fact]
+        public void MatchProperties_SurveyPlan_UsesExistingProperty()
+        {
+            // Arrange
+            var service = this.CreateDispositionServiceWithPermissions(Permissions.DispositionEdit, Permissions.PropertyAdd, Permissions.PropertyView);
+            var propertyRepository = this._helper.GetService<Mock<IPropertyRepository>>();
+            var propertyService = this._helper.GetService<Mock<IPropertyService>>();
+
+            var incoming = new PimsProperty { SurveyPlanNumber = "VIP1209OS", Pid = null, Pin = null };
+            var existing = new PimsProperty { Internal_Id = 42, SurveyPlanNumber = "VIP1209OS", IsRetired = false };
+            var association = new PimsDispositionFileProperty { Property = incoming };
+            var file = EntityHelper.CreateDispositionFile();
+
+            file.PimsDispositionFileProperties = new List<PimsDispositionFileProperty> { association };
+            propertyRepository.Setup(x => x.GetWithOnlyPlan("VIP1209OS", false)).Returns(existing);
+
+            // Act
+            var match = typeof(DispositionFileService).GetMethod("MatchProperties", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.NotNull(match);
+            match.Invoke(service, new object[] { file, new List<UserOverrideCode>(), new HashSet<long>() });
+
+            // Assert
+            Assert.Same(existing, association.Property);
+            Assert.Equal(42, association.PropertyId);
+            propertyRepository.Verify(x => x.GetWithOnlyPlan("VIP1209OS", false), Times.Once);
+            propertyService.Verify(x => x.PopulateNewProperty(It.IsAny<PimsProperty>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never);
+        }
+        #endregion
+
     }
 }

@@ -10,7 +10,7 @@ import LoadingBackdrop from '@/components/common/LoadingBackdrop';
 import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
 import { StyledSummarySection } from '@/components/common/Section/SectionStyles';
-import { StyledAddButton } from '@/components/common/styles';
+import { FormattedText, StyledAddButton } from '@/components/common/styles';
 import TooltipIcon from '@/components/common/TooltipIcon';
 import { Claims, Roles } from '@/constants';
 import useKeycloakWrapper from '@/hooks/useKeycloakWrapper';
@@ -270,7 +270,7 @@ export const CompensationRequisitionDetailView: React.FunctionComponent<
           labelWidth={{ xl: '12' }}
           valueClassName="pre-wrap"
         >
-          <p style={{ whiteSpace: 'pre-wrap' }}>{compensation.specialInstruction}</p>
+          <FormattedText as="p">{compensation.specialInstruction}</FormattedText>
         </SectionField>
       </Section>
 
@@ -405,7 +405,7 @@ export const CompensationRequisitionDetailView: React.FunctionComponent<
 
       <Section>
         <SectionField label="Detailed remarks" labelWidth={{ xl: '12' }}>
-          <p style={{ whiteSpace: 'pre-wrap' }}>{compensation.detailedRemarks}</p>
+          <FormattedText as="p">{compensation.detailedRemarks}</FormattedText>
         </SectionField>
       </Section>
 
