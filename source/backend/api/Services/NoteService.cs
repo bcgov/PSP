@@ -28,6 +28,7 @@ namespace Pims.Api.Services
         private readonly IProjectRepository _projectRepository;
         private readonly ILeaseRepository _leaseRepository;
         private readonly IDispositionFileRepository _dispositionFileRepository;
+        private readonly IManagementFileRepository _managementFileRepository;
 
 
         /// <summary>
@@ -57,6 +58,7 @@ namespace Pims.Api.Services
             IUserRepository userRepository,
             ILookupRepository lookupRepository,
             IProjectRepository projectRepository,
+            IManagementFileRepository managementFileRepository,
             ILeaseRepository leaseRepository,
             IDispositionFileRepository dispositionFileRepository)
             : base(user, logger)
@@ -74,6 +76,7 @@ namespace Pims.Api.Services
             _lookupRepository = lookupRepository;
             _projectRepository = projectRepository;
             _leaseRepository = leaseRepository;
+            _managementFileRepository = managementFileRepository;
         }
 
         public PimsNote GetById(long id)
@@ -123,6 +126,9 @@ namespace Pims.Api.Services
             Logger.LogInformation("Adding note for management file with Id: {Id}", managementFileNote.ParentId);
             User.ThrowIfNotAuthorized(Permissions.NoteAdd);
 
+            var currentManagementFile = _managementFileRepository.GetById(managementFileNote.ParentId) ?? throw new InvalidDataException("Invalid management file");
+            currentManagementFile.ThrowIfCannotEditManagementFile(User, _userRepository, _projectRepository, _lookupRepository);
+
             return AddNoteRelationship(managementFileNote, _managementFileNoteRepository);
         }
 
@@ -161,6 +167,7 @@ namespace Pims.Api.Services
 
             ThrowIfCannotEditLeaseNote(note.Internal_Id);
             ThrowIfCannotEditDispositionNote(note.Internal_Id);
+            ThrowIfCannotEditManagementNote(note.Internal_Id);
 
             ValidateVersion(note.Internal_Id, note.ConcurrencyControlNumber);
 
@@ -188,9 +195,11 @@ namespace Pims.Api.Services
                 case NoteType.Lease_File:
                     ThrowIfCannotEditLeaseNote(noteId);
                     break;
-
                 case NoteType.Disposition_File:
                     ThrowIfCannotEditDispositionNote(noteId);
+                    break;
+                case NoteType.Management_File:
+                    ThrowIfCannotEditManagementNote(noteId);
                     break;
             }
 
@@ -268,7 +277,6 @@ namespace Pims.Api.Services
             }
 
             var currentLease = _leaseRepository.GetNoTracking(leaseNote.LeaseId) ?? throw new InvalidDataException("Invalid lease");
-
             currentLease.ThrowIfCannotEditLeaseFile(User, _userRepository, _projectRepository, _lookupRepository);
         }
 
@@ -282,8 +290,20 @@ namespace Pims.Api.Services
             }
 
             var currentDispositionFile = _dispositionFileRepository.GetById(dispositionFileNote.ParentId) ?? throw new InvalidDataException("Invalid disposition file");
-
             currentDispositionFile.ThrowIfCannotEditDispositionFile(User, _userRepository, _projectRepository, _lookupRepository);
+        }
+
+        private void ThrowIfCannotEditManagementNote(long noteId)
+        {
+            var managementFileNote = _managementFileNoteRepository.GetByNoteId(noteId);
+
+            if (managementFileNote == null)
+            {
+                return;
+            }
+
+            var currentManagementFile = _managementFileRepository.GetById(managementFileNote.ParentId) ?? throw new InvalidDataException("Invalid management file");
+            currentManagementFile.ThrowIfCannotEditManagementFile(User, _userRepository, _projectRepository, _lookupRepository);
         }
     }
 }

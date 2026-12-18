@@ -22,7 +22,7 @@ const ManagementDocumentsTab: React.FunctionComponent<IManagementDocumentsTabPro
         parentId={managementFile.id.toString()}
         relationshipType={ApiGen_CodeTypes_DocumentRelationType.ManagementFiles}
         onSuccess={onSuccess}
-        disableAdd={!statusSolver.canEditDocuments()}
+        disableAdd={!(statusSolver.canEditDocuments() && managementFile.canEdit === true)}
         statusSolver={statusSolver}
       />
       <DocumentManagementListContainer

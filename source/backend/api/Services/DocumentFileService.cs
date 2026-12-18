@@ -42,6 +42,8 @@ namespace Pims.Api.Services
         private readonly IProjectRepository _projectRepository;
         private readonly ILeaseRepository _leaseRepository;
         private readonly IDispositionFileRepository _dispositionFileRepository;
+        private readonly IManagementFileRepository _managementFileRepository;
+        private readonly IManagementActivityRepository _managementActivityRepository;
 
         public DocumentFileService(
             ClaimsPrincipal user,
@@ -57,11 +59,13 @@ namespace Pims.Api.Services
             IDocumentRelationshipRepository<PimsManagementFileDocument> managementFileDocumentRepository,
             IDocumentRelationshipRepository<PimsPropertyDocument> propertyDocumentRepository,
             IDocumentQueueRepository documentQueueRepository,
+            IManagementFileRepository managementFileRepository,
             IUserRepository userRepository,
             ILookupRepository lookupRepository,
             IProjectRepository projectRepository,
             ILeaseRepository leaseRepository,
-            IDispositionFileRepository dispositionFileRepository)
+            IDispositionFileRepository dispositionFileRepository,
+            IManagementActivityRepository managementActivityRepository)
             : base(user, logger)
         {
             _documentService = documentService;
@@ -73,12 +77,14 @@ namespace Pims.Api.Services
             _managementActivityDocumentRepository = managementActivityDocumentRepository;
             _dispositionFileDocumentRepository = dispositionFileDocumentRepository;
             _managementFileDocumentRepository = managementFileDocumentRepository;
+            _managementActivityRepository = managementActivityRepository;
             _propertyDocumentRepository = propertyDocumentRepository;
             _documentQueueRepository = documentQueueRepository;
             _userRepository = userRepository;
             _lookupRepository = lookupRepository;
             _projectRepository = projectRepository;
             _leaseRepository = leaseRepository;
+            _managementFileRepository = managementFileRepository;
             _dispositionFileRepository = dispositionFileRepository;
         }
 
@@ -155,6 +161,7 @@ namespace Pims.Api.Services
         {
             Logger.LogInformation("Uploading document for single Management Activity");
             User.ThrowIfNotAllAuthorized(Permissions.DocumentAdd, Permissions.ManagementEdit);
+
             await UploadDocument(managementActivityId, uploadRequest, _managementActivityDocumentRepository);
         }
 
@@ -162,6 +169,10 @@ namespace Pims.Api.Services
         {
             Logger.LogInformation("Uploading document for single management file");
             User.ThrowIfNotAllAuthorized(Permissions.DocumentAdd, Permissions.ManagementEdit);
+
+            var currentManagementFile = _managementFileRepository.GetById(managementFileId) ?? throw new BadRequestException("Invalid management file");
+            currentManagementFile.ThrowIfCannotEditManagementFile(User, _userRepository, _projectRepository, _lookupRepository);
+
             await UploadDocument(managementFileId, uploadRequest, _managementFileDocumentRepository);
         }
 
@@ -224,6 +235,10 @@ namespace Pims.Api.Services
         {
             Logger.LogInformation("Deleting PIMS document for single management file");
             User.ThrowIfNotAllAuthorized(Permissions.DocumentDelete, Permissions.ManagementEdit);
+
+            var currentManagementFile = _managementFileRepository.GetById(managementFileDocument.ManagementFileId) ?? throw new BadRequestException("Invalid management file");
+            currentManagementFile.ThrowIfCannotEditManagementFile(User, _userRepository, _projectRepository, _lookupRepository);
+
             return await DeletePropertyDocumentAsync(managementFileDocument, _managementFileDocumentRepository);
         }
 

@@ -57,7 +57,10 @@ export const ManagementSummaryView: React.FunctionComponent<IManagementSummaryVi
   const keycloak = useKeycloakWrapper();
 
   const canEditDetails = () => {
-    if (keycloak.hasRole(Roles.SYSTEM_ADMINISTRATOR) || !fileStatusSolver.isAdminProtected()) {
+    if (
+      (keycloak.hasRole(Roles.SYSTEM_ADMINISTRATOR) || !fileStatusSolver.isAdminProtected()) &&
+      managementFile.canEdit === true
+    ) {
       return true;
     }
     return false;

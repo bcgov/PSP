@@ -77,7 +77,9 @@ namespace Pims.Api.Areas.Management.Controllers
             _logger.LogInformation("Dispatching to service: {Service}", _managementFileService.GetType());
 
             var managementFile = _managementFileService.GetById(id);
-            return new JsonResult(_mapper.Map<ManagementFileModel>(managementFile));
+            var mapped = _mapper.Map<ManagementFileModel>(managementFile);
+            mapped.CanEdit = _managementFileService.CanEdit(id);
+            return new JsonResult(mapped);
         }
 
         /// <summary>

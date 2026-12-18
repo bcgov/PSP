@@ -383,4 +383,69 @@ describe('ManagementSummaryView component', () => {
       '00055 AVALANCHE & PROGRAM REVIEW',
     );
   });
+
+  it.each([
+    {
+      scenario: 'allows editing on an editable active file',
+      canEdit: true,
+      claim: true,
+      status: ApiGen_CodeTypes_ManagementFileStatusTypes.ACTIVE,
+      visible: true,
+    },
+    {
+      scenario: 'keeps the section visible but hides the action on a read-only file',
+      canEdit: false,
+      claim: true,
+      status: ApiGen_CodeTypes_ManagementFileStatusTypes.ACTIVE,
+      visible: false,
+    },
+    {
+      scenario: 'hides the action without the required claim',
+      canEdit: true,
+      claim: false,
+      status: ApiGen_CodeTypes_ManagementFileStatusTypes.ACTIVE,
+      visible: false,
+    },
+    {
+      scenario: 'hides the action on an archived file',
+      canEdit: true,
+      claim: true,
+      status: ApiGen_CodeTypes_ManagementFileStatusTypes.ARCHIVED,
+      visible: false,
+    },
+  ])('$scenario', async ({ canEdit, claim, status, visible }) => {
+    const managementFile = {
+      ...mockManagementFileResponse(),
+      id: 18,
+      canEdit,
+      fileStatusTypeCode: toTypeCode(status),
+    };
+    const claims = [Claims.MANAGEMENT_VIEW];
+    if (claim) claims.push(Claims.MANAGEMENT_EDIT);
+
+    const { getByTestId, queryByTitle } = render(
+      <ManagementSummaryView
+        managementFile={managementFile}
+        managementFileContacts={[]}
+        fileStatusSolver={new ManagementStatusUpdateSolver(managementFile)}
+        isLoading={false}
+        responsiblePayerPerson={null}
+        responsiblePayerOrganization={null}
+        primaryContact={null}
+        onFileEdit={vi.fn()}
+        onAddContact={vi.fn()}
+        onEditContact={vi.fn()}
+        onDeleteContact={vi.fn()}
+      />,
+      { useMockAuthentication: true, claims },
+    );
+    await waitForEffects();
+    expect(getByTestId('management-status')).toBeVisible();
+    const action = queryByTitle('Edit management file');
+    if (visible) {
+      expect(action).toBeVisible();
+    } else {
+      expect(action).not.toBeInTheDocument();
+    }
+  });
 });

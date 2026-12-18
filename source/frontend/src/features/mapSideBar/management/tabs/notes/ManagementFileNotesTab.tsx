@@ -26,6 +26,7 @@ const ManagementFileNotesTab: React.FunctionComponent<IManagementFileNotesTabPro
         onSuccess={onSuccess}
         statusSolver={statusSolver}
         View={NoteListView}
+        canEdit={managementFile.canEdit === true}
       />
       <PropertyNoteSummaryContainer
         fileProperties={managementFile?.fileProperties ?? []}
