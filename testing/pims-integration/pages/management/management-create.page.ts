@@ -51,6 +51,21 @@ export class ManagementCreatePage extends LayoutPage {
     await this.confirmButton.click();
   }
 
+  async saveNewFile() {
+    await this.page.locator('#input-regionCode').selectOption({ label: 'South Coast Region' });
+    const [response] = await Promise.all([
+      this.page.waitForResponse(
+        (response) =>
+          response.request().method() === 'POST' &&
+          /\/api\/managementfiles\/?$/i.test(new URL(response.url()).pathname)
+      ),
+      this.confirmButtonClick(),
+    ]);
+    if (!response.ok()) {
+      throw new Error(`Management file creation failed with HTTP ${response.status()}`);
+    }
+  }
+
   async cancelButtonClick() {
     await this.cancelButton.click();
   }

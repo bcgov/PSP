@@ -22,6 +22,7 @@ test.describe.serial('Help desk modal', () => {
 
   test.afterAll(async () => {
     await helpDeskPage.cancelButtonClick();
+    await expect(helpDeskPage.helpDeskTitle).toBeHidden();
     await context.close();
   });
 
@@ -60,5 +61,15 @@ test.describe.serial('Help desk modal', () => {
 
     expect(await helpDeskPage.getUserNameInputValue()).toEqual(userFullName);
     expect(await helpDeskPage.getUserEmailInputValue()).toEqual('');
+  });
+
+  test('displays the description field and email confirmation controls', async () => {
+    await expect(helpDeskPage.helpDeskDescriptionLabel).toBeVisible();
+    await expect(helpDeskPage.helpDeskDescriptionInput).toBeVisible();
+    await expect(helpDeskPage.helpDeskFooterQuestion).toHaveText(
+      'Do you want to proceed and send the email?'
+    );
+    await expect(helpDeskPage.cancelButton).toBeVisible();
+    await expect(helpDeskPage.confirmButton).toBeVisible();
   });
 });

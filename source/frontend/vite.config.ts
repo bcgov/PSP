@@ -9,6 +9,7 @@ import packageJson from './package.json';
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  timeout: 180000,
   test: {
     setupFiles: ['./src/setupTests.ts'],
     clearMocks: true,

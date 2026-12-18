@@ -71,8 +71,16 @@ export class ResearchCreatePage extends LayoutPage {
     await this.page.goto('/mapview/sidebar/research/new', { waitUntil: 'domcontentloaded' });
   }
 
-  async setResearchFilenameInput(fileName: string) {
-    await this.researchNameInput.fill(fileName);
+  async create(name: string) {
+    await this.goto();
+    await this.researchNameInput.fill(name);
+    await this.confirmButtonClick();
+    await this.page.waitForURL(/\/research\/\d+/);
+  }
+
+  async fillInField(elementId: string, content: string) {
+    const fieldElement = this.page.locator(elementId);
+    await fieldElement.fill(content);
   }
 
   async cancelButtonClick() {

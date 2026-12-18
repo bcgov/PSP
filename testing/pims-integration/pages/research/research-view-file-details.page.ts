@@ -77,12 +77,12 @@ export class ResearchViewFileDetails extends LayoutPage {
     await this.researchDocumentTab.click();
   }
 
-  async getFieldValueByLabel(label: string): Promise<string> {
-    return await this.page
-      .locator(
-        `//label[contains(normalize-space(), '${label}')]/parent::div/following-sibling::div`
-      )
-      .innerText();
+  fieldValue(label: string): Locator {
+    const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.page
+      .locator('label')
+      .filter({ hasText: new RegExp('^\\s*' + escapedLabel + ':?\\s*$') })
+      .locator('xpath=../following-sibling::div');
   }
 
   async getResearchDescription(): Promise<string> {

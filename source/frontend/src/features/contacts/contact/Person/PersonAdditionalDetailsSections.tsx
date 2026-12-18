@@ -19,7 +19,7 @@ const PersonAdditionalDetailsSections: React.FC = () => {
         initiallyExpanded
         header={
           <div className="d-flex align-items-center">
-            <span>Mailing Address</span>
+            <span>Mailing address</span>
             <StyledCheckBox
               field="useOrganizationAddress"
               postLabel="Use mailing address from organization"
@@ -31,10 +31,10 @@ const PersonAdditionalDetailsSections: React.FC = () => {
       >
         <Address namespace="mailingAddress" disabled={useOrganizationAddress} />
       </Section>
-      <Section header="Property Address" isCollapsable initiallyExpanded>
+      <Section header="Property address" isCollapsable initiallyExpanded>
         <Address namespace="propertyAddress" />
       </Section>
-      <Section header="Billing Address" isCollapsable initiallyExpanded>
+      <Section header="Billing address" isCollapsable initiallyExpanded>
         <Address namespace="billingAddress" />
       </Section>
       <Section header="Comments">
