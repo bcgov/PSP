@@ -130,7 +130,7 @@ export class AgreementComponent {
     await this.statusSelect.selectOption({ label: agreement.status });
     await this.typeSelect.selectOption({ label: agreement.type });
     await this.surveyPlanInput.fill(agreement.plan);
-    if (agreement.status === 'Cancelled' && agreement.reason) {
+    if (agreement.status === 'Cancelled' && agreement.reason !== undefined) {
       await this.cancellationReasonInput.fill(agreement.reason);
     }
     for (const [input, date] of [
