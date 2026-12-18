@@ -6,6 +6,7 @@ using MapsterMapper;
 using Microsoft.Extensions.Logging;
 using NetTopologySuite.Geometries;
 using Pims.Api.Constants;
+using Pims.Api.Helpers.Extensions;
 using Pims.Api.Models.CodeTypes;
 using Pims.Api.Models.Concepts.Property;
 using Pims.Core.Api.Exceptions;
@@ -35,6 +36,9 @@ namespace Pims.Api.Services
         private readonly IMapper _mapper;
         private readonly ILookupRepository _lookupRepository;
         private readonly IPropertyImprovementRepository _propertyImprovementRepository;
+        private readonly IManagementFileRepository _managementFileRepository;
+        private readonly IUserRepository _userRepository;
+        private readonly IProjectRepository _projectRepository;
 
         public PropertyService(
             ClaimsPrincipal user,
@@ -49,7 +53,10 @@ namespace Pims.Api.Services
             IDocumentFileService documentFileService,
             IMapper mapper,
             ILookupRepository lookupRepository,
-            IPropertyImprovementRepository propertyImprovementRepository)
+            IPropertyImprovementRepository propertyImprovementRepository,
+            IManagementFileRepository managementFileRepository,
+            IUserRepository userRepository,
+            IProjectRepository projectRepository)
         {
             _user = user;
             _logger = logger;
@@ -64,6 +71,10 @@ namespace Pims.Api.Services
             _mapper = mapper;
             _lookupRepository = lookupRepository;
             _propertyImprovementRepository = propertyImprovementRepository;
+            _managementFileRepository = managementFileRepository;
+            _userRepository = userRepository;
+            _projectRepository = projectRepository;
+            _managementFileRepository = managementFileRepository;
         }
 
         public PimsProperty GetById(long id)
@@ -353,6 +364,9 @@ namespace Pims.Api.Services
             _logger.LogInformation("Creating property Activity...");
             _user.ThrowIfNotAllAuthorized(Permissions.ManagementAdd, Permissions.PropertyEdit);
 
+            var currentManagementFile = _managementFileRepository.GetById(managementActivity.ManagementFileId ?? throw new BadRequestException("Management file id is required."));
+            currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
+
             if (managementActivity.MgmtActivityStatusTypeCode == null)
             {
                 managementActivity.MgmtActivityStatusTypeCode = ManagementActivityStatusTypes.NOTSTARTED.ToString();
@@ -370,6 +384,9 @@ namespace Pims.Api.Services
             _logger.LogInformation("Updating property Activity with Id: {ActivityId}", managementActivity.Internal_Id);
             _user.ThrowIfNotAllAuthorized(Permissions.ManagementEdit, Permissions.PropertyEdit);
 
+            var currentManagementFile = _managementFileRepository.GetById(managementActivity.ManagementFileId ?? throw new BadRequestException("Management file id is required."));
+            currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
+
             var managementActivityResult = _managementActivityRepository.Update(managementActivity);
             _managementActivityRepository.CommitTransaction();
 
@@ -380,6 +397,9 @@ namespace Pims.Api.Services
         {
             _logger.LogInformation("Deleting Management Activity with id {activityId} for file {managementFileId}", activityId, managementFileId);
             _user.ThrowIfNotAllAuthorized(Permissions.ManagementDelete, Permissions.PropertyEdit);
+
+            var currentManagementFile = _managementFileRepository.GetById(managementFileId) ?? throw new BadRequestException("Management file id is required.");
+            currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
             var managementActivity = _managementActivityRepository.GetActivity(activityId);
 

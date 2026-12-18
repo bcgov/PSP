@@ -153,7 +153,7 @@ export const ManagementView: React.FunctionComponent<IManagementViewProps> = ({
               <FileMenuView
                 file={managementFile}
                 currentFilePropertyId={currentFilePropertyId}
-                canEdit={hasClaim(Claims.MANAGEMENT_EDIT)}
+                canEdit={hasClaim(Claims.MANAGEMENT_EDIT) && managementFile?.canEdit === true}
                 isInNonEditableState={!statusSolver.canEditProperties()}
                 onSelectFileSummary={onSelectFileSummary}
                 onSelectProperty={onSelectProperty}

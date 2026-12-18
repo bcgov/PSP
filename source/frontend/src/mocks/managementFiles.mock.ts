@@ -304,6 +304,7 @@ export const mockManagementFileResponse = (
   appCreateUserGuid: '5c01a037-8595-4f9c-b2d3-7d26b0095d36',
   rowVersion: rowVersion,
   regionCode: undefined,
+  canEdit: true,
 });
 
 export const mockManagementFilePropertiesResponse =
