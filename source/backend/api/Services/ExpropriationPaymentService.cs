@@ -16,8 +16,9 @@ namespace Pims.Api.Services
         private readonly IUserRepository _userRepository;
         private readonly IAcquisitionFileRepository _acqFileRepository;
         private readonly IProjectRepository _projectRepository;
+        private readonly ILookupRepository _lookupRepository;
 
-        public ExpropriationPaymentService(ClaimsPrincipal user, ILogger<ExpropriationPaymentService> logger, IUserRepository userRepository, IAcquisitionFileRepository acqFileRepository, IExpropriationPaymentRepository expropriationPaymentRepository, IProjectRepository projectRepository)
+        public ExpropriationPaymentService(ClaimsPrincipal user, ILogger<ExpropriationPaymentService> logger, IUserRepository userRepository, IAcquisitionFileRepository acqFileRepository, IExpropriationPaymentRepository expropriationPaymentRepository, IProjectRepository projectRepository, ILookupRepository lookupRepository)
         {
             _user = user;
             _logger = logger;
@@ -25,6 +26,7 @@ namespace Pims.Api.Services
             _acqFileRepository = acqFileRepository;
             _expropriationPaymentRepository = expropriationPaymentRepository;
             _projectRepository = projectRepository;
+            _lookupRepository = lookupRepository;
         }
 
         public PimsExpropriationPayment GetById(long id)
@@ -43,6 +45,11 @@ namespace Pims.Api.Services
 
             _logger.LogInformation($"Updating Expropriation Payment with id ${expropriationPayment.ExpropriationPaymentId}");
 
+            // Authorize against the persisted payment's file, not the incoming payload
+            var currentPayment = _expropriationPaymentRepository.GetById(expropriationPayment.ExpropriationPaymentId);
+            var acquisitionFile = _acqFileRepository.GetById(currentPayment.AcquisitionFileId);
+            acquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
+
             PimsExpropriationPayment updatedEntity = _expropriationPaymentRepository.Update(expropriationPayment);
             _expropriationPaymentRepository.CommitTransaction();
 
@@ -53,6 +60,10 @@ namespace Pims.Api.Services
         {
             _logger.LogInformation("Deleting Expropriation Payment with id {id}", id);
             _user.ThrowIfNotAuthorized(Permissions.AcquisitionFileEdit);
+
+            var currentPayment = _expropriationPaymentRepository.GetById(id);
+            var acquisitionFile = _acqFileRepository.GetById(currentPayment.AcquisitionFileId);
+            acquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
             var deleteAttempt = _expropriationPaymentRepository.TryDelete(id);
             _expropriationPaymentRepository.CommitTransaction();
