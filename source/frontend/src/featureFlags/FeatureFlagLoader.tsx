@@ -42,11 +42,13 @@ export const FeatureFlagLoader = () => {
       try {
         const featureFlags = await getAllFeatureFlagFunc();
 
-        if (active) {
-          setFlags({
-            items: featureFlags ?? [],
-          });
+        if (!active || featureFlags === undefined) {
+          return;
         }
+
+        setFlags({
+          items: featureFlags,
+        });
       } catch (error) {
         if (active) {
           setFlags(defaultFeatureFlags);

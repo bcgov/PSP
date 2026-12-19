@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { OverlayTriggerProps } from 'react-bootstrap';
 
+import { useFeatureFlags } from '@/featureFlags/context/FeatureFlagContext';
+import { FeatureNames } from '@/featureFlags/featureFlags';
 import { useNotificationRepository } from '@/hooks/repositories/useNotificationRepository';
 import { ApiGen_Concepts_Notification } from '@/models/api/generated/ApiGen_Concepts_Notification';
 import { Api_NotificationSearchCriteria } from '@/models/api/NotificationSearchCriteria';
@@ -60,7 +62,7 @@ export interface IReminderContainerProps {
 /**
  * Container for the Save Reminder feature.
  */
-const ReminderContainer: React.FC<IReminderContainerProps> = ({
+const EnabledReminderContainer: React.FC<IReminderContainerProps> = ({
   keyDate,
   keyDateLabel,
   popoverPlacement = 'right',
@@ -166,6 +168,15 @@ const ReminderContainer: React.FC<IReminderContainerProps> = ({
       onReminderRemoved={handleRemove}
     />
   );
+};
+
+const ReminderContainer: React.FC<IReminderContainerProps> = props => {
+  const { flags } = useFeatureFlags();
+
+  const notificationsEnabled =
+    flags.items.find(flag => flag.featureName === FeatureNames.Notifications)?.enabled === true;
+
+  return notificationsEnabled ? <EnabledReminderContainer {...props} /> : null;
 };
 
 export default ReminderContainer;
