@@ -11,4 +11,5 @@ export async function selectContact(page: Page, button: Locator, name: string) {
     .getByRole('radio')
     .check();
   await picker.getByRole('button', { name: 'Select', exact: true }).click();
+  await picker.waitFor({ state: 'hidden' });
 }

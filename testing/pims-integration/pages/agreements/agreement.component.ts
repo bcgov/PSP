@@ -130,7 +130,7 @@ export class AgreementComponent {
     await this.statusSelect.selectOption({ label: agreement.status });
     await this.typeSelect.selectOption({ label: agreement.type });
     await this.surveyPlanInput.fill(agreement.plan);
-    if (agreement.status === 'Cancelled' && agreement.reason) {
+    if (agreement.status === 'Cancelled' && agreement.reason !== undefined) {
       await this.cancellationReasonInput.fill(agreement.reason);
     }
     for (const [input, date] of [
@@ -142,9 +142,19 @@ export class AgreementComponent {
       await input.fill(inputDate.format(new Date(date)));
       await input.press('Tab');
     }
-    await this.purchasePriceInput.fill(agreement.price);
+    await this.fillCurrencyInput(this.purchasePriceInput, agreement.price);
     await this.depositDueInput.fill(agreement.days);
-    await this.depositAmountInput.fill(agreement.deposit);
+    await this.fillCurrencyInput(this.depositAmountInput, agreement.deposit);
+  }
+
+  private async fillCurrencyInput(input: Locator, value: string) {
+    // Masked currency inputs can retain an existing value when fill sends a single input event.
+    await input.fill('');
+    if (value !== '') {
+      await input.pressSequentially(value);
+    }
+    await input.press('Tab');
+    await expect(input).toHaveValue(value === '' ? '' : money.format(Number(value)));
   }
 
   async saveAgreement() {
