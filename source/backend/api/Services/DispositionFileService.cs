@@ -888,6 +888,27 @@ namespace Pims.Api.Services
                         }
                     }
                 }
+                else if (!string.IsNullOrWhiteSpace(dispProperty.Property.SurveyPlanNumber))
+                {
+                    var plan = dispProperty.Property.SurveyPlanNumber;
+                    try
+                    {
+                        var foundProperty = _propertyRepository.GetWithOnlyPlan(plan);
+                        if (foundProperty.IsRetired.HasValue && foundProperty.IsRetired.Value)
+                        {
+                            throw new BusinessRuleViolationException("Retired property can not be selected.");
+                        }
+
+                        dispProperty.PropertyId = foundProperty.Internal_Id;
+                        _propertyService.UpdateLocation(dispProperty.Property, ref foundProperty, overrideCodes);
+                        dispProperty.Property = foundProperty;
+                    }
+                    catch (KeyNotFoundException)
+                    {
+                        _logger.LogDebug("Adding new property with no pid or pin. plan:{plan}", plan);
+                        dispProperty.Property = _propertyService.PopulateNewProperty(dispProperty.Property);
+                    }
+                }
                 else
                 {
                     if (overrideCodes.Contains(UserOverrideCode.DisposingPropertyNotInventoried))

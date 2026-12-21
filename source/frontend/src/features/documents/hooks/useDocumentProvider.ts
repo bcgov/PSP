@@ -1,5 +1,4 @@
 import { AxiosError, AxiosResponse } from 'axios';
-import { File } from 'buffer';
 import { useCallback } from 'react';
 import { toast } from 'react-toastify';
 

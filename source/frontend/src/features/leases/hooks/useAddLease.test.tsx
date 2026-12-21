@@ -58,7 +58,7 @@ describe('useAddLease functions', () => {
 
       const { addLease } = setup();
       await act(async () => {
-        expect(async () => await addLease.execute(defaultApiLease(), [])).rejects.toThrow();
+        await expect(async () => await addLease.execute(defaultApiLease(), [])).rejects.toThrow();
       });
     });
   });

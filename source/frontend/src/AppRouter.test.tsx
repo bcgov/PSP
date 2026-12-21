@@ -53,8 +53,11 @@ const storeState = {
   keycloakReady: true,
 };
 
+// test-utils mocks the map state machine globally, these tests need the actual provider to render its children
+vi.unmock('@/components/common/mapFSM/MapStateMachineContext');
+
 vi.mock('./hooks/pims-api/useApiTenants');
-vi.mocked(useApiTenants).mockImplementation(() => ({ getSettings: jest.fn() }));
+vi.mocked(useApiTenants).mockImplementation(() => ({ getSettings: vi.fn() }));
 
 // Need to mock this library for unit tests
 vi.mock('react-visibility-sensor', () => {
@@ -287,7 +290,6 @@ describe('PSP routing', () => {
 
   beforeEach(() => {
     vi.mocked(mockedAxios.get).mockResolvedValue({ data: {}, status: 200 });
-    vi.unmock('@/components/common/mapFSM/MapStateMachineContext');
   });
 
   afterEach(() => {

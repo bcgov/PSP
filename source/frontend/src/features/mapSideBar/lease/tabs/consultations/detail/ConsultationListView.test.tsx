@@ -1,18 +1,27 @@
 import { createMemoryHistory } from 'history';
-
-import { mockLookups } from '@/mocks/lookups.mock';
-import { lookupCodesSlice } from '@/store/slices/lookupCodes';
-import { act, render, RenderOptions, userEvent, waitFor } from '@/utils/test-utils';
-
 import { vi } from 'vitest';
-import ConsultationListView, { IConsultationListViewProps } from './ConsultationListView';
-import { getMockApiConsultation } from '@/mocks/consultations.mock';
+
 import Claims from '@/constants/claims';
-import { usePersonRepository } from '@/features/contacts/repositories/usePersonRepository';
 import { useOrganizationRepository } from '@/features/contacts/repositories/useOrganizationRepository';
+import { usePersonRepository } from '@/features/contacts/repositories/usePersonRepository';
+import { useNotificationRepository } from '@/hooks/repositories/useNotificationRepository';
+import { getMockApiConsultation } from '@/mocks/consultations.mock';
+import { mockLookups } from '@/mocks/lookups.mock';
 import { ApiGen_CodeTypes_ConsultationOutcomeTypes } from '@/models/api/generated/ApiGen_CodeTypes_ConsultationOutcomeTypes';
 import { ApiGen_CodeTypes_ConsultationTypeTypes } from '@/models/api/generated/ApiGen_CodeTypes_ConsultationTypeTypes';
+import { lookupCodesSlice } from '@/store/slices/lookupCodes';
 import { toTypeCodeNullable } from '@/utils/formUtils';
+import { act, getMockRepositoryObj, render, RenderOptions, userEvent } from '@/utils/test-utils';
+
+import ConsultationListView, { IConsultationListViewProps } from './ConsultationListView';
+
+vi.mock('@/hooks/repositories/useNotificationRepository');
+vi.mocked(useNotificationRepository, { partial: true }).mockReturnValue({
+  addNotification: getMockRepositoryObj(),
+  updateNotification: getMockRepositoryObj(),
+  deleteNotification: getMockRepositoryObj(),
+  searchNotifications: getMockRepositoryObj([]),
+});
 
 const history = createMemoryHistory();
 const storeState = {

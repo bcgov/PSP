@@ -5,7 +5,7 @@ import { createRef } from 'react';
 import Claims from '@/constants/claims';
 import { mockLookups } from '@/mocks/lookups.mock';
 import { lookupCodesSlice } from '@/store/slices/lookupCodes/lookupCodesSlice';
-import { render, RenderOptions } from '@/utils/test-utils';
+import { act, render, RenderOptions } from '@/utils/test-utils';
 
 import { useApiUsers } from '@/hooks/pims-api/useApiUsers';
 import { vi } from 'vitest';
@@ -68,6 +68,8 @@ describe('Add Management Container View', () => {
         },
       },
     );
+    // flush pending effects (e.g. mocked API calls) before running assertions
+    await act(async () => {});
 
     return {
       ...utils,
