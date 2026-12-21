@@ -45,23 +45,22 @@ export const PropertyImprovementsListView: React.FunctionComponent<
           />
         }
       >
-        {propertyImprovements?.map((improvement, index) => (
-          <StyledBorder key={improvement.id} data-testid={`property-improvement-${index}`}>
+        {propertyImprovements?.map(improvement => (
+          <StyledBorder key={improvement.id}>
             <Section
               header={
                 <StyledHeaderContainer>
-                  <div>{`Improvement ${++index}`}</div>
                   {hasClaim(Claims.PROPERTY_EDIT) && (
                     <StyledButtonContainer>
                       <EditButton
                         title="Edit Improvement"
-                        data-testId={`improvements[${index}].edit-btn`}
+                        data-testId={`improvements[${improvement.id}].edit-btn`}
                         onClick={() => history.push(`${match.url}/${improvement.id}/update`)}
                         icon={<FaEdit size={'2rem'} />}
                       />
                       <RemoveIconButton
                         title="Delete Improvement"
-                        data-testId={`improvements[${index}].delete-btn`}
+                        data-testId={`improvements[${improvement.id}].delete-btn`}
                         icon={<FaTrash size={'1.75rem'} />}
                         onRemove={() => {
                           setModalContent({
@@ -92,7 +91,7 @@ export const PropertyImprovementsListView: React.FunctionComponent<
             >
               <PropertyImprovementDetails
                 propertyImprovement={improvement}
-                propertyImprovementIndex={index}
+                propertyImprovementIndex={improvement.id}
               ></PropertyImprovementDetails>
             </Section>
           </StyledBorder>
