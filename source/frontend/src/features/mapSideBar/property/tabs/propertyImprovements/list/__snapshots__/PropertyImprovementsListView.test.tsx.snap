@@ -99,7 +99,6 @@ exports[`File properties improvements list view > renders as expected 1`] = `
       >
         <div
           class="c3"
-          data-testid="property-improvement-0"
         >
           <div
             class="c1 form-section"
@@ -115,11 +114,7 @@ exports[`File properties improvements list view > renders as expected 1`] = `
                 >
                   <div
                     class="c4"
-                  >
-                    <div>
-                      Improvement 1
-                    </div>
-                  </div>
+                  />
                 </div>
                 <div
                   class="pl-2 d-flex align-items-end col-auto"
@@ -165,7 +160,7 @@ exports[`File properties improvements list view > renders as expected 1`] = `
                 </div>
                 <div
                   class="c7 text-left col"
-                  data-testid="improvement[1].name"
+                  data-testid="improvement[1000].name"
                 >
                   TEST NAME
                 </div>
@@ -184,7 +179,7 @@ exports[`File properties improvements list view > renders as expected 1`] = `
                 </div>
                 <div
                   class="c7 text-left col"
-                  data-testid="improvement[1].type"
+                  data-testid="improvement[1000].type"
                 >
                   Commercial Building
                 </div>
@@ -203,7 +198,7 @@ exports[`File properties improvements list view > renders as expected 1`] = `
                 </div>
                 <div
                   class="c7 text-left col"
-                  data-testid="improvement[1].date"
+                  data-testid="improvement[1000].date"
                 >
                   Feb 14, 2026
                 </div>
@@ -222,7 +217,7 @@ exports[`File properties improvements list view > renders as expected 1`] = `
                 </div>
                 <div
                   class="c7 text-left col"
-                  data-testid="improvement[1].status"
+                  data-testid="improvement[1000].status"
                 >
                   Active
                 </div>
@@ -241,7 +236,7 @@ exports[`File properties improvements list view > renders as expected 1`] = `
                 </div>
                 <div
                   class="c7 text-left col"
-                  data-testid="improvement[1].description"
+                  data-testid="improvement[1000].description"
                 >
                   TEST DESCRIPTION
                 </div>
