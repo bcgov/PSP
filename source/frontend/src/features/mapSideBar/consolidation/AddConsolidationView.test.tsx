@@ -91,6 +91,15 @@ describe('Add Consolidation View', () => {
     vi.clearAllMocks();
   });
 
+  it('passes scoped test IDs to the parent PID selector', async () => {
+    await setup();
+
+    expect(pidSelectorProps).toMatchObject({
+      dataTestIdSection: 'consolidation-parent-section',
+      dataTestIdSearchButton: 'consolidation-parent-search-button',
+    });
+  });
+
   it('matches snapshot', async () => {
     const { asFragment } = await setup();
     expect(asFragment()).toMatchSnapshot();
