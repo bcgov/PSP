@@ -61,6 +61,8 @@ describe('ManagementActivitiesListContainer component', () => {
         ...renderOptions,
       },
     );
+    // flush pending effects (e.g. mocked API calls) before running assertions
+    await act(async () => {});
 
     return {
       ...component,
@@ -95,7 +97,7 @@ describe('ManagementActivitiesListContainer component', () => {
 
   it('confirming delete modal sends delete call', async () => {
     mockGetApi.execute.mockResolvedValue([getMockManagementActivityNotStarted()]);
-    setup({
+    await setup({
       claims: [Claims.MANAGEMENT_DELETE],
     });
 

@@ -114,7 +114,7 @@ describe('compensation list view', () => {
       },
     ];
     const { getByTestId } = setup({ compensationsResults: mockList, subFilescompensations: [] });
-    waitForEffects();
+    await waitForEffects();
 
     await waitFor(() => {
       expect(getByTestId('payment-total-main-file')).toHaveTextContent('$500.00');
@@ -172,7 +172,7 @@ describe('compensation list view', () => {
       compensationsResults: mockList,
       subFilescompensations: mockSubFileList,
     });
-    waitForEffects();
+    await waitForEffects();
 
     await waitFor(() => {
       expect(getByTestId('payment-total-main-file')).toHaveTextContent('$500.00');
@@ -186,7 +186,7 @@ describe('compensation list view', () => {
       compensationsResults: [],
       subFilescompensations: null,
     });
-    waitForEffects();
+    await waitForEffects();
 
     expect(getByTestId('payment-total-main-file')).toHaveTextContent('$0.00');
     expect(queryByTestId('payment-total-subfiles')).not.toBeInTheDocument();

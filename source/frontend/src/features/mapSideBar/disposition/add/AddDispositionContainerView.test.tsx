@@ -5,7 +5,7 @@ import { createRef } from 'react';
 import Claims from '@/constants/claims';
 import { mockLookups } from '@/mocks/lookups.mock';
 import { lookupCodesSlice } from '@/store/slices/lookupCodes/lookupCodesSlice';
-import { render, RenderOptions } from '@/utils/test-utils';
+import { act, render, RenderOptions } from '@/utils/test-utils';
 
 import { DispositionFormModel } from '../models/DispositionFormModel';
 import AddDispositionContainerView, {
@@ -69,6 +69,8 @@ describe('Add Disposition Container View', () => {
         },
       },
     );
+    // flush pending effects (e.g. mocked API calls) before running assertions
+    await act(async () => {});
 
     return {
       ...utils,

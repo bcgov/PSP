@@ -294,6 +294,12 @@ exports[`AcquisitionView component > renders as expected 1`] = `
   width: 100%;
 }
 
+.c43 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .c18 {
   display: -webkit-box;
   display: -webkit-flex;
@@ -314,7 +320,7 @@ exports[`AcquisitionView component > renders as expected 1`] = `
   margin-bottom: 2.4rem;
 }
 
-.c44 {
+.c45 {
   color: #474543;
   font-size: 1.6rem;
   -webkit-text-decoration: none;
@@ -338,7 +344,7 @@ exports[`AcquisitionView component > renders as expected 1`] = `
   cursor: pointer;
 }
 
-.c43 {
+.c44 {
   padding: 0 0.4rem;
   display: block;
 }
@@ -673,11 +679,11 @@ exports[`AcquisitionView component > renders as expected 1`] = `
   max-width: 60rem;
 }
 
-.c45 {
+.c46 {
   white-space: pre-line;
 }
 
-.c46 {
+.c47 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -1833,7 +1839,11 @@ exports[`AcquisitionView component > renders as expected 1`] = `
                             </div>
                             <div
                               class="c41 text-left col"
-                            />
+                            >
+                              <p
+                                class="c43"
+                              />
+                            </div>
                           </div>
                           <div
                             class="pb-2 row"
@@ -1909,7 +1919,7 @@ exports[`AcquisitionView component > renders as expected 1`] = `
                               data-testid="teamMember[0]"
                             >
                               <a
-                                class="c43"
+                                class="c44"
                                 href="/contact/P1"
                                 rel="noopener noreferrer"
                                 target="_blank"
@@ -1951,7 +1961,7 @@ exports[`AcquisitionView component > renders as expected 1`] = `
                               data-testid="teamMember[0]"
                             >
                               <a
-                                class="c43"
+                                class="c44"
                                 href="/contact/P3"
                                 rel="noopener noreferrer"
                                 target="_blank"
@@ -1998,7 +2008,7 @@ exports[`AcquisitionView component > renders as expected 1`] = `
                           class="collapse show"
                         >
                           <p
-                            class="c44"
+                            class="c45"
                           >
                             Each property in this file should be owned by the owner(s) in this section
                           </p>
@@ -2109,7 +2119,7 @@ exports[`AcquisitionView component > renders as expected 1`] = `
                                 class="c41 text-left col"
                               >
                                 <div
-                                  class="c45"
+                                  class="c46"
                                 >
                                   456 Souris Street
 PO Box 250
@@ -2263,7 +2273,7 @@ Canada
                                 class="c41 text-left col"
                               >
                                 <div
-                                  class="c45"
+                                  class="c46"
                                 >
                                   123 Main Street
 PO Box 123
@@ -2327,7 +2337,7 @@ Canada
                               data-testid="teamMember[0]"
                             >
                               <a
-                                class="c43"
+                                class="c44"
                                 href="/contact/O1"
                                 rel="noopener noreferrer"
                                 target="_blank"
@@ -2387,7 +2397,7 @@ Canada
                               class="c41 text-left col"
                             >
                               <a
-                                class="c46"
+                                class="c47"
                                 href="/contact/P2"
                                 rel="noopener noreferrer"
                                 target="_blank"

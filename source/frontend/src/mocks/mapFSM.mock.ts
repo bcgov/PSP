@@ -33,6 +33,7 @@ export const mapMachineBaseMock: IMapStateMachineContext = {
   requestedFlyTo: {
     location: null,
     bounds: null,
+    zoom: null,
   },
   requestedCenterTo: {
     location: null,

@@ -626,7 +626,7 @@ exports[`Manage access requests > Snapshot matches 1`] = `
                 </div>
                 <div
                   class="Menu-items"
-                  style="width: 10.0rem;"
+                  style="width: 10rem;"
                 >
                   <div
                     class="Menu-options list-group"
@@ -781,7 +781,7 @@ exports[`Manage access requests > Snapshot matches 1`] = `
                 </div>
                 <div
                   class="Menu-items"
-                  style="width: 10.0rem;"
+                  style="width: 10rem;"
                 >
                   <div
                     class="Menu-options list-group"
@@ -866,7 +866,7 @@ exports[`Manage access requests > Snapshot matches 1`] = `
           </div>
           <div
             class="Menu-items"
-            style="width: 10.0rem;"
+            style="width: 10rem;"
           >
             <div
               class="Menu-options scrollable list-group"

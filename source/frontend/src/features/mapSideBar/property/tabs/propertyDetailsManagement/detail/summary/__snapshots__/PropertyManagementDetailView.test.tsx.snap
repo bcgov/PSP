@@ -17,6 +17,12 @@ exports[`PropertyManagementDetailView component > renders as expected when provi
   font-weight: bold;
 }
 
+.c6 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .c3 {
   float: right;
   cursor: pointer;
@@ -270,7 +276,11 @@ exports[`PropertyManagementDetailView component > renders as expected when provi
         <div
           class="c5 text-left col-12"
         >
-          test
+          <div
+            class="c6"
+          >
+            test
+          </div>
         </div>
       </div>
     </div>

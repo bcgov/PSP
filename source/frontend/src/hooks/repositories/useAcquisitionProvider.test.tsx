@@ -78,7 +78,7 @@ describe('useAcquisitionProvider hook', () => {
       const { addAcquisitionFile } = setup();
 
       await act(async () => {
-        expect(async () => {
+        await expect(async () => {
           await addAcquisitionFile.execute(mockAcquisitionFileResponse(1), []);
         }).rejects.toThrow();
       });

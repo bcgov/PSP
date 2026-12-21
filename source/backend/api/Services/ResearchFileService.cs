@@ -291,6 +291,27 @@ namespace Pims.Api.Services
                         researchProperty.Property = _propertyService.PopulateNewProperty(researchProperty.Property);
                     }
                 }
+                else if (!string.IsNullOrWhiteSpace(researchProperty.Property.SurveyPlanNumber))
+                {
+                    var plan = researchProperty.Property.SurveyPlanNumber;
+                    try
+                    {
+                        var foundProperty = _propertyRepository.GetWithOnlyPlan(plan);
+                        if (foundProperty.IsRetired.HasValue && foundProperty.IsRetired.Value)
+                        {
+                            throw new BusinessRuleViolationException("Retired property can not be selected.");
+                        }
+
+                        researchProperty.PropertyId = foundProperty.Internal_Id;
+                        _propertyService.UpdateLocation(researchProperty.Property, ref foundProperty, userOverrideCodes);
+                        researchProperty.Property = foundProperty;
+                    }
+                    catch (KeyNotFoundException)
+                    {
+                        _logger.LogDebug("Adding new property with no pid or pin. plan:{plan}", plan);
+                        researchProperty.Property = _propertyService.PopulateNewProperty(researchProperty.Property);
+                    }
+                }
                 else
                 {
                     _logger.LogDebug("Adding new property without a pid");
