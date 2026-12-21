@@ -184,8 +184,12 @@ const ManagementFileContactsList: React.FunctionComponent<IManagementFileContacs
 export default ManagementFileContactsList;
 
 const ActionsDiv = styled(InlineFlexDiv)`
-  justify-content: center;
   align-items: center;
-  flex-grow: 1;
-  align-content: space-between;
+  gap: 0.8rem;
+
+  > button.btn {
+    flex: 0 0 2.5rem;
+    justify-content: center;
+    padding-inline: 0;
+  }
 `;
