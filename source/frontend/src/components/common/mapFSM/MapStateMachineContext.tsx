@@ -75,7 +75,7 @@ export interface IMapStateMachineContext {
   currentMapBounds: LatLngBounds;
   isEditPropertiesMode: boolean;
 
-  requestFlyToLocation: (latlng: LatLngLiteral) => void;
+  requestFlyToLocation: (latlng: LatLngLiteral, zoom?: number) => void;
   requestCenterToLocation: (latlng: LatLngLiteral) => void;
   requestFlyToBounds: (bounds: LatLngBounds) => void;
   processFlyTo: () => void;
@@ -372,10 +372,11 @@ export const MapStateMachineProvider: React.FC<React.PropsWithChildren<unknown>>
   );
 
   const requestFlyToLocation = useCallback(
-    (latlng: LatLngLiteral) => {
+    (latlng: LatLngLiteral, zoom?: number) => {
       serviceSend({
         type: 'REQUEST_FLY_TO_LOCATION',
         latlng,
+        zoom,
       });
     },
     [serviceSend],

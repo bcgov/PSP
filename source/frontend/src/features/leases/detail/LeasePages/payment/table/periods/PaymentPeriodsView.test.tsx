@@ -7,6 +7,7 @@ import { Claims } from '@/constants';
 import { LeasePeriodStatusTypes } from '@/constants/leaseStatusTypes';
 import { LeaseFormModel } from '@/features/leases/models';
 import { IContactSearchResult } from '@/interfaces';
+import { useNotificationRepository } from '@/hooks/repositories/useNotificationRepository';
 import {
   act,
   getAllByRole as getAllByRoleBase,
@@ -14,12 +15,21 @@ import {
   renderAsync,
   RenderOptions,
   userEvent,
+  getMockRepositoryObj,
 } from '@/utils/test-utils';
 import { createRef } from 'react';
 import { ApiGen_CodeTypes_LeaseLicenceTypes } from '@/models/api/generated/ApiGen_CodeTypes_LeaseLicenceTypes';
 import PeriodPaymentsView, { IPeriodPaymentsViewProps } from './PaymentPeriodsView';
 import { defaultFormLeasePeriod, FormLeasePayment } from '../../models';
 import { ApiGen_CodeTypes_LeasePaymentCategoryTypes } from '@/models/api/generated/ApiGen_CodeTypes_LeasePaymentCategoryTypes';
+
+vi.mock('@/hooks/repositories/useNotificationRepository');
+vi.mocked(useNotificationRepository, { partial: true }).mockReturnValue({
+  addNotification: getMockRepositoryObj(),
+  updateNotification: getMockRepositoryObj(),
+  deleteNotification: getMockRepositoryObj(),
+  searchNotifications: getMockRepositoryObj([]),
+});
 
 const history = createMemoryHistory();
 const mockAxios = new MockAdapter(axios);

@@ -39,16 +39,19 @@ describe('ShapeUploadForm', () => {
 
   it('matches snapshot', async () => {
     const { asFragment } = setup();
+    await act(async () => {});
     expect(asFragment()).toMatchSnapshot();
   });
 
   it('shows loading backdrop when isLoading is true', async () => {
     setup({ props: { isLoading: true } });
+    await act(async () => {});
     expect(screen.getByTestId('filter-backdrop-loading')).toBeVisible();
   });
 
   it('renders drag-and-drop file input', async () => {
     setup();
+    await act(async () => {});
     expect(screen.getByTestId('upload-input')).toBeInTheDocument();
   });
 

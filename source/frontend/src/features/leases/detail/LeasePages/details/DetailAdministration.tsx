@@ -3,6 +3,7 @@ import Multiselect from 'multiselect-react-dropdown';
 import { readOnlyMultiSelectStyle } from '@/components/common/form';
 import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
+import { FormattedText } from '@/components/common/styles';
 import { ApiGen_Base_CodeType } from '@/models/api/generated/ApiGen_Base_CodeType';
 import { ApiGen_CodeTypes_LeaseLicenceTypes } from '@/models/api/generated/ApiGen_CodeTypes_LeaseLicenceTypes';
 import { ApiGen_CodeTypes_LeaseProgramTypes } from '@/models/api/generated/ApiGen_CodeTypes_LeaseProgramTypes';
@@ -90,9 +91,10 @@ export const DetailAdministration: React.FunctionComponent<
         <SectionField
           label="Intended use"
           labelWidth={{ xs: 3 }}
+          valueTestId="intended-use"
           tooltip="The purpose for which the license is issued, as per the agreement"
         >
-          {intendedUse}
+          <FormattedText as="p">{intendedUse}</FormattedText>
         </SectionField>
         <SectionField
           label="Primary arbitration city"

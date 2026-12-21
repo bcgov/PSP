@@ -11,7 +11,10 @@ import { SectionListHeader } from '@/components/common/SectionListHeader';
 import TooltipIcon from '@/components/common/TooltipIcon';
 import { Claims } from '@/constants';
 import { cannotEditMessage } from '@/features/mapSideBar/acquisition/common/constants';
+import ReminderContainer from '@/features/notifications/ReminderContainer';
+import ReminderView from '@/features/notifications/ReminderView';
 import useKeycloakWrapper from '@/hooks/useKeycloakWrapper';
+import { ApiGen_CodeTypes_NotificationTypes } from '@/models/api/generated/ApiGen_CodeTypes_NotificationTypes';
 import { ApiGen_Concepts_DispositionFile } from '@/models/api/generated/ApiGen_Concepts_DispositionFile';
 import { ApiGen_Concepts_DispositionFileAppraisal } from '@/models/api/generated/ApiGen_Concepts_DispositionFileAppraisal';
 import { ApiGen_Concepts_DispositionFileOffer } from '@/models/api/generated/ApiGen_Concepts_DispositionFileOffer';
@@ -237,14 +240,42 @@ const OffersAndSaleView: React.FunctionComponent<IOffersAndSaleViewProps> = ({
               tooltip="For general sales, provide the date when the last condition(s) are to be removed. For road closures enter the condition precedent date"
               valueTestId="disposition-sale.finalConditionRemovalDate"
             >
-              {prettyFormatDate(dispositionSale.finalConditionRemovalDate)}
+              <StyledReminderContent>
+                {prettyFormatDate(dispositionSale.finalConditionRemovalDate)}
+                {dispositionSale.finalConditionRemovalDate && (
+                  <ReminderContainer
+                    keyDate={dispositionSale.finalConditionRemovalDate}
+                    keyDateLabel={'Last condition removal date'}
+                    notificationType={ApiGen_CodeTypes_NotificationTypes.DSP_SALE_LSTCONDDT}
+                    notificationSource={{
+                      dispositionFileId: dispositionSale.dispositionFileId,
+                      dispositionSaleId: dispositionSale.id,
+                    }}
+                    View={ReminderView}
+                  />
+                )}
+              </StyledReminderContent>
             </SectionField>
             <SectionField
               label="Sale completion date"
               labelWidth={{ xs: 6 }}
               valueTestId="disposition-sale.saleCompletionDate"
             >
-              {prettyFormatDate(dispositionSale.saleCompletionDate)}
+              <StyledReminderContent>
+                {prettyFormatDate(dispositionSale.saleCompletionDate)}
+                {dispositionSale.saleCompletionDate && (
+                  <ReminderContainer
+                    keyDate={dispositionSale.saleCompletionDate}
+                    keyDateLabel={'Sale completion date'}
+                    notificationType={ApiGen_CodeTypes_NotificationTypes.DSP_SALE_COMPTDT}
+                    notificationSource={{
+                      dispositionFileId: dispositionSale.dispositionFileId,
+                      dispositionSaleId: dispositionSale.id,
+                    }}
+                    View={ReminderView}
+                  />
+                )}
+              </StyledReminderContent>
             </SectionField>
             <SectionField
               label="Fiscal year of sale"
@@ -358,4 +389,10 @@ const StyledSubHeader = styled.div`
     text-align: left;
     margin-bottom: 0;
   }
+`;
+
+const StyledReminderContent = styled.div`
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
 `;

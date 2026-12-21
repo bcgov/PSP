@@ -3,6 +3,7 @@ import styled from 'styled-components';
 
 import { Section } from '@/components/common/Section/Section';
 import { SectionField } from '@/components/common/Section/SectionField';
+import { FormattedText } from '@/components/common/styles';
 import ReminderContainer from '@/features/notifications/ReminderContainer';
 import { ReminderView } from '@/features/notifications/ReminderView';
 import { ApiGen_CodeTypes_NotificationTypes } from '@/models/api/generated/ApiGen_CodeTypes_NotificationTypes';
@@ -71,7 +72,7 @@ export const LeaseRenewalsView: React.FunctionComponent<ILeaseRenewalsViewProps>
             labelWidth={{ xs: 3 }}
             valueTestId={`renewal[${index}].renewalNote`}
           >
-            {renewal.renewalNote}
+            <FormattedText as="p">{renewal.renewalNote}</FormattedText>
           </SectionField>
         </Section>
       ))}

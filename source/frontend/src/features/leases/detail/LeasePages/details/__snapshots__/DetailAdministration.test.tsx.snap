@@ -6,7 +6,13 @@ exports[`DetailAdministration component > renders a complete lease as expected 1
     class="Toastify"
   />
   <div />
-  .c2 {
+  .c5 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.c2 {
   float: right;
   cursor: pointer;
   font-size: 3.2rem;
@@ -287,8 +293,13 @@ exports[`DetailAdministration component > renders a complete lease as expected 1
         </div>
         <div
           class="c4 text-left col"
+          data-testid="intended-use"
         >
-          a test description
+          <p
+            class="c5"
+          >
+            a test description
+          </p>
         </div>
       </div>
       <div
@@ -321,7 +332,13 @@ exports[`DetailAdministration component > renders minimally as expected 1`] = `
     class="Toastify"
   />
   <div />
-  .c2 {
+  .c5 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.c2 {
   float: right;
   cursor: pointer;
   font-size: 3.2rem;
@@ -600,7 +617,12 @@ exports[`DetailAdministration component > renders minimally as expected 1`] = `
         </div>
         <div
           class="c4 text-left col"
-        />
+          data-testid="intended-use"
+        >
+          <p
+            class="c5"
+          />
+        </div>
       </div>
       <div
         class="pb-2 row"
