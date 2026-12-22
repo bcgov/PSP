@@ -26,6 +26,9 @@ PRINT '     == DB TRANSACTION START ========'
    PRINT '- Executing PSP_PIMS_S127_00/Alter Up/030_DML_PIMS_PROPERTY_PMBC_COMPARISON_Alter_Up.sql '
    :setvar filepath "PSP_PIMS_S127_00/Alter Up/030_DML_PIMS_PROPERTY_PMBC_COMPARISON_Alter_Up.sql"
    :r $(filepath)
+   PRINT '- Executing PSP_PIMS_S127_00/Alter Up/178_DML_PIMS_PROPERTY_PARCEL_SNAPSHOT_Alter_Up.sql '
+   :setvar filepath "PSP_PIMS_S127_00/Alter Up/178_DML_PIMS_PROPERTY_PARCEL_SNAPSHOT_Alter_Up.sql"
+   :r $(filepath)
 
    --End script section
 
