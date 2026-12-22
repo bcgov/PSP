@@ -5,11 +5,13 @@ using System.Threading.RateLimiting;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.FeatureManagement;
 using Pims.Api.Models.CodeTypes;
 using Pims.Api.Models.Concepts.Notification;
 using Pims.Api.Models.Models.Concepts.Notification;
 using Pims.Api.Models.Requests.Http;
 using Pims.Core.Api.Services;
+using Pims.Core.Configuration;
 using Pims.Scheduler.Configuration;
 using Pims.Scheduler.Models;
 using Pims.Scheduler.Models.Base;
@@ -24,17 +26,25 @@ namespace Pims.Scheduler.Services
         private readonly ILogger _logger;
         private readonly IPimsNotificationUserRepository _notificationUserRepository;
         private readonly IOptionsMonitor<PushNotificationsJobOptions> _pushNotificationsJobOptions;
+        private readonly IVariantFeatureManager _featureManager;
 
-        public NotificationUserService(ILogger<NotificationUserService> logger, IPimsNotificationUserRepository notificationUserRepository, IOptionsMonitor<PushNotificationsJobOptions> pushNotificationsJobOptions)
+        public NotificationUserService(ILogger<NotificationUserService> logger, IPimsNotificationUserRepository notificationUserRepository, IOptionsMonitor<PushNotificationsJobOptions> pushNotificationsJobOptions, IVariantFeatureManager featureManager)
             : base(null, logger)
         {
             _logger = logger;
             _notificationUserRepository = notificationUserRepository;
             _pushNotificationsJobOptions = pushNotificationsJobOptions;
+            _featureManager = featureManager;
         }
 
         public async Task<BaseTaskResponseModel> PushEmailUserNotifications()
         {
+            if (!await _featureManager.IsEnabledAsync(FeatureNames.Notifications))
+            {
+                _logger.LogInformation("Skipping email notifications because the feature is disabled.");
+                return new BaseTaskResponseModel { Status = TaskResponseStatusTypes.SKIPPED, Message = "Notifications are disabled." };
+            }
+
             // 1. Configure the limiter
             var limiterOptions = new TokenBucketRateLimiterOptions
             {
@@ -92,6 +102,12 @@ namespace Pims.Scheduler.Services
 
         public async Task<BaseTaskResponseModel> PushPimsUserNotifications()
         {
+            if (!await _featureManager.IsEnabledAsync(FeatureNames.Notifications))
+            {
+                _logger.LogInformation("Skipping PIMS notifications because the feature is disabled.");
+                return new BaseTaskResponseModel { Status = TaskResponseStatusTypes.SKIPPED, Message = "Notifications are disabled." };
+            }
+
             NotificationUserSearchFilterModel filter = new()
             {
                 Quantity = _pushNotificationsJobOptions?.CurrentValue.PimsNotificationsBatchSize ?? 50,

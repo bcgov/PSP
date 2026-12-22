@@ -27,6 +27,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Microsoft.FeatureManagement;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Pims.Core.Api.Exceptions;
@@ -95,6 +96,7 @@ namespace Pims.Scheduler
         {
             services.AddScoped<IDocumentQueueService, DocumentQueueService>();
             services.AddScoped<INotificationUserService, NotificationUserService>();
+            services.AddFeatureManagement();
 
             services.AddScoped<IOpenIdConnectRequestClient, OpenIdConnectRequestClient>();
             services.AddSingleton<JwtSecurityTokenHandler>();

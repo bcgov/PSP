@@ -5,9 +5,11 @@ using MapsterMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using Microsoft.FeatureManagement.Mvc;
 using Pims.Api.Models.Concepts.Notification;
 using Pims.Api.Services;
 using Pims.Core.Api.Policies;
+using Pims.Core.Configuration;
 using Pims.Core.Extensions;
 using Pims.Core.Json;
 using Pims.Core.Security;
@@ -18,6 +20,7 @@ using Swashbuckle.AspNetCore.Annotations;
 namespace Pims.Api.Areas.Notification.Controllers
 {
     [Authorize]
+    [FeatureGate(FeatureNames.Notifications)]
     [ApiController]
     [ApiVersion("1.0")]
     [Area("notifications")]
