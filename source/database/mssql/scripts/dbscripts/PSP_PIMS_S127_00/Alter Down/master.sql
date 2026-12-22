@@ -13,13 +13,13 @@ PRINT '     == DB TRANSACTION START ========'
    GO
 
    --Script section
-
-   PRINT '- Executing PSP_PIMS_S127_00/Alter Down/020_PIMS_STATIC_VARIABLE_VERSION_Alter_Down.sql '
-   :setvar filepath "PSP_PIMS_S127_00/Alter Down/020_PIMS_STATIC_VARIABLE_VERSION_Alter_Down.sql"
-   :r $(filepath)
    PRINT '- Executing PSP_PIMS_S127_00/Alter Down/179_PSP_PIMS_PROPERTY_PMBC_COMPARISON_Alter_Down.sql '
    :setvar filepath "PSP_PIMS_S127_00/Alter Down/179_PSP_PIMS_PROPERTY_PMBC_COMPARISON_Alter_Down.sql"
    :r $(filepath)
+   PRINT '- Executing PSP_PIMS_S127_00/Alter Down/020_PIMS_STATIC_VARIABLE_VERSION_Alter_Down.sql '
+   :setvar filepath "PSP_PIMS_S127_00/Alter Down/020_PIMS_STATIC_VARIABLE_VERSION_Alter_Down.sql"
+   :r $(filepath)
+   
 
    --End script section
 
