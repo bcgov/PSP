@@ -1,11 +1,9 @@
-/// <reference types="vitest" />
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
 import viteCompression from 'vite-plugin-compression';
 import eslint from 'vite-plugin-eslint';
 import svgr from 'vite-plugin-svgr';
-import viteTsconfigPaths from 'vite-tsconfig-paths';
+import { defineConfig } from 'vitest/config';
 
 import packageJson from './package.json';
 
@@ -28,30 +26,24 @@ export default defineConfig({
       include: ['src/**/*.{js,jsx,ts,tsx}'],
       exclude: [
         'node_modules/**',
-        'test-config',
+        '**/test-config/**',
         'src/interfaces/**',
-        'jestGlobalMocks.ts',
-        '*.module.ts',
-        '<rootDir>/src/index.tsx',
-        '*.mock.ts',
-        '*.ignore.ts',
-        'msw.ts',
-        'setupProxy.js',
+        '**/jestGlobalMocks.ts',
+        '**/*.module.ts',
+        'src/index.tsx',
+        '**/*.mock.ts',
+        '**/*.ignore.ts',
+        '**/msw.ts',
+        '**/setupProxy.js',
       ],
     },
     outputFile: 'coverage/sonar-report.xml',
     globals: true,
     testTimeout: 10000,
     reporters: ['default', ['vitest-sonar-reporter', { outputFile: 'test-report.xml' }]],
-    poolOptions: {
-      vmThreads: {
-        memoryLimit: '500M',
-        useAtomics: true,
-      },
-    },
     deps: {
       optimizer: {
-        web: {
+        client: {
           enabled: true,
         },
       },
@@ -59,6 +51,7 @@ export default defineConfig({
     maxConcurrency: 32,
   },
   resolve: {
+    tsconfigPaths: true,
     alias: [{ find: '@', replacement: path.resolve(__dirname, 'src') }],
   },
   server: {
@@ -69,7 +62,7 @@ export default defineConfig({
         // eslint-disable-next-line no-multi-str
         "base-uri 'self'; \
          default-src 'self'; \
-         script-src 'self' blob: 'sha256-8eohedfRaQoWnH7igD20HvjedM7lPcYbqukJ7DEpMOk=' 'sha256-8ZgGo/nOlaDknQkDUYiedLuFRSGJwIz6LAzsOrNxhmU='; \
+         script-src 'self' blob: 'sha256-8eohedfRaQoWnH7igD20HvjedM7lPcYbqukJ7DEpMOk=' 'sha256-Z2/iFzh9VMlVkEOar1f/oSHWwQk3ve1qk/C2WdsC4Xk='; \
          connect-src 'self' http://localhost:*/ https://collector-3cd915-dev.apps.silver.devops.gov.bc.ca/ https://www.arcgis.com/sharing/rest/ https://tiles.arcgis.com/ https://maps.gov.bc.ca/arcgis/rest/ https://server.arcgisonline.com/ArcGIS/rest/ https://dev.loginproxy.gov.bc.ca/ https://dev-pims.th.gov.bc.ca/api/ https://openmaps.gov.bc.ca/ https://delivery.apps.gov.bc.ca/ https://apps.gov.bc.ca/ https://maps.th.gov.bc.ca/ https://gov.bc.ca/ https://dev-maps.th.gov.bc.ca/; \
          img-src 'self' data: blob: https://openmaps.gov.bc.ca/ https://maps.gov.bc.ca/ https://server.arcgisonline.com/ https://gov.bc.ca/ https://maps.th.gov.bc.ca/ https://dev-maps.th.gov.bc.ca https://openmaps.gov.bc.ca/; \
          style-src 'self' 'unsafe-inline'; \
@@ -111,7 +104,6 @@ export default defineConfig({
   plugins: [
     react(),
     eslint(),
-    viteTsconfigPaths(),
     svgr({
       include: '**/*.svg?react',
     }),

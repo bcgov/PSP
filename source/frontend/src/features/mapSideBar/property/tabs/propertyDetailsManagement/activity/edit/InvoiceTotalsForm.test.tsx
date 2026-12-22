@@ -61,19 +61,19 @@ describe('EditPropertyActivity - InvoiceTotalsForm', () => {
 
   it('renders as expected', async () => {
     const { asFragment } = setup({ initialValues });
-    await act(() => {});
+    await act(async () => {});
     expect(asFragment()).toMatchSnapshot();
   });
 
   it('calculates total amounts as expected', async () => {
     setup({ initialValues });
-    await act(() => {});
+    await act(async () => {});
     expect(await screen.findByDisplayValue('$3,150.00')).toBeVisible();
   });
 
   it(`calls "onAdd" when Add Invoice button is clicked`, async () => {
     setup({ initialValues });
-    await act(() => {});
+    await act(async () => {});
 
     const addButton = await screen.findByText(/Add an Invoice/i);
     await act(() => userEvent.click(addButton));

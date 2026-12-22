@@ -99,7 +99,7 @@ describe('useAddResearch functions', () => {
       const { addResearchFile } = setup();
 
       await act(async () => {
-        expect(async () => {
+        await expect(async () => {
           await addResearchFile(testResearchFile);
         }).rejects.toThrow();
       });

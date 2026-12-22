@@ -38,6 +38,12 @@ exports[`ManagementSummaryView component > matches snapshot 1`] = `
   background: white;
 }
 
+.c13 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .c8 {
   display: -webkit-box;
   display: -webkit-flex;
@@ -85,21 +91,22 @@ exports[`ManagementSummaryView component > matches snapshot 1`] = `
 }
 
 .c9 {
-  -webkit-box-pack: center;
-  -webkit-justify-content: center;
-  -ms-flex-pack: center;
-  justify-content: center;
   -webkit-align-items: center;
   -webkit-box-align: center;
   -ms-flex-align: center;
   align-items: center;
-  -webkit-box-flex: 1;
-  -webkit-flex-grow: 1;
-  -ms-flex-positive: 1;
-  flex-grow: 1;
-  -webkit-align-content: space-between;
-  -ms-flex-line-pack: space-between;
-  align-content: space-between;
+  gap: 0.8rem;
+}
+
+.c9 > button.btn {
+  -webkit-flex: 0 0 2.5rem;
+  -ms-flex: 0 0 2.5rem;
+  flex: 0 0 2.5rem;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  padding-inline: 0;
 }
 
 .c12 {
@@ -632,7 +639,7 @@ exports[`ManagementSummaryView component > matches snapshot 1`] = `
               </div>
               <div
                 class="Menu-items"
-                style="width: 10.0rem;"
+                style="width: 10rem;"
               >
                 <div
                   class="Menu-options scrollable list-group"
@@ -882,7 +889,11 @@ exports[`ManagementSummaryView component > matches snapshot 1`] = `
           </div>
           <div
             class="c4 text-left col"
-          />
+          >
+            <p
+              class="c13"
+            />
+          </div>
         </div>
       </div>
     </div>

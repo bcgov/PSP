@@ -217,6 +217,12 @@ exports[`Compensation Detail View Component > renders as expected 1`] = `
   white-space: nowrap;
 }
 
+.c11 {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .c8.btn.btn-primary,
 .c8.btn.btn-primary:active {
   background-color: #42814A;
@@ -228,7 +234,7 @@ exports[`Compensation Detail View Component > renders as expected 1`] = `
   outline-color: #2e8540;
 }
 
-.c11 {
+.c12 {
   float: right;
   cursor: pointer;
   font-size: 3.2rem;
@@ -300,7 +306,7 @@ exports[`Compensation Detail View Component > renders as expected 1`] = `
   flex-direction: row-reverse;
 }
 
-.c12 {
+.c13 {
   font-size: 16px;
   font-weight: 600;
 }
@@ -591,7 +597,7 @@ exports[`Compensation Detail View Component > renders as expected 1`] = `
             class="c10 pre-wrap col"
           >
             <p
-              style="white-space: pre-wrap;"
+              class="c11"
             />
           </div>
         </div>
@@ -689,7 +695,7 @@ exports[`Compensation Detail View Component > renders as expected 1`] = `
             class="pl-2 d-flex align-items-end col-auto"
           >
             <svg
-              class="c11"
+              class="c12"
               fill="currentColor"
               height="1em"
               stroke="currentColor"
@@ -872,7 +878,7 @@ exports[`Compensation Detail View Component > renders as expected 1`] = `
             class="pl-2 d-flex align-items-end col-auto"
           >
             <svg
-              class="c11"
+              class="c12"
               fill="currentColor"
               height="1em"
               stroke="currentColor"
@@ -989,7 +995,7 @@ exports[`Compensation Detail View Component > renders as expected 1`] = `
             class="pl-2 d-flex align-items-end col-auto"
           >
             <svg
-              class="c11"
+              class="c12"
               fill="currentColor"
               height="1em"
               stroke="currentColor"
@@ -1038,7 +1044,7 @@ exports[`Compensation Detail View Component > renders as expected 1`] = `
             class="c10 text-left col"
           >
             <p
-              style="white-space: pre-wrap;"
+              class="c11"
             />
           </div>
         </div>
@@ -1051,7 +1057,7 @@ exports[`Compensation Detail View Component > renders as expected 1`] = `
         class="collapse show"
       >
         <div
-          class="c12"
+          class="c13"
         >
           <div
             class="row"

@@ -178,6 +178,9 @@ namespace Pims.Dal.Repositories
                             .ThenInclude(n => n.DispositionAgreement)
                     .Include(o => o.NotificationUser)
                         .ThenInclude(nu => nu.Notification)
+                            .ThenInclude(n => n.DispositionSale)
+                    .Include(o => o.NotificationUser)
+                        .ThenInclude(nu => nu.Notification)
                             .ThenInclude(n => n.DispositionOffer);
             }
 
