@@ -171,8 +171,8 @@ describe('LeaseDetailView component', () => {
   });
 
   it.each([
-    [true, 'True'],
-    [false, 'False'],
+    [true, 'Yes'],
+    [false, 'No'],
   ])('shows Month to Month as %s', async (isMonthToMonth, expectedText) => {
     setup({
       props: {

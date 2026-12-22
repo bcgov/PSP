@@ -221,7 +221,7 @@ exports[`LeaseDetailView component > renders minimally as expected 1`] = `
         <div
           class="c3 text-left col"
         >
-          False
+          No
         </div>
       </div>
     </div>
