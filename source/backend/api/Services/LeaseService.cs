@@ -221,6 +221,8 @@ namespace Pims.Api.Services
             lease.ThrowInvalidRegion(_user, _userRepository);
             lease.ThrowMissingContractorInTeam(_user, _userRepository, _projectRepository);
 
+            ValidateActiveLeaseAgreementDates(lease);
+
             var leaseWithProperties = AssociatePropertyLeases(lease, userOverrides);
 
             lease.PimsLeaseChecklistItems = GetActiveChecklistItemsForLease();
@@ -574,6 +576,26 @@ namespace Pims.Api.Services
             }
         }
 
+        /// <summary>
+        /// Active leases must have a commencement date and, unless they are month to month, an expiry date.
+        /// </summary>
+        /// <param name="lease">The lease to validate.</param>
+        /// <exception cref="BusinessRuleViolationException">Thrown when a required agreement date is missing.</exception>
+        private static void ValidateActiveLeaseAgreementDates(PimsLease lease)
+        {
+            if (lease.LeaseStatusTypeCode != LeaseStatusTypes.ACTIVE.ToString())
+            {
+                return;
+            }
+
+            if (!lease.OrigStartDate.HasValue || (!lease.OrigExpiryDate.HasValue && !lease.IsMonthToMonth))
+            {
+                throw new BusinessRuleViolationException(lease.IsMonthToMonth
+                    ? "Active month to month leases must have a commencement date"
+                    : "Active leases must have commencement and expiry dates");
+            }
+        }
+
         private static void ValidateRenewalDates(PimsLease lease, PimsLease currentLease, IEnumerable<UserOverrideCode> userOverrides)
         {
             if (lease.LeaseStatusTypeCode != LeaseStatusTypes.ACTIVE.ToString())
@@ -604,14 +626,9 @@ namespace Pims.Api.Services
             }
 
             // Sort agreement dates/renewals by start date.
-            renewalDates.Sort((a, b) => DateTime.Compare(a.Item2, b.Item3));
+            renewalDates.Sort((a, b) => DateTime.Compare(a.Item2, b.Item2));
 
-            if (!lease.OrigStartDate.HasValue || (!lease.OrigExpiryDate.HasValue && !lease.IsMonthToMonth))
-            {
-                throw new BusinessRuleViolationException(lease.IsMonthToMonth
-                    ? "Active month to month leases must have a commencement date"
-                    : "Active leases must have commencement and expiry dates");
-            }
+            ValidateActiveLeaseAgreementDates(lease);
 
             // Month to month leases do not require an expiry date, in which case there is no agreement end to compare renewals against.
             DateTime? currentEndDate = lease.OrigExpiryDate;

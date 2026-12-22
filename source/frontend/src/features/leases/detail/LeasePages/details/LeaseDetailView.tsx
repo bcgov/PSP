@@ -13,7 +13,7 @@ import { ApiGen_CodeTypes_LeaseStatusTypes } from '@/models/api/generated/ApiGen
 import { ApiGen_CodeTypes_NotificationTypes } from '@/models/api/generated/ApiGen_CodeTypes_NotificationTypes';
 import { ApiGen_Concepts_Lease } from '@/models/api/generated/ApiGen_Concepts_Lease';
 import { exists, prettyFormatDate } from '@/utils';
-import { formatMinistryProject } from '@/utils/formUtils';
+import { booleanToYesNoString, formatMinistryProject } from '@/utils/formUtils';
 import { formatApiPersonNames } from '@/utils/personUtils';
 
 export interface ILeaseDetailViewProps {
@@ -107,7 +107,7 @@ export const LeaseDetailView: React.FunctionComponent<
           </Col>
         </Row>
         <SectionField label="Month to Month" labelWidth={{ xs: 3 }}>
-          {lease.isMonthToMonth ? 'True' : 'False'}
+          {booleanToYesNoString(lease.isMonthToMonth)}
         </SectionField>
         {lease.fileStatusTypeCode.id === ApiGen_CodeTypes_LeaseStatusTypes.TERMINATED && (
           <>
