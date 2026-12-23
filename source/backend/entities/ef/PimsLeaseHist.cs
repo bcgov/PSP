@@ -248,4 +248,7 @@ public partial class PimsLeaseHist
     [Column("LEASE_CATEGORY_OTHER_DESC")]
     [StringLength(200)]
     public string LeaseCategoryOtherDesc { get; set; }
+
+    [Column("IS_MONTH_TO_MONTH")]
+    public bool IsMonthToMonth { get; set; }
 }

@@ -851,6 +851,22 @@ namespace Pims.Dal.Repositories
                  ?? throw new KeyNotFoundException();
 
             Context.Entry(existingLease).CurrentValues.SetValues(lease);
+
+            // Remove the original agreement expiry reminders in case the expiry date is cleared.
+            if (!lease.OrigExpiryDate.HasValue)
+            {
+                var expiryNotificationIds = Context.PimsNotifications
+                    .Where(n => n.LeaseId == lease.LeaseId
+                        && n.NotificationTypeCode == nameof(NotificationTypes.L_ORIG_AGMT_EXPDT))
+                    .Select(n => n.NotificationId)
+                    .ToList();
+
+                foreach (var notificationId in expiryNotificationIds)
+                {
+                    _notificationRepository.Delete(notificationId);
+                }
+            }
+
             Context.UpdateChild<PimsLease, long, PimsLeaseLeasePurpose, long>(p => p.PimsLeaseLeasePurposes, lease.LeaseId, lease.PimsLeaseLeasePurposes.ToArray());
             Context.UpdateChild<PimsLease, long, PimsLeaseLicenseTeam, long>(p => p.PimsLeaseLicenseTeams, lease.LeaseId, lease.PimsLeaseLicenseTeams.ToArray());
 

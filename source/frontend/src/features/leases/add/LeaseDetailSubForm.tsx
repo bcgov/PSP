@@ -2,6 +2,7 @@ import { FormikProps } from 'formik/dist/types';
 import { useCallback, useEffect, useState } from 'react';
 
 import {
+  Check,
   FastDatePicker,
   ProjectSelector,
   Select,
@@ -40,6 +41,7 @@ export const LeaseDetailSubForm: React.FunctionComponent<ILeaseDetailsSubFormPro
     cancellationReason,
     project,
     paymentReceivableTypeCode,
+    isMonthToMonth,
   } = values;
 
   const { setModalContent, setDisplayModal } = useModalContext();
@@ -236,7 +238,7 @@ export const LeaseDetailSubForm: React.FunctionComponent<ILeaseDetailsSubFormPro
         <SectionField
           label="Expiry"
           labelWidth={{ xs: 4 }}
-          required={statusTypeCode === ApiGen_CodeTypes_LeaseStatusTypes.ACTIVE}
+          required={statusTypeCode === ApiGen_CodeTypes_LeaseStatusTypes.ACTIVE && !isMonthToMonth}
           tooltip={
             <TooltipIcon
               toolTipId="lease-expiry-tooltip"
@@ -246,6 +248,9 @@ export const LeaseDetailSubForm: React.FunctionComponent<ILeaseDetailsSubFormPro
           }
         >
           <FastDatePicker formikProps={formikProps} field="expiryDate" />
+        </SectionField>
+        <SectionField label="Month to Month" labelWidth={{ xs: 4 }}>
+          <Check field="isMonthToMonth" />
         </SectionField>
         {statusTypeCode === ApiGen_CodeTypes_LeaseStatusTypes.TERMINATED && (
           <>
