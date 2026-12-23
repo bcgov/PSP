@@ -15,11 +15,17 @@ export const AddLeaseYupSchema = Yup.object().shape({
     then: Yup.date().required('Required'),
     otherwise: Yup.date().nullable(),
   }),
-  expiryDate: Yup.date().when('startDate', {
-    is: (startDate: Date) => exists(startDate),
-    then: Yup.date().min(Yup.ref('startDate'), 'Expiry Date must be after Start Date'),
-    otherwise: Yup.date().nullable(),
-  }),
+  expiryDate: Yup.date()
+    .when('startDate', {
+      is: (startDate: Date) => exists(startDate),
+      then: Yup.date().min(Yup.ref('startDate'), 'Expiry Date must be after Start Date'),
+      otherwise: Yup.date().nullable(),
+    })
+    .when(['statusTypeCode', 'isMonthToMonth'], {
+      is: (statusTypeCode: string, isMonthToMonth: boolean) =>
+        statusTypeCode === ApiGen_CodeTypes_LeaseStatusTypes.ACTIVE.toString() && !isMonthToMonth,
+      then: schema => schema.required('Required'),
+    }),
   paymentReceivableTypeCode: Yup.string().required('Payment Receivable Type is required'),
   regionId: Yup.string().required('MOTT Region Type is required'),
   programTypeCode: Yup.string().required('Program Type is required'),

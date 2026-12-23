@@ -169,4 +169,30 @@ describe('LeaseDetailView component', () => {
     expect(await screen.findByText('Mar 15, 2024')).toBeVisible();
     expect(await screen.findByText('test termination')).toBeVisible();
   });
+
+  it.each([
+    [true, 'Yes'],
+    [false, 'No'],
+  ])('shows Month to Month as %s', async (isMonthToMonth, expectedText) => {
+    setup({
+      props: {
+        lease: {
+          ...getEmptyLease(),
+          isMonthToMonth,
+          type: toTypeCode(ApiGen_CodeTypes_LeaseLicenceTypes.OTHER),
+          fileStatusTypeCode: {
+            ...toTypeCode(ApiGen_CodeTypes_LeaseStatusTypes.ACTIVE),
+            description: 'Active',
+          },
+          paymentReceivableType: {
+            ...toTypeCode(ApiGen_CodeTypes_LeasePaymentReceivableTypes.RCVBL),
+            description: 'Receivable',
+          },
+        },
+      },
+    });
+
+    expect(await screen.findByText('Month to Month:')).toBeVisible();
+    expect(await screen.findByText(expectedText)).toBeVisible();
+  });
 });

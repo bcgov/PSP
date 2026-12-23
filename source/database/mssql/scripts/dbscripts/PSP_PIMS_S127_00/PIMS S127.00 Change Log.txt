@@ -1,3 +1,8 @@
+PSP_PIMS | Development Sprint: S127.00 | Design Sprint: 132 | Date: 2026-Dec-11
+- Altered tables:
+  - PIMS_LEASE
+  - PIMS_LEASE_HIST
+
 PSP_PIMS | Development Sprint: S123.00 | Design Sprint: 126 | Date: 2026-Aug-09
 - Altered tables:
   - PIMS_ACQUISITION_FILE
