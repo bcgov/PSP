@@ -116,6 +116,54 @@ describe('LeaseDetailSubForm component', () => {
     expect(asFragment()).toMatchSnapshot();
   });
 
+  it('toggles the month to month checkbox', async () => {
+    const { formikRef } = await setup({});
+    const checkbox = document.querySelector('input[name="isMonthToMonth"]') as HTMLInputElement;
+
+    expect(screen.getByText('Month to Month:')).toBeVisible();
+    expect(checkbox).not.toBeChecked();
+
+    await act(async () => userEvent.click(checkbox));
+
+    expect(checkbox).toBeChecked();
+    expect(formikRef.current.values.isMonthToMonth).toBe(true);
+  });
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])(
+    'when month to month is %s, expiry date is marked required for ACTIVE leases: %s',
+    async (isMonthToMonth: boolean, expiryRequired: boolean) => {
+      const { getStatusDropDown } = await setup({
+        initialValues: { ...getDefaultFormLease(), isMonthToMonth },
+      });
+
+      await act(async () =>
+        userEvent.selectOptions(getStatusDropDown(), ApiGen_CodeTypes_LeaseStatusTypes.ACTIVE),
+      );
+
+      const expiryInput = document.querySelector('input[name="expiryDate"]');
+      expect(expiryInput.closest('.required') !== null).toBe(expiryRequired);
+    },
+  );
+
+  it('removes the expiry date required marker when month to month is checked', async () => {
+    const { getStatusDropDown } = await setup({});
+
+    await act(async () =>
+      userEvent.selectOptions(getStatusDropDown(), ApiGen_CodeTypes_LeaseStatusTypes.ACTIVE),
+    );
+    const expiryInput = document.querySelector('input[name="expiryDate"]');
+    expect(expiryInput.closest('.required')).not.toBeNull();
+
+    await act(async () =>
+      userEvent.click(document.querySelector('input[name="isMonthToMonth"]') as HTMLElement),
+    );
+
+    expect(expiryInput.closest('.required')).toBeNull();
+  });
+
   it.each([
     [ApiGen_CodeTypes_LeaseStatusTypes.ACTIVE, true],
     [ApiGen_CodeTypes_LeaseStatusTypes.ARCHIVED, false],

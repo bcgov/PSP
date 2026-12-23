@@ -52,6 +52,7 @@ const emptyLease: ApiGen_Concepts_Lease = {
   hasPhysicalLicense: null,
   hasDigitalLicense: null,
   isExpired: false,
+  isMonthToMonth: false,
   project: null,
   projectId: null,
   productId: null,
