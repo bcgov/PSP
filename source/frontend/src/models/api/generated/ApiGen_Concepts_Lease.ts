@@ -55,6 +55,7 @@ export interface ApiGen_Concepts_Lease extends ApiGen_Concepts_FileWithChecklist
   terminationReason: string | null;
   primaryArbitrationCity: string | null;
   isExpired: boolean;
+  isMonthToMonth: boolean;
   projectId: number | null;
   project: ApiGen_Concepts_Project | null;
   productId: number | null;

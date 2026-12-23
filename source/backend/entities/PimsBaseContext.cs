@@ -6343,6 +6343,7 @@ public partial class PimsBaseContext : DbContext
                 .HasDefaultValue(false, "LEASE_IS_COMM_BLDG_DEF");
             entity.Property(e => e.IsExpired).HasComment("Incidcator that lease/license has expired");
             entity.Property(e => e.IsFinancialGain).HasComment("Is there an associated financial gain with this lease?  TRUE = Yes, FALSE = No, and NULL = Unknown.  The default is NULL (Unknown).");
+            entity.Property(e => e.IsMonthToMonth).HasComment("Indicates whether the lease is a month-to-month lease");
             entity.Property(e => e.IsOtherImprovement)
                 .HasComment("Is improvement of another description")
                 .HasDefaultValue(false, "LEASE_IS_OTHER_IMPROVEMENT_DEF");

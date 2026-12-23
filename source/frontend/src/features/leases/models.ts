@@ -125,6 +125,7 @@ export class LeaseFormModel implements WithLeaseTeam {
   primaryArbitrationCity: string | null;
   isPublicBenefit: boolean;
   isFinancialGain: boolean;
+  isMonthToMonth = false;
   feeDeterminationNote: string | null = null;
   rowVersion = 0;
 
@@ -187,6 +188,7 @@ export class LeaseFormModel implements WithLeaseTeam {
     leaseDetail.primaryArbitrationCity = apiModel?.primaryArbitrationCity;
     leaseDetail.isPublicBenefit = apiModel?.isPublicBenefit;
     leaseDetail.isFinancialGain = apiModel?.isFinancialGain;
+    leaseDetail.isMonthToMonth = apiModel?.isMonthToMonth ?? false;
     leaseDetail.feeDeterminationNote = apiModel?.feeDeterminationNote;
 
     return leaseDetail;
@@ -255,6 +257,7 @@ export class LeaseFormModel implements WithLeaseTeam {
       feeDeterminationNote: stringToNull(formLease.feeDeterminationNote),
       fileChecklistItems: formLease.fileChecklist?.map(ck => ck.toApi()) ?? [],
       isExpired: false,
+      isMonthToMonth: formLease.isMonthToMonth ?? false,
       programName: null,
       renewalCount: formLease.renewals.length,
       totalAllowableCompensation: null,
@@ -450,6 +453,7 @@ export const getDefaultFormLease: () => LeaseFormModel = () =>
     cancellationReason: null,
     terminationReason: null,
     isExpired: false,
+    isMonthToMonth: false,
     projectId: null,
     project: null,
     productId: null,
