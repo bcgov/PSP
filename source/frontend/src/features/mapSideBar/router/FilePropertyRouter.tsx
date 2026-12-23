@@ -32,7 +32,7 @@ export interface IFilePropertyRouterProps {
   file?: ApiGen_Concepts_File;
   fileType: ApiGen_CodeTypes_FileTypes;
   isEditing: boolean;
-  canEdit: boolean;
+  canEdit?: boolean;
   setIsEditing: (value: boolean) => void;
   selectedFilePropertyId: number;
   defaultPropertyTab: InventoryTabNames;
