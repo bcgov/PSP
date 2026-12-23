@@ -24,7 +24,7 @@ import { CompensationResults } from './CompensationResults';
 export interface ICompensationListViewProps {
   fileType: ApiGen_CodeTypes_FileTypes;
   file: ApiGen_Concepts_File;
-  canEdit?: boolean;
+  canEdit: boolean;
   compensationsResults: ApiGen_Concepts_CompensationRequisition[];
   subFilescompensations: ApiGen_Concepts_CompensationRequisition[] | null;
   isLoading: boolean;
