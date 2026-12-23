@@ -1151,6 +1151,61 @@ namespace Pims.Api.Test.Services
         }
 
         [Fact]
+        public void Delete_Acquisition_OutOfRegionUser_NotAuthorized()
+        {
+            // Arrange
+            var service = this.CreateCompRequisitionServiceWithPermissions(
+                Permissions.CompensationRequisitionDelete);
+
+            var compRepository = this._helper
+                .GetService<Mock<ICompensationRequisitionRepository>>();
+
+            compRepository
+                .Setup(x => x.GetById(It.IsAny<long>()))
+                .Returns(new PimsCompensationRequisition
+                {
+                    Internal_Id = 1,
+                    AcquisitionFileId = 1,
+                    IsDraft = true
+                });
+
+            var acqFileRepository = this._helper
+                .GetService<Mock<IAcquisitionFileRepository>>();
+
+            acqFileRepository
+                .Setup(x => x.GetById(It.IsAny<long>()))
+                .Returns(new PimsAcquisitionFile()
+                {
+                    AcquisitionFileId = 1,
+                    AcquisitionFileStatusTypeCode =
+                        AcquisitionStatusTypes.ACTIVE.ToString(),
+                    RegionCode = 1,
+                    ProjectId = 1,
+                    Project = new PimsProject()
+                });
+
+            SetupAuthorizedAcquisitionUser(2);
+
+            var solver = this._helper
+                .GetService<Mock<IAcquisitionStatusSolver>>();
+
+            solver.Setup(x => x.CanEditOrDeleteCompensation(
+                It.IsAny<AcquisitionStatusTypes?>(),
+                It.IsAny<bool?>(),
+                It.IsAny<bool?>()))
+                .Returns(true);
+
+            // Act
+            Action act = () => service.DeleteCompensation(1);
+
+            // Assert
+            act.Should().Throw<NotAuthorizedException>();
+
+            compRepository.Verify(
+                x => x.TryDelete(It.IsAny<long>()), Times.Never);
+        }
+
+        [Fact]
         public void Delete_Success()
         {
             // Arrange

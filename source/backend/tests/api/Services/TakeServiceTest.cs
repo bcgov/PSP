@@ -1117,6 +1117,171 @@ namespace Pims.Api.Test.Services
             }
         }
 
+        [Fact]
+        public void Add_OutOfRegionUser_NotAuthorized()
+        {
+            // Arrange
+            var service = this.CreateWithPermissions(
+                Permissions.PropertyView,
+                Permissions.AcquisitionFileView);
+
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode =
+                    AcquisitionStatusTypes.ACTIVE.ToString(),
+                ProjectId = 1,
+                Project = new PimsProject()
+            };
+
+            var acqRepository = this._helper
+                .GetService<Mock<IAcquisitionFileRepository>>();
+
+            acqRepository
+                .Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>()))
+                .Returns(acqFile);
+
+            acqRepository
+                .Setup(x => x.GetProperty(It.IsAny<long>()))
+                .Returns(new PimsProperty());
+
+            SetupAuthorizedAcquisitionUser(2);
+
+            var solver = this._helper
+                .GetService<Mock<IAcquisitionStatusSolver>>();
+
+            solver
+                .Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>()))
+                .Returns(true);
+
+            var takeRepository = this._helper
+                .GetService<Mock<ITakeRepository>>();
+
+            // Act
+            Action act = () => service.AddAcquisitionPropertyTake(
+                1, new PimsTake());
+
+            // Assert
+            act.Should().Throw<NotAuthorizedException>();
+
+            takeRepository.Verify(
+                x => x.AddTake(It.IsAny<PimsTake>()), Times.Never);
+        }
+
+        [Fact]
+        public void Update_OutOfRegionUser_NotAuthorized()
+        {
+            // Arrange
+            var service = this.CreateWithPermissions(
+                Permissions.PropertyView,
+                Permissions.AcquisitionFileView);
+
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode =
+                    AcquisitionStatusTypes.ACTIVE.ToString(),
+                ProjectId = 1,
+                Project = new PimsProject()
+            };
+
+            var acqRepository = this._helper
+                .GetService<Mock<IAcquisitionFileRepository>>();
+
+            acqRepository
+                .Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>()))
+                .Returns(acqFile);
+
+            acqRepository
+                .Setup(x => x.GetProperty(It.IsAny<long>()))
+                .Returns(new PimsProperty());
+
+            SetupAuthorizedAcquisitionUser(2);
+
+            var solver = this._helper
+                .GetService<Mock<IAcquisitionStatusSolver>>();
+
+            solver
+                .Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>()))
+                .Returns(true);
+
+            var takeRepository = this._helper
+                .GetService<Mock<ITakeRepository>>();
+
+            // Act
+            Action act = () => service.UpdateAcquisitionPropertyTake(
+                1, new PimsTake());
+
+            // Assert
+            act.Should().Throw<NotAuthorizedException>();
+
+            takeRepository.Verify(
+                x => x.UpdateTake(It.IsAny<PimsTake>()), Times.Never);
+        }
+
+        [Fact]
+        public void Delete_OutOfRegionUser_NotAuthorized()
+        {
+            // Arrange
+            var service = this.CreateWithPermissions(
+                Permissions.PropertyView,
+                Permissions.AcquisitionFileView);
+
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode =
+                    AcquisitionStatusTypes.ACTIVE.ToString(),
+                ProjectId = 1,
+                Project = new PimsProject()
+            };
+
+            var acqRepository = this._helper
+                .GetService<Mock<IAcquisitionFileRepository>>();
+
+            acqRepository
+                .Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>()))
+                .Returns(acqFile);
+
+            acqRepository
+                .Setup(x => x.GetProperty(It.IsAny<long>()))
+                .Returns(EntityHelper.CreateProperty(1));
+
+            SetupAuthorizedAcquisitionUser(2);
+
+            var take = new PimsTake()
+            {
+                TakeId = 1,
+                TakeStatusTypeCode =
+                    AcquisitionTakeStatusTypes.INPROGRESS.ToString(),
+                PropertyAcquisitionFile = new PimsPropertyAcquisitionFile()
+            };
+
+            var takeRepository = this._helper
+                .GetService<Mock<ITakeRepository>>();
+
+            takeRepository
+                .Setup(x => x.GetById(It.IsAny<long>()))
+                .Returns(take);
+
+            var solver = this._helper
+                .GetService<Mock<IAcquisitionStatusSolver>>();
+
+            solver
+                .Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>()))
+                .Returns(true);
+
+            // Act
+            Action act = () => service.DeleteAcquisitionPropertyTake(
+                1, new List<UserOverrideCode>());
+
+            // Assert
+            act.Should().Throw<NotAuthorizedException>();
+
+            takeRepository.Verify(
+                x => x.TryDeleteTake(It.IsAny<long>()), Times.Never);
+        }
+
         private void SetupAuthorizedAcquisitionUser(short regionCode = 1)
         {
             var userRepository = this._helper.GetService<Mock<IUserRepository>>();
