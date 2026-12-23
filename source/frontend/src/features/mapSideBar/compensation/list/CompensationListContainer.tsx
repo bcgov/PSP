@@ -26,7 +26,7 @@ export interface ICompensationListContainerProps {
   file: ApiGen_Concepts_AcquisitionFile | ApiGen_Concepts_Lease;
   statusUpdateSolver?: IUpdateCompensationStrategy;
   View: React.FunctionComponent<React.PropsWithChildren<ICompensationListViewProps>>;
-  canEdit?: boolean;
+  canEdit: boolean;
 }
 
 /**

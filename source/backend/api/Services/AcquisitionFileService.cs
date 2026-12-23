@@ -714,14 +714,12 @@ namespace Pims.Api.Services
             return _acqFileRepository.GetAcquisitionSubFiles(id, UserContextModel.FromPimsUser(pimsUser));
         }
 
-        public bool CanEdit(long acquisitionFileId)
+        public bool CanEdit(PimsAcquisitionFile acquisitionFile)
         {
             if (!_user.HasPermission(Permissions.AcquisitionFileEdit))
             {
                 return false;
             }
-
-            var acquisitionFile = _acqFileRepository.GetById(acquisitionFileId);
 
             return acquisitionFile.CanEditAcquisitionFile(
                 _user,

@@ -210,6 +210,9 @@ export const AcquisitionView: React.FunctionComponent<IAcquisitionViewProps> = (
                       setIsEditing={setIsEditing}
                       defaultPropertyTab={containerState.defaultPropertyTab}
                       onSuccess={onSuccess}
+                      canEdit={
+                        hasClaim(Claims.ACQUISITION_EDIT) && acquisitionFile.canEdit === true
+                      }
                     />
                   )}
                 />

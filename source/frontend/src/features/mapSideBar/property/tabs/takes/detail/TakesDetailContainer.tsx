@@ -17,6 +17,7 @@ import { ITakesDetailViewProps } from './TakesDetailView';
 
 interface ITakesDetailContainerProps {
   fileProperty: ApiGen_Concepts_FileProperty;
+  canEdit: boolean;
   View: React.FunctionComponent<React.PropsWithChildren<ITakesDetailViewProps>>;
 }
 
@@ -28,6 +29,7 @@ export interface IAreaWarning {
 const TakesDetailContainer: React.FunctionComponent<ITakesDetailContainerProps> = ({
   fileProperty,
   View,
+  canEdit,
 }) => {
   const history = useHistory();
   const { url } = useRouteMatch();
@@ -66,6 +68,7 @@ const TakesDetailContainer: React.FunctionComponent<ITakesDetailContainerProps> 
 
   return (
     <View
+      canEdit={canEdit}
       onEdit={(takeId: number) => history.push(`${stripTrailingSlash(url)}/${takeId}?edit=true`)}
       takes={orderBy(takes, t => t.id, 'desc') ?? []}
       loading={takesByFileLoading || takesCountLoading || deleteTakesLoading}

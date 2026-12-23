@@ -85,7 +85,7 @@ namespace Pims.Api.Areas.Acquisition.Controllers
 
             var acqFile = _acquisitionService.GetById(id);
             var model = _mapper.Map<AcquisitionFileModel>(acqFile);
-            model.CanEdit = _acquisitionService.CanEdit(id);
+            model.CanEdit = _acquisitionService.CanEdit(acqFile);
 
             return new JsonResult(model);
         }

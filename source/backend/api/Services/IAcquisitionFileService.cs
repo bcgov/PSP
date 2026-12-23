@@ -55,6 +55,6 @@ namespace Pims.Api.Services
 
         List<PimsAcquisitionFile> GetAcquisitionSubFiles(long id);
 
-        bool CanEdit(long acquisitionFileId);
+        bool CanEdit(PimsAcquisitionFile acquisitionFile);
     }
 }
