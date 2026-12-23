@@ -282,6 +282,54 @@ namespace Pims.Api.Test.Services
             propertyService.Verify(x => x.PopulateNewFileProperty(It.IsAny<PimsPropertyLease>()), Times.Once);
         }
 
+        [Theory]
+        [InlineData(false, true, false, "Active leases must have commencement and expiry dates")]
+        [InlineData(false, false, true, "Active leases must have commencement and expiry dates")]
+        [InlineData(false, false, false, "Active leases must have commencement and expiry dates")]
+        [InlineData(true, false, false, "Active month to month leases must have a commencement date")]
+        [InlineData(true, false, true, "Active month to month leases must have a commencement date")]
+        [InlineData(false, true, true, null)]
+        [InlineData(true, true, true, null)]
+        [InlineData(true, true, false, null)]
+        public void Add_ActiveLease_ExpiryDateOnlyOptionalWhenMonthToMonth(bool isMonthToMonth, bool hasStartDate, bool hasExpiryDate, string expectedError)
+        {
+            // Arrange
+            var lease = this.CreateActiveLease(isMonthToMonth, hasStartDate, hasExpiryDate);
+            lease.RegionCode = 1;
+            var user = EntityHelper.CreateUser("Test");
+            user.PimsRegionUsers.Add(new PimsRegionUser() { RegionCode = lease.RegionCode.Value });
+
+            var service = this.CreateLeaseService(Permissions.LeaseAdd);
+
+            var leaseRepository = this._helper.GetService<Mock<ILeaseRepository>>();
+            leaseRepository.Setup(x => x.Add(It.IsAny<PimsLease>())).Returns(lease);
+            leaseRepository.Setup(x => x.GetAllChecklistItemTypes()).Returns(new List<PimsLeaseChklstItemType>());
+
+            var propertyRepository = this._helper.GetService<Mock<IPropertyRepository>>();
+            propertyRepository.Setup(x => x.GetByPid(It.IsAny<int>(), true)).Returns(lease.PimsPropertyLeases.FirstOrDefault().Property);
+
+            var propertyService = this._helper.GetService<Mock<IPropertyService>>();
+            propertyService.Setup(x => x.PopulateNewFileProperty(It.IsAny<PimsPropertyLease>())).Returns<PimsPropertyLease>(x => x);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(user);
+
+            // Act
+            Action act = () => service.Add(lease, new List<UserOverrideCode>());
+
+            // Assert
+            if (expectedError is null)
+            {
+                act.Should().NotThrow();
+                leaseRepository.Verify(x => x.Add(It.IsAny<PimsLease>()), Times.Once);
+            }
+            else
+            {
+                act.Should().Throw<BusinessRuleViolationException>().WithMessage(expectedError);
+                leaseRepository.Verify(x => x.Add(It.IsAny<PimsLease>()), Times.Never);
+            }
+        }
+
         [Fact]
         public void Add_Success_DuplicateTeamMember_IsSupported()
         {

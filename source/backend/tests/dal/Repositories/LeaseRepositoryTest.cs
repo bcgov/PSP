@@ -706,6 +706,64 @@ namespace Pims.Dal.Test.Repositories
             // Assert
             act.Should().Throw<KeyNotFoundException>();
         }
+
+        [Fact]
+        public void Update_Lease_ExpiryDateCleared_DeletesExpiryNotifications()
+        {
+            // Arrange
+            var user = PrincipalHelper.CreateForPermission(Permissions.LeaseEdit);
+            _helper.CreatePimsContext(user, true);
+
+            var notificationRepository = new Mock<INotificationRepository>();
+            _helper.AddSingleton(notificationRepository.Object);
+
+            var repository = _helper.CreateRepository<LeaseRepository>(user);
+            var lease = EntityHelper.CreateLease(1);
+            lease.IsMonthToMonth = false;
+            lease.OrigExpiryDate = new DateTime(2025, 1, 31);
+            _helper.AddAndSaveChanges(lease);
+
+            var expiryNotification = new PimsNotification { NotificationId = 1, NotificationTypeCode = nameof(NotificationTypes.L_ORIG_AGMT_EXPDT), LeaseId = lease.LeaseId };
+            var otherTypeNotification = new PimsNotification { NotificationId = 2, NotificationTypeCode = "TEST", LeaseId = lease.LeaseId };
+            var otherLeaseNotification = new PimsNotification { NotificationId = 3, NotificationTypeCode = nameof(NotificationTypes.L_ORIG_AGMT_EXPDT), LeaseId = lease.LeaseId + 1 };
+            _helper.AddAndSaveChanges(expiryNotification, otherTypeNotification, otherLeaseNotification);
+
+            // Act
+            lease.IsMonthToMonth = true;
+            lease.OrigExpiryDate = null;
+            repository.Update(lease);
+
+            // Assert
+            notificationRepository.Verify(x => x.Delete(expiryNotification.NotificationId), Times.Once);
+            notificationRepository.Verify(x => x.Delete(otherTypeNotification.NotificationId), Times.Never);
+            notificationRepository.Verify(x => x.Delete(otherLeaseNotification.NotificationId), Times.Never);
+        }
+
+        [Fact]
+        public void Update_Lease_ExpiryDateSet_DoesNotDeleteNotifications()
+        {
+            // Arrange
+            var user = PrincipalHelper.CreateForPermission(Permissions.LeaseEdit);
+            _helper.CreatePimsContext(user, true);
+
+            var notificationRepository = new Mock<INotificationRepository>();
+            _helper.AddSingleton(notificationRepository.Object);
+
+            var repository = _helper.CreateRepository<LeaseRepository>(user);
+            var lease = EntityHelper.CreateLease(1);
+            lease.OrigExpiryDate = new DateTime(2025, 1, 31);
+            _helper.AddAndSaveChanges(lease);
+
+            var expiryNotification = new PimsNotification { NotificationId = 1, NotificationTypeCode = nameof(NotificationTypes.L_ORIG_AGMT_EXPDT), LeaseId = lease.LeaseId };
+            _helper.AddAndSaveChanges(expiryNotification);
+
+            // Act
+            lease.OrigExpiryDate = new DateTime(2026, 1, 31);
+            repository.Update(lease);
+
+            // Assert
+            notificationRepository.Verify(x => x.Delete(It.IsAny<long>()), Times.Never);
+        }
         #endregion
 
         #region Update Stakeholder
