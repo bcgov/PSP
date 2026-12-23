@@ -74,6 +74,7 @@ describe('TakesDetailContainer component', () => {
         {...renderOptions.props}
         fileProperty={renderOptions.props?.fileProperty ?? getMockApiPropertyFiles()[0]}
         View={View}
+        canEdit={true}
       />,
       {
         ...renderOptions,

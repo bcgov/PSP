@@ -47,6 +47,7 @@ const DEFAULT_PROPS: IPropertyFileContainerProps = {
   setEditing: noop,
   customTabs: [],
   defaultTab: InventoryTabNames.property,
+  canEdit: true,
   onChildSuccess: noop,
 };
 

@@ -125,6 +125,7 @@ describe('compensation list view container', () => {
           fileType={renderOptions?.fileType ?? ApiGen_CodeTypes_FileTypes.Acquisition}
           file={renderOptions?.file ?? mockAcquisitionFileResponse(1)}
           View={TestView}
+          canEdit={true}
         />
       </SideBarContextProvider>,
       {
