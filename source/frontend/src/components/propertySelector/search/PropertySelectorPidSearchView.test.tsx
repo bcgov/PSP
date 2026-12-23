@@ -29,6 +29,8 @@ describe('PropertySearchPidSelector component', () => {
         <PropertySearchSelectorPidFormView
           loading={renderOptions.props?.loading ?? false}
           onSearch={onSearch}
+          dataTestIdSection={renderOptions.props?.dataTestIdSection}
+          dataTestIdSearchButton={renderOptions.props?.dataTestIdSearchButton}
         />
       </Formik>,
       {
@@ -52,6 +54,30 @@ describe('PropertySearchPidSelector component', () => {
   it('renders correctly', async () => {
     const component = await setup();
     expect(component.asFragment()).toMatchSnapshot();
+  });
+
+  it('keeps the default search and reset selectors when no test IDs are supplied', async () => {
+    const { getByTestId } = await setup();
+
+    expect(getByTestId('search')).toHaveAttribute('id', 'search-button');
+    expect(getByTestId('reset-button')).toHaveAttribute('id', 'reset-button');
+  });
+
+  it('scopes custom parent PID selectors while retaining the DOM IDs', async () => {
+    const { getByTestId } = await setup({
+      props: {
+        dataTestIdSection: 'parent-pid-section',
+        dataTestIdSearchButton: 'parent-pid-search',
+      },
+    });
+
+    const section = getByTestId('parent-pid-section');
+    const search = getByTestId('parent-pid-search');
+    const reset = getByTestId('reset-button');
+    expect(section).toContainElement(search);
+    expect(section).toContainElement(reset);
+    expect(search).toHaveAttribute('id', 'search-button');
+    expect(reset).toHaveAttribute('id', 'reset-button');
   });
 
   it('disables searchButton when loading', async () => {

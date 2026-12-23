@@ -415,6 +415,12 @@ public partial class PimsLease
     [StringLength(30)]
     public string DbLastUpdateUserid { get; set; }
 
+    /// <summary>
+    /// Indicates whether the lease is a month-to-month lease
+    /// </summary>
+    [Column("IS_MONTH_TO_MONTH")]
+    public bool IsMonthToMonth { get; set; }
+
     [ForeignKey("FileAppraisalTypeCode")]
     [InverseProperty("PimsLeases")]
     public virtual PimsFileAppraisalType FileAppraisalTypeCodeNavigation { get; set; }
