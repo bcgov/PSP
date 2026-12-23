@@ -190,14 +190,17 @@ export class FileDocumentsPage {
   async setClassification(type: string, status: string) {
     const currentType = await this.typeSelect.locator('option:checked').innerText();
     if (type !== currentType) {
-      const [metadata] = await Promise.all([
-        this.page.waitForResponse(
-          (response) =>
-            response.request().method() === 'GET' &&
-            /\/documents\/storage\/types\/\d+\/metadata$/.test(new URL(response.url()).pathname)
+      // Wait for the request sent by this change; an earlier one may still be in flight.
+      const [metadataRequest] = await Promise.all([
+        this.page.waitForRequest(
+          (request) =>
+            request.method() === 'GET' &&
+            /\/documents\/storage\/types\/\d+\/metadata$/.test(new URL(request.url()).pathname)
         ),
         selectDocumentOption(this.typeSelect, type),
       ]);
+      const metadata = await metadataRequest.response();
+      if (!metadata) throw new Error('No metadata response for document type ' + type);
       expect(metadata.ok(), 'Document type metadata refresh succeeded').toBe(true);
       const result: {
         status: string;
