@@ -75,6 +75,13 @@ namespace Pims.Api.Services
             var currentAcquisitionFile = _acqFileRepository.GetById(acquisitionFileId);
             currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
+            // The event being updated must already belong to the authorized file
+            var currentEvent = _expropriationEventRepository.GetExpropriationEventById(expropriationEvent.ExpropOwnerHistoryId);
+            if (currentEvent.AcquisitionFileId != acquisitionFileId)
+            {
+                throw new BadRequestException("The expropriation event does not belong to this acquisition file.");
+            }
+
             // Update the expropriation event
             var updatedEvent = _expropriationEventRepository.UpdateExpropriationEvent(expropriationEvent);
             _expropriationEventRepository.CommitTransaction();
