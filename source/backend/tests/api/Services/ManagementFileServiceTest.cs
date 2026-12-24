@@ -286,6 +286,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementAdd);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             var property = EntityHelper.CreateProperty(1000, regionCode: 1);
 
             managementFile.PimsManagementFileProperties = new List<PimsManagementFileProperty>() { new PimsManagementFileProperty() { Property = property } };
@@ -321,6 +322,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementAdd);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             var pimsProperty = EntityHelper.CreateProperty(1000, isRetired: true);
 
             managementFile.PimsManagementFileProperties = new List<PimsManagementFileProperty>()
@@ -468,6 +470,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             var property = EntityHelper.CreateProperty(1000, regionCode: 1);
 
             managementFile.PimsManagementFileProperties = new List<PimsManagementFileProperty>() { new PimsManagementFileProperty() { Property = property } };
@@ -546,6 +549,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             var property = EntityHelper.CreateProperty(1000, regionCode: 1);
             var property2 = EntityHelper.CreateProperty(1001, regionCode: 1);
 
@@ -593,6 +597,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             var property = EntityHelper.CreateProperty(1000, regionCode: 1);
             var property2 = EntityHelper.CreateProperty(1001, regionCode: 1);
 
@@ -644,6 +649,7 @@ namespace Pims.Api.Test.Services
             statusMock.Setup(x => x.CanEditDetails(It.IsAny<ManagementFileStatusTypes>())).Returns(true);
 
             var managementFile = EntityHelper.CreateManagementFile(1);
+            managementFile.RegionCode = 1;
 
             managementFile.PimsManagementFileTeams.Add(new PimsManagementFileTeam() { PersonId = 3, ManagementFileProfileTypeCode = "LISTAGENT" });
             managementFile.PimsManagementFileTeams.Add(new PimsManagementFileTeam() { PersonId = 4, ManagementFileProfileTypeCode = "LISTAGENT" });
@@ -676,6 +682,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.SystemAdmin, Permissions.ManagementEdit);
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             var managementFile = EntityHelper.CreateManagementFile(1);
+            managementFile.RegionCode = 1;
             var lookupRepository = this._helper.GetService<Mock<ILookupRepository>>();
 
             repository.Setup(x => x.GetByName(It.IsAny<string>())).Returns(managementFile);
@@ -718,12 +725,16 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
             managementFile.AppCreateUserid = "TESTER";
 
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             var noteRepository = this._helper.GetService<Mock<INoteRelationshipRepository<PimsManagementFileNote>>>();
             var lookupRepository = this._helper.GetService<Mock<ILookupRepository>>();
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var statusMock = this._helper.GetService<Mock<IManagementFileStatusSolver>>();
             statusMock.Setup(x => x.CanEditDetails(It.IsAny<ManagementFileStatusTypes>())).Returns(true);
@@ -732,6 +743,7 @@ namespace Pims.Api.Test.Services
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
             repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(new PimsManagementFile()
             {
+                RegionCode = 1,
                 ManagementFileStatusTypeCode = "CLOSED",
                 ManagementFileStatusTypeCodeNavigation = new PimsManagementFileStatusType() { Description = "Closed" },
             });
@@ -742,9 +754,6 @@ namespace Pims.Api.Test.Services
                 Description = managementFile.ManagementFileStatusTypeCodeNavigation.Description,
             },});
 
-            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
-            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
-
             // Act
             var result = service.Update(managementFile.Internal_Id, managementFile, new List<UserOverrideCode>() { });
 
@@ -752,6 +761,51 @@ namespace Pims.Api.Test.Services
             repository.Verify(x => x.Update(It.IsAny<long>(), It.IsAny<PimsManagementFile>()), Times.Once);
             noteRepository.Verify(x => x.AddNoteRelationship(It.Is<PimsManagementFileNote>(x => x.ManagementFileId == 1
                     && x.Note.NoteTxt == "Management File status changed from Closed to Active")), Times.Once);
+        }
+
+        [Fact]
+        public void Update_StaffOutsideRegion_NotAuthorized()
+        {
+            // Arrange
+            var service = this.CreateManagementServiceWithPermissions(
+                Permissions.ManagementEdit);
+
+            var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 2;
+            managementFile.ConcurrencyControlNumber = 1;
+
+            var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
+            repository.Setup(x => x.GetById(It.IsAny<long>()))
+                .Returns(managementFile);
+
+            repository.Setup(x => x.GetRowVersion(It.IsAny<long>()))
+                .Returns(1);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(EntityHelper.CreateUser("Test", regionCode: 1));
+
+            var statusMock = this._helper.GetService<Mock<IManagementFileStatusSolver>>();
+
+            statusMock.Setup(x => x.GetCurrentManagementStatus(It.IsAny<string>()))
+                .Returns(ManagementFileStatusTypes.ACTIVE);
+
+            statusMock.Setup(x => x.CanEditDetails(It.IsAny<ManagementFileStatusTypes>()))
+                .Returns(true);
+
+            // Act
+            Action act = () => service.Update(
+                managementFile.Internal_Id,
+                managementFile,
+                new List<UserOverrideCode>());
+
+            // Assert
+            act.Should().Throw<NotAuthorizedException>()
+                .WithMessage("User does not have edit access to this Management File");
+
+            repository.Verify(x => x.Update(
+                It.IsAny<long>(),
+                It.IsAny<PimsManagementFile>()), Times.Never);
         }
         #endregion
 
@@ -763,7 +817,11 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
@@ -797,6 +855,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
 
             var property = EntityHelper.CreateProperty(12345, regionCode: 1);
@@ -805,6 +864,9 @@ namespace Pims.Api.Test.Services
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
             repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(managementFile);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var propertyRepository = this._helper.GetService<Mock<IPropertyRepository>>();
             propertyRepository.Setup(x => x.GetByPid(It.IsAny<int>(), true)).Returns(property);
@@ -847,11 +909,15 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
 
             var property = EntityHelper.CreateProperty(1, regionCode: 1);
             managementFile.PimsManagementFileProperties = new List<PimsManagementFileProperty>() { new PimsManagementFileProperty() { Internal_Id = 0, Property = property, PropertyId = 1 } };
             var managementFileProperties = new List<PimsManagementFileProperty>() { new PimsManagementFileProperty() { Internal_Id = 1, Property = property, PropertyId = 1 } };
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
@@ -894,6 +960,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
 
             var property = EntityHelper.CreateProperty(12345, regionCode: 1);
@@ -905,6 +972,9 @@ namespace Pims.Api.Test.Services
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
             repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(managementFile);
             repository.Setup(x => x.GetByName(It.IsAny<string>())).Returns(managementFile);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var filePropertyRepository = this._helper.GetService<Mock<IManagementFilePropertyRepository>>();
             filePropertyRepository.Setup(x => x.GetPropertiesByManagementFileId(It.IsAny<long>())).Returns(managementFile.PimsManagementFileProperties.ToList());
@@ -951,6 +1021,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
 
             var property = EntityHelper.CreateProperty(12345, regionCode: 1);
@@ -961,6 +1032,9 @@ namespace Pims.Api.Test.Services
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
             repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(managementFile);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var filePropertyRepository = this._helper.GetService<Mock<IManagementFilePropertyRepository>>();
             filePropertyRepository.Setup(x => x.GetPropertiesByManagementFileId(It.IsAny<long>())).Returns(managementFile.PimsManagementFileProperties.ToList());
@@ -1021,11 +1095,15 @@ namespace Pims.Api.Test.Services
 
             var managementFile = EntityHelper.CreateManagementFile();
             managementFile.PimsManagementFileProperties = new List<PimsManagementFileProperty>() { new PimsManagementFileProperty() { Internal_Id = 1, Property = property } };
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
 
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
             repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(managementFile);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var filePropertyRepository = this._helper.GetService<Mock<IManagementFilePropertyRepository>>();
             filePropertyRepository.Setup(x => x.GetPropertiesByManagementFileId(It.IsAny<long>())).Returns(new List<PimsManagementFileProperty>() { new PimsManagementFileProperty() { Internal_Id = 1, Property = property, PropertyName = "updated" } });
@@ -1065,11 +1143,15 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             var property = EntityHelper.CreateProperty(12345);
 
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
             repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(managementFile);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var filePropertyRepository = this._helper.GetService<Mock<IManagementFilePropertyRepository>>();
             filePropertyRepository.Setup(x => x.GetPropertiesByManagementFileId(It.IsAny<long>())).Returns(new List<PimsManagementFileProperty>() { new PimsManagementFileProperty() { Internal_Id = 1, Property = property } });
@@ -1107,6 +1189,10 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile(1);
+            managementFile.RegionCode = 1;
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var deletedProperty = EntityHelper.CreateProperty(12345);
             deletedProperty.PimsPropertyResearchFiles = new List<PimsPropertyResearchFile>();
@@ -1158,6 +1244,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile(1);
+            managementFile.RegionCode = 1;
 
             var deletedProperty = EntityHelper.CreateProperty(12345);
             deletedProperty.PimsPropertyResearchFiles = new List<PimsPropertyResearchFile>();
@@ -1166,6 +1253,9 @@ namespace Pims.Api.Test.Services
 
             var updatedManagementFile = EntityHelper.CreateManagementFile(1);
             updatedManagementFile.PimsManagementFileProperties.Clear();
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
@@ -1228,6 +1318,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
 
             var property = EntityHelper.CreateProperty(12345, regionCode: 1);
@@ -1236,6 +1327,9 @@ namespace Pims.Api.Test.Services
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
             repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(managementFile);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var propertyRepository = this._helper.GetService<Mock<IPropertyRepository>>();
             propertyRepository.Setup(x => x.GetByPid(It.IsAny<int>(), true)).Returns(property);
@@ -1269,10 +1363,14 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
 
             var property = EntityHelper.CreateProperty(12345, regionCode: 1);
             managementFile.PimsManagementFileProperties = new List<PimsManagementFileProperty>() { new PimsManagementFileProperty() { Property = property, Internal_Id = 1, IsActive = true } };
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             repository.Setup(x => x.GetRowVersion(It.IsAny<long>())).Returns(1);
@@ -1353,7 +1451,11 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             PimsProperty retiredProperty = new PimsProperty()
             {
@@ -1449,7 +1551,11 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyAdd, Permissions.PropertyView);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             managementFile.ConcurrencyControlNumber = 1;
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             PimsProperty property = new PimsProperty()
             {
@@ -1691,6 +1797,8 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
+
             var person = EntityHelper.CreatePerson(1, "tester", "chester");
             var contact = new PimsManagementFileContact()
             {
@@ -1700,7 +1808,12 @@ namespace Pims.Api.Test.Services
             };
 
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
+            repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(managementFile);
             repository.Setup(x => x.AddContact(It.IsAny<PimsManagementFileContact>())).Returns(contact);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var activityRepository = this._helper.GetService<Mock<IManagementActivityRepository>>();
 
@@ -1736,6 +1849,8 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
+
             var person = EntityHelper.CreatePerson(1, "tester", "chester");
             var contact = new PimsManagementFileContact()
             {
@@ -1746,7 +1861,12 @@ namespace Pims.Api.Test.Services
             };
 
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
+            repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(managementFile);
             repository.Setup(x => x.UpdateContact(It.IsAny<PimsManagementFileContact>())).Returns(contact);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var activityRepository = this._helper.GetService<Mock<IManagementActivityRepository>>();
 
@@ -1783,9 +1903,13 @@ namespace Pims.Api.Test.Services
             var service = this.CreateManagementServiceWithPermissions(Permissions.ManagementEdit);
 
             var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
             var repository = this._helper.GetService<Mock<IManagementFileRepository>>();
             repository.Setup(x => x.DeleteContact(It.IsAny<long>(), It.IsAny<long>()));
             repository.Setup(x => x.GetById(It.IsAny<long>())).Returns(managementFile);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>())).Returns(EntityHelper.CreateUser("Test", regionCode: 1));
 
             var activityRepository = this._helper.GetService<Mock<IManagementActivityRepository>>();
 

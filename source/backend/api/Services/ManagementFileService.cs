@@ -136,6 +136,7 @@ namespace Pims.Api.Services
             // validate management file state before proceeding with any database updates
             var currentManagementFile = _managementFileRepository.GetById(id);
             ValidateFileBeforeUpdate(managementFile, currentManagementFile);
+            currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
             var cannotDetermineRegion = _lookupRepository.GetAllRegions().FirstOrDefault(x => x.RegionName == "Cannot determine");
             if (managementFile.RegionCode == cannotDetermineRegion.RegionCode)
@@ -197,6 +198,7 @@ namespace Pims.Api.Services
             _user.ThrowInvalidAccessToManagementFile(_userRepository, _managementFileRepository, _projectRepository, managementFile.Internal_Id);
 
             var currentManagementFile = _managementFileRepository.GetById(managementFile.ManagementFileId);
+
             var currentManagementStatus = _managementStatusSolver.GetCurrentManagementStatus(currentManagementFile?.ManagementFileStatusTypeCode);
             if (!_managementStatusSolver.CanEditProperties(currentManagementStatus))
             {
@@ -204,6 +206,7 @@ namespace Pims.Api.Services
             }
 
             ValidateVersion(managementFile.Internal_Id, managementFile.ConcurrencyControlNumber);
+            currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
             // Get the current properties in the management file
             var currentFileProperties = _managementFilePropertyRepository.GetPropertiesByManagementFileId(managementFile.Internal_Id);
@@ -332,6 +335,9 @@ namespace Pims.Api.Services
             _logger.LogInformation("Creating file contact");
             _user.ThrowIfNotAuthorized(Permissions.ManagementEdit);
 
+            var currentManagementFile = _managementFileRepository.GetById(contact.ManagementFileId.Value);
+            currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
+
             _managementFileRepository.AddContact(contact);
             _managementActivityRepository.CommitTransaction();
 
@@ -342,6 +348,9 @@ namespace Pims.Api.Services
         {
             _logger.LogInformation("Updating file contact...");
             _user.ThrowIfNotAuthorized(Permissions.ManagementEdit);
+
+            var currentManagementFile = _managementFileRepository.GetById(contact.ManagementFileId.Value);
+            currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
             _managementFileRepository.UpdateContact(contact);
             _managementActivityRepository.CommitTransaction();
@@ -354,11 +363,28 @@ namespace Pims.Api.Services
             _logger.LogInformation("Deleting file contact...");
             _user.ThrowIfNotAuthorized(Permissions.ManagementEdit);
             _user.ThrowInvalidAccessToManagementFile(_userRepository, _managementFileRepository, _projectRepository, managementFileId);
+            var currentManagementFile = _managementFileRepository.GetById(managementFileId);
+            currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
             _managementFileRepository.DeleteContact(managementFileId, contactId);
             _managementActivityRepository.CommitTransaction();
 
             return true;
+        }
+
+        public bool CanEdit(long managementFileId)
+        {
+           if(!_user.HasPermission(Permissions.ManagementEdit))
+           {
+               return false;
+           }
+
+           var managementFile = _managementFileRepository.GetById(managementFileId);
+           return managementFile.CanEditManagementFile(
+                _user,
+                _userRepository,
+                _projectRepository,
+                _lookupRepository);
         }
 
         private static void ValidateStaff(PimsManagementFile managementFile)

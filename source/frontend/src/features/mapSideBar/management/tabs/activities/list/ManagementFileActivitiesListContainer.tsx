@@ -16,11 +16,12 @@ export interface IPropertyManagementActivitiesListContainerProps {
   managementFileId: number;
   statusSolver: ManagementStatusUpdateSolver;
   View: React.FC<IManagementActivitiesListViewProps>;
+  canEdit: boolean;
 }
 
 const ManagementFileActivitiesListContainer: React.FunctionComponent<
   IPropertyManagementActivitiesListContainerProps
-> = ({ managementFileId, statusSolver, View }) => {
+> = ({ managementFileId, statusSolver, View, canEdit }) => {
   const isMounted = useIsMounted();
   const { setModalContent, setDisplayModal } = useModalContext();
   const [propertyActivities, setPropertyActivities] = useState<PropertyActivityRow[]>([]);
@@ -65,7 +66,7 @@ const ManagementFileActivitiesListContainer: React.FunctionComponent<
     pathGenerator.showDetail('management', managementFileId, 'activities', activityId, false);
   };
 
-  const canEditActivities: boolean = statusSolver?.canEditActivities();
+  const canEditActivities: boolean = canEdit && statusSolver?.canEditActivities();
 
   return (
     <View

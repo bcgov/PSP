@@ -1,4 +1,5 @@
 import Claims from '@/constants/claims';
+import { screen, within } from '@testing-library/react';
 import { getEmptyPerson } from '@/mocks/contacts.mock';
 import { getEmptyOrganization } from '@/mocks/organization.mock';
 import { toTypeCode } from '@/utils/formUtils';
@@ -382,5 +383,122 @@ describe('ManagementSummaryView component', () => {
     expect(queryByTestId('management-product')).toHaveTextContent(
       '00055 AVALANCHE & PROGRAM REVIEW',
     );
+  });
+
+  it.each([
+    {
+      scenario: 'allows editing on an editable active file',
+      canEdit: true,
+      claim: true,
+      status: ApiGen_CodeTypes_ManagementFileStatusTypes.ACTIVE,
+      visible: true,
+    },
+    {
+      scenario: 'keeps the section visible but hides the action on a read-only file',
+      canEdit: false,
+      claim: true,
+      status: ApiGen_CodeTypes_ManagementFileStatusTypes.ACTIVE,
+      visible: false,
+    },
+    {
+      scenario: 'hides the action without the required claim',
+      canEdit: true,
+      claim: false,
+      status: ApiGen_CodeTypes_ManagementFileStatusTypes.ACTIVE,
+      visible: false,
+    },
+    {
+      scenario: 'hides the action on an archived file',
+      canEdit: true,
+      claim: true,
+      status: ApiGen_CodeTypes_ManagementFileStatusTypes.ARCHIVED,
+      visible: false,
+    },
+  ])('$scenario', async ({ canEdit, claim, status, visible }) => {
+    const managementFile = {
+      ...mockManagementFileResponse(),
+      id: 18,
+      canEdit,
+      fileStatusTypeCode: toTypeCode(status),
+    };
+    const claims = [Claims.MANAGEMENT_VIEW];
+    if (claim) claims.push(Claims.MANAGEMENT_EDIT);
+
+    const { getByTestId, queryByTitle } = render(
+      <ManagementSummaryView
+        managementFile={managementFile}
+        managementFileContacts={[]}
+        fileStatusSolver={new ManagementStatusUpdateSolver(managementFile)}
+        isLoading={false}
+        responsiblePayerPerson={null}
+        responsiblePayerOrganization={null}
+        primaryContact={null}
+        onFileEdit={vi.fn()}
+        onAddContact={vi.fn()}
+        onEditContact={vi.fn()}
+        onDeleteContact={vi.fn()}
+      />,
+      { useMockAuthentication: true, claims },
+    );
+    await waitForEffects();
+    expect(getByTestId('management-status')).toBeVisible();
+    const action = queryByTitle('Edit management file');
+    if (visible) {
+      expect(action).toBeVisible();
+    } else {
+      expect(action).not.toBeInTheDocument();
+    }
+  });
+
+  it('displays add, edit and delete contact actions when the file is editable', async () => {
+    await setup({
+      props: {
+        managementFile: {
+          ...mockManagementFileResponse(),
+          canEdit: true,
+        },
+      },
+      claims: [Claims.MANAGEMENT_EDIT],
+    });
+
+    await waitForEffects();
+
+    const table = screen.getByTestId('ManagementFileContactsContactsTable');
+
+    const rows = within(table).getAllByRole('row').slice(1);
+
+    expect(rows.length).toBeGreaterThan(0);
+    expect(screen.getByText('Add a Contact')).toBeVisible();
+
+    rows.forEach(row => {
+      expect(within(row).getByTitle('Delete contact')).toBeVisible();
+      expect(within(row).getAllByRole('button')).toHaveLength(2);
+    });
+  });
+
+  it('hides add, edit and delete contact actions when the file is read-only', async () => {
+    await setup({
+      props: {
+        managementFile: {
+          ...mockManagementFileResponse(),
+          canEdit: false,
+        },
+      },
+      claims: [Claims.MANAGEMENT_EDIT],
+    });
+
+    await waitForEffects();
+
+    const table = screen.getByTestId('ManagementFileContactsContactsTable');
+
+    const rows = within(table).getAllByRole('row').slice(1);
+
+    expect(rows.length).toBeGreaterThan(0);
+    expect(screen.queryByText('Add a Contact')).not.toBeInTheDocument();
+
+    rows.forEach(row => {
+      expect(within(row).queryByTitle('Delete contact')).not.toBeInTheDocument();
+      expect(within(row).queryAllByRole('button')).toHaveLength(0);
+    });
   });
 });

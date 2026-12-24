@@ -733,8 +733,24 @@ namespace Pims.Api.Test.Services
         {
             // Arrange
             var service = this.CreatePropertyServiceWithPermissions(Permissions.ManagementAdd, Permissions.PropertyEdit);
+
+            var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
+
+            var activity = new PimsManagementActivity()
+            {
+                ManagementFileId = managementFile.Internal_Id,
+            };
+
+            var managementFileRepository = this._helper.GetService<Mock<IManagementFileRepository>>();
+            managementFileRepository.Setup(x => x.GetById(It.IsAny<long>()))
+                .Returns(managementFile);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(EntityHelper.CreateUser("Test", regionCode: 1));
+
             var repository = this._helper.GetService<Mock<IManagementActivityRepository>>();
-            var activity = new PimsManagementActivity();
 
             // Act
             var result = service.CreateActivity(activity);
@@ -742,6 +758,37 @@ namespace Pims.Api.Test.Services
             // Assert
             activity.MgmtActivityStatusTypeCode.Should().Be("NOTSTARTED");
             repository.Verify(x => x.Create(It.IsAny<PimsManagementActivity>()), Times.Once);
+        }
+
+        [Fact]
+        public void Create_PropertyManagementActivity_NullManagementFileId_Success()
+        {
+            // Arrange
+            var service = this.CreatePropertyServiceWithPermissions(
+                Permissions.ManagementAdd, Permissions.PropertyEdit);
+
+            var activity = new PimsManagementActivity()
+            {
+                ManagementFileId = null,
+            };
+
+            var repository = this._helper.GetService<Mock<IManagementActivityRepository>>();
+            var managementFileRepository = this._helper.GetService<Mock<IManagementFileRepository>>();
+
+            repository.Setup(x => x.Create(It.IsAny<PimsManagementActivity>()))
+                .Returns(activity);
+
+            // Act
+            var result = service.CreateActivity(activity);
+
+            // Assert
+            result.Should().NotBeNull();
+            result.ManagementFileId.Should().BeNull();
+            result.MgmtActivityStatusTypeCode.Should().Be("NOTSTARTED");
+
+            repository.Verify(x => x.Create(It.IsAny<PimsManagementActivity>()), Times.Once);
+            repository.Verify(x => x.CommitTransaction(), Times.Once);
+            managementFileRepository.Verify(x => x.GetById(It.IsAny<long>()), Times.Never);
         }
 
         [Fact]
@@ -809,17 +856,61 @@ namespace Pims.Api.Test.Services
         }
 
         [Fact]
+        public void Update_PropertyManagement_Activity_NullManagementFileId_Success()
+        {
+            // Arrange
+            var service = this.CreatePropertyServiceWithPermissions(
+                Permissions.ManagementEdit, Permissions.PropertyEdit);
+
+            var activity = new PimsManagementActivity()
+            {
+                ManagementActivityId = 10,
+                ManagementFileId = null,
+            };
+
+            var repository = this._helper.GetService<Mock<IManagementActivityRepository>>();
+            var managementFileRepository = this._helper.GetService<Mock<IManagementFileRepository>>();
+
+            repository.Setup(x => x.Update(It.IsAny<PimsManagementActivity>()))
+                .Returns(activity);
+
+            // Act
+            var result = service.UpdateActivity(activity);
+
+            // Assert
+            result.Should().NotBeNull();
+            result.ManagementFileId.Should().BeNull();
+
+            repository.Verify(x => x.Update(It.IsAny<PimsManagementActivity>()), Times.Once);
+            repository.Verify(x => x.CommitTransaction(), Times.Once);
+            managementFileRepository.Verify(x => x.GetById(It.IsAny<long>()), Times.Never);
+        }
+
+        [Fact]
         public void Update_PropertyManagement_Activity_Success()
         {
             // Arrange
             var service = this.CreatePropertyServiceWithPermissions(Permissions.ManagementEdit, Permissions.PropertyEdit);
-            var repository = this._helper.GetService<Mock<IManagementActivityRepository>>();
-            repository.Setup(x => x.Update(It.IsAny<PimsManagementActivity>())).Returns(new PimsManagementActivity());
 
-            // Act
-            var result = service.UpdateActivity(new PimsManagementActivity()
+            var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
+
+            var managementFileRepository = this._helper.GetService<Mock<IManagementFileRepository>>();
+            managementFileRepository.Setup(x => x.GetById(It.IsAny<long>()))
+                .Returns(managementFile);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(EntityHelper.CreateUser("Test", regionCode: 1));
+
+            var repository = this._helper.GetService<Mock<IManagementActivityRepository>>();
+            repository.Setup(x => x.Update(It.IsAny<PimsManagementActivity>()))
+                .Returns(new PimsManagementActivity());
+
+            var activity = new PimsManagementActivity()
             {
                 ManagementActivityId = 10,
+                ManagementFileId = managementFile.Internal_Id,
                 PimsManagementActivityProperties = new List<PimsManagementActivityProperty>()
                 {
                     new PimsManagementActivityProperty()
@@ -835,7 +926,10 @@ namespace Pims.Api.Test.Services
                         ManagementActivityId = 11,
                     }
                 }
-            });
+            };
+
+            // Act
+            var result = service.UpdateActivity(activity);
 
             // Assert
             result.Should().NotBeNull();
@@ -1185,6 +1279,5 @@ namespace Pims.Api.Test.Services
         }
 
         #endregion
-
     }
 }
