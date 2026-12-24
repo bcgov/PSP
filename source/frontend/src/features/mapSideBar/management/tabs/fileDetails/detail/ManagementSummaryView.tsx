@@ -179,6 +179,7 @@ export const ManagementSummaryView: React.FunctionComponent<IManagementSummaryVi
             addButtonText="Add a Contact"
             addButtonIcon={<FaUserPlus size={'2rem'} />}
             onButtonAction={() => onAddContact()}
+            isAddEnabled={managementFile.canEdit === true}
           />
         }
       >
@@ -187,6 +188,7 @@ export const ManagementSummaryView: React.FunctionComponent<IManagementSummaryVi
           managementFileContacts={managementFileContacts ?? []}
           onContactEdit={onEditContact}
           onContactDelete={onDeleteContact}
+          canEdit={managementFile.canEdit === true}
         />
       </Section>
 

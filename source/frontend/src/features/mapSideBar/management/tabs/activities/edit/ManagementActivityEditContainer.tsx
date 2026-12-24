@@ -1,9 +1,11 @@
 import { useCallback, useContext, useEffect, useState } from 'react';
+import { Redirect } from 'react-router-dom';
 
 import { SideBarContext } from '@/features/mapSideBar/context/sidebarContext';
 import useActivityContactRetriever from '@/features/mapSideBar/property/tabs/propertyDetailsManagement/activity/hooks';
 import usePathGenerator from '@/features/mapSideBar/shared/sidebarPathGenerator';
 import { useManagementActivityRepository } from '@/hooks/repositories/useManagementActivityRepository';
+import { ApiGen_CodeTypes_FileTypes } from '@/models/api/generated/ApiGen_CodeTypes_FileTypes';
 import { ApiGen_Concepts_FileProperty } from '@/models/api/generated/ApiGen_Concepts_FileProperty';
 import { ApiGen_Concepts_ManagementActivity } from '@/models/api/generated/ApiGen_Concepts_ManagementActivity';
 import { ApiGen_Concepts_ManagementFile } from '@/models/api/generated/ApiGen_Concepts_ManagementFile';
@@ -133,6 +135,13 @@ export const ManagementActivityEditContainer: React.FunctionComponent<
       fetchActivity();
     }
   }, [managementFileId, fetchActivity, initialValues]);
+
+  // Wait until the matching management file is loaded before checking access
+  const isFileLoaded =
+    file?.fileType === ApiGen_CodeTypes_FileTypes.Management && file.id === managementFileId;
+  if (isFileLoaded && castedFile.canEdit !== true) {
+    return <Redirect to={`/mapview/sidebar/management/${managementFileId}/activities`} />;
+  }
 
   return exists(castedFile) && isValidId(castedFile?.id) && exists(initialValues) ? (
     <View

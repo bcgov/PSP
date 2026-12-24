@@ -73,7 +73,6 @@ namespace Pims.Api.Services
             _user.ThrowIfNotAuthorized(Permissions.ManagementAdd);
             ArgumentNullException.ThrowIfNull(managementFile);
             managementFile.ThrowMissingContractorInTeam(_user, _userRepository, _projectRepository);
-            managementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
             // validate the new file region
             var cannotDetermineRegion = _lookupRepository.GetAllRegions().FirstOrDefault(x => x.RegionName == "Cannot determine");
@@ -336,7 +335,7 @@ namespace Pims.Api.Services
             _logger.LogInformation("Creating file contact");
             _user.ThrowIfNotAuthorized(Permissions.ManagementEdit);
 
-            var currentManagementFile = _managementFileRepository.GetById(contact.Internal_Id);
+            var currentManagementFile = _managementFileRepository.GetById(contact.ManagementFileId.Value);
             currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
             _managementFileRepository.AddContact(contact);
@@ -350,7 +349,7 @@ namespace Pims.Api.Services
             _logger.LogInformation("Updating file contact...");
             _user.ThrowIfNotAuthorized(Permissions.ManagementEdit);
 
-            var currentManagementFile = _managementFileRepository.GetById(contact.Internal_Id);
+            var currentManagementFile = _managementFileRepository.GetById(contact.ManagementFileId.Value);
             currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
 
             _managementFileRepository.UpdateContact(contact);

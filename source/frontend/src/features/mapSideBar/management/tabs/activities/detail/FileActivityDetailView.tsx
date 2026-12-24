@@ -128,6 +128,7 @@ export const FileActivityDetailView: React.FunctionComponent<
                   addButtonText="Add a Management Document"
                   relationshipType={ApiGen_CodeTypes_DocumentRelationType.ManagementActivities}
                   disableAdd={!props.canEditDocuments}
+                  canEdit={props.canEditDocuments}
                 />
                 <DocumentActivityListContainer
                   title={'Related Documents'}

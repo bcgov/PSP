@@ -364,8 +364,11 @@ namespace Pims.Api.Services
             _logger.LogInformation("Creating property Activity...");
             _user.ThrowIfNotAllAuthorized(Permissions.ManagementAdd, Permissions.PropertyEdit);
 
-            var currentManagementFile = _managementFileRepository.GetById(managementActivity.ManagementFileId ?? throw new BadRequestException("Management file id is required."));
-            currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
+            if(managementActivity.ManagementFileId != null)
+            {
+                var currentManagementFile = _managementFileRepository.GetById(managementActivity.ManagementFileId.Value);
+                currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
+            }
 
             if (managementActivity.MgmtActivityStatusTypeCode == null)
             {
@@ -384,8 +387,11 @@ namespace Pims.Api.Services
             _logger.LogInformation("Updating property Activity with Id: {ActivityId}", managementActivity.Internal_Id);
             _user.ThrowIfNotAllAuthorized(Permissions.ManagementEdit, Permissions.PropertyEdit);
 
-            var currentManagementFile = _managementFileRepository.GetById(managementActivity.ManagementFileId ?? throw new BadRequestException("Management file id is required."));
-            currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
+            if(managementActivity.ManagementFileId != null)
+            {
+                var currentManagementFile = _managementFileRepository.GetById(managementActivity.ManagementFileId.Value);
+                currentManagementFile.ThrowIfCannotEditManagementFile(_user, _userRepository, _projectRepository, _lookupRepository);
+            }
 
             var managementActivityResult = _managementActivityRepository.Update(managementActivity);
             _managementActivityRepository.CommitTransaction();

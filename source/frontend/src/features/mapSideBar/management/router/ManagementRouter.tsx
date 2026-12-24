@@ -32,6 +32,18 @@ export const ManagementRouter: React.FC<IManagementRouterProps> = props => {
     return null;
   }
 
+  // read-only file: leave edit mode, except for property routes (handled in FilePropertyRouter)
+  if (props.isEditing && props.managementFile.canEdit !== true) {
+    return (
+      <Switch>
+        <Route path={`${stripTrailingSlash(path)}/property`}>
+          <></>
+        </Route>
+        <Redirect to={`${stripTrailingSlash(url)}/${FileTabType.FILE_DETAILS}`} />
+      </Switch>
+    );
+  }
+
   // render edit forms
   if (props.isEditing) {
     return (

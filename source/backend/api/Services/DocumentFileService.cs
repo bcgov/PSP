@@ -43,7 +43,6 @@ namespace Pims.Api.Services
         private readonly ILeaseRepository _leaseRepository;
         private readonly IDispositionFileRepository _dispositionFileRepository;
         private readonly IManagementFileRepository _managementFileRepository;
-        private readonly IManagementActivityRepository _managementActivityRepository;
 
         public DocumentFileService(
             ClaimsPrincipal user,
@@ -64,8 +63,7 @@ namespace Pims.Api.Services
             ILookupRepository lookupRepository,
             IProjectRepository projectRepository,
             ILeaseRepository leaseRepository,
-            IDispositionFileRepository dispositionFileRepository,
-            IManagementActivityRepository managementActivityRepository)
+            IDispositionFileRepository dispositionFileRepository)
             : base(user, logger)
         {
             _documentService = documentService;
@@ -77,7 +75,6 @@ namespace Pims.Api.Services
             _managementActivityDocumentRepository = managementActivityDocumentRepository;
             _dispositionFileDocumentRepository = dispositionFileDocumentRepository;
             _managementFileDocumentRepository = managementFileDocumentRepository;
-            _managementActivityRepository = managementActivityRepository;
             _propertyDocumentRepository = propertyDocumentRepository;
             _documentQueueRepository = documentQueueRepository;
             _userRepository = userRepository;

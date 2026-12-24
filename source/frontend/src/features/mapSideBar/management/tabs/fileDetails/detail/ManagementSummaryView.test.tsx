@@ -1,4 +1,5 @@
 import Claims from '@/constants/claims';
+import { screen, within } from '@testing-library/react';
 import { getEmptyPerson } from '@/mocks/contacts.mock';
 import { getEmptyOrganization } from '@/mocks/organization.mock';
 import { toTypeCode } from '@/utils/formUtils';
@@ -447,5 +448,61 @@ describe('ManagementSummaryView component', () => {
     } else {
       expect(action).not.toBeInTheDocument();
     }
+  });
+
+  it('displays add, edit and delete contact actions when the file is editable', async () => {
+    await setup({
+      props: {
+        managementFile: {
+          ...mockManagementFileResponse(),
+          canEdit: true,
+        },
+      },
+      claims: [Claims.MANAGEMENT_EDIT],
+    });
+
+    await waitForEffects();
+
+    const table = screen.getByTestId(
+      'ManagementFileContactsContactsTable',
+    );
+
+    const rows = within(table).getAllByRole('row').slice(1);
+
+    expect(rows.length).toBeGreaterThan(0);
+    expect(screen.getByText('Add a Contact')).toBeVisible();
+
+    rows.forEach(row => {
+      expect(within(row).getByTitle('Delete contact')).toBeVisible();
+      expect(within(row).getAllByRole('button')).toHaveLength(2);
+    });
+  });
+
+  it('hides add, edit and delete contact actions when the file is read-only', async () => {
+    await setup({
+      props: {
+        managementFile: {
+          ...mockManagementFileResponse(),
+          canEdit: false,
+        },
+      },
+      claims: [Claims.MANAGEMENT_EDIT],
+    });
+
+    await waitForEffects();
+
+    const table = screen.getByTestId(
+      'ManagementFileContactsContactsTable',
+    );
+
+    const rows = within(table).getAllByRole('row').slice(1);
+
+    expect(rows.length).toBeGreaterThan(0);
+    expect(screen.queryByText('Add a Contact')).not.toBeInTheDocument();
+
+    rows.forEach(row => {
+      expect(within(row).queryByTitle('Delete contact')).not.toBeInTheDocument();
+      expect(within(row).queryAllByRole('button')).toHaveLength(0);
+    });
   });
 });

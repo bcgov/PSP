@@ -19,11 +19,13 @@ import { formatApiPersonNames } from '@/utils/personUtils';
 
 interface IManagementFileContacstListProps {
   managementFileContacts: ApiGen_Concepts_ManagementFileContact[];
+  canEdit: boolean;
   onContactEdit: (contactId: number) => void;
   onContactDelete: (contactId: number) => void;
 }
 
 export function createContactTableColumns(
+  canEdit: boolean,
   onEdit: (managementFileContactId: number) => void,
   onDelete: (managementFileContactId: number) => void,
 ) {
@@ -108,14 +110,14 @@ export function createContactTableColumns(
         const { hasClaim } = useKeycloakWrapper();
         return (
           <ActionsDiv>
-            {hasClaim(Claims.MANAGEMENT_EDIT) && (
+            {hasClaim(Claims.MANAGEMENT_EDIT) && canEdit && (
               <LinkButton
                 icon={<FaEdit size={'2rem'} />}
                 onClick={() => cellProps.row.original.id && onEdit(cellProps.row.original.id)}
               ></LinkButton>
             )}
 
-            {hasClaim(Claims.MANAGEMENT_EDIT) && (
+            {hasClaim(Claims.MANAGEMENT_EDIT) && canEdit && (
               <RemoveIconButton
                 id={`contact-delete-${cellProps.row.id}`}
                 data-testId={`contact-delete-${cellProps.row.id}`}
@@ -134,6 +136,7 @@ export function createContactTableColumns(
 
 const ManagementFileContactsList: React.FunctionComponent<IManagementFileContacstListProps> = ({
   managementFileContacts,
+  canEdit,
   onContactEdit,
   onContactDelete,
 }) => {
@@ -174,7 +177,7 @@ const ManagementFileContactsList: React.FunctionComponent<IManagementFileContacs
       manualSortBy={false}
       manualPagination={false}
       totalItems={managementFileContacts.length}
-      columns={createContactTableColumns(handleEdit, handleDelete)}
+      columns={createContactTableColumns(canEdit, handleEdit, handleDelete)}
       data={managementFileContacts ?? []}
       noRowsMessage="No contacts found"
     />
