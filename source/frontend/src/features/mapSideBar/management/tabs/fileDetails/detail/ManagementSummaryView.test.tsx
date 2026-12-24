@@ -463,9 +463,7 @@ describe('ManagementSummaryView component', () => {
 
     await waitForEffects();
 
-    const table = screen.getByTestId(
-      'ManagementFileContactsContactsTable',
-    );
+    const table = screen.getByTestId('ManagementFileContactsContactsTable');
 
     const rows = within(table).getAllByRole('row').slice(1);
 
@@ -491,9 +489,7 @@ describe('ManagementSummaryView component', () => {
 
     await waitForEffects();
 
-    const table = screen.getByTestId(
-      'ManagementFileContactsContactsTable',
-    );
+    const table = screen.getByTestId('ManagementFileContactsContactsTable');
 
     const rows = within(table).getAllByRole('row').slice(1);
 

@@ -3,10 +3,7 @@ import { vi } from 'vitest';
 
 import { ApiGen_Concepts_ManagementActivity } from '@/models/api/generated/ApiGen_Concepts_ManagementActivity';
 
-import {
-  FileActivityDetailView,
-  IFileActivityDetailViewProps,
-} from './FileActivityDetailView';
+import { FileActivityDetailView, IFileActivityDetailViewProps } from './FileActivityDetailView';
 
 vi.mock('@/hooks/useKeycloakWrapper', () => ({
   default: () => ({
@@ -72,17 +69,13 @@ describe('FileActivityDetailView', () => {
       setShow: vi.fn(),
     };
 
-    return render(
-      <FileActivityDetailView {...defaultProps} {...props} />,
-    );
+    return render(<FileActivityDetailView {...defaultProps} {...props} />);
   };
 
   it('displays edit actions when the file is editable', () => {
     setup();
 
-    expect(
-      screen.getByTitle('Edit File Property Activity'),
-    ).toBeInTheDocument();
+    expect(screen.getByTitle('Edit File Property Activity')).toBeInTheDocument();
 
     expect(
       screen.getByRole('button', {
@@ -97,9 +90,7 @@ describe('FileActivityDetailView', () => {
       canEditDocuments: false,
     });
 
-    expect(
-      screen.queryByTitle('Edit File Property Activity'),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByTitle('Edit File Property Activity')).not.toBeInTheDocument();
 
     expect(
       screen.queryByRole('button', {

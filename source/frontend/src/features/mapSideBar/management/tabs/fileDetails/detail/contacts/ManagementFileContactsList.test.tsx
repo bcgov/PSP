@@ -41,31 +41,31 @@ describe('ManagementFileContactsList', () => {
     );
   };
 
-    it('displays contact actions when the file is editable', () => {
-        setup(true);
+  it('displays contact actions when the file is editable', () => {
+    setup(true);
 
-        expect(screen.getByText('Test Organization')).toBeInTheDocument();
+    expect(screen.getByText('Test Organization')).toBeInTheDocument();
 
-        const row = screen.getByText('Test Organization').closest('[role="row"], tr');
+    const row = screen.getByText('Test Organization').closest('[role="row"], tr');
 
-        expect(row).not.toBeNull();
+    expect(row).not.toBeNull();
 
-        expect(within(row as HTMLElement).getAllByRole('button')).toHaveLength(2);
+    expect(within(row as HTMLElement).getAllByRole('button')).toHaveLength(2);
 
-        expect(screen.getByTitle('Delete contact')).toBeInTheDocument();
-    });
+    expect(screen.getByTitle('Delete contact')).toBeInTheDocument();
+  });
 
-    it('hides contact actions when the file is read-only', () => {
-        setup(false);
+  it('hides contact actions when the file is read-only', () => {
+    setup(false);
 
-        expect(screen.getByText('Test Organization')).toBeInTheDocument();
+    expect(screen.getByText('Test Organization')).toBeInTheDocument();
 
-        const row = screen.getByText('Test Organization').closest('[role="row"], tr');
+    const row = screen.getByText('Test Organization').closest('[role="row"], tr');
 
-        expect(row).not.toBeNull();
+    expect(row).not.toBeNull();
 
-        expect(within(row as HTMLElement).queryAllByRole('button')).toHaveLength(0);
+    expect(within(row as HTMLElement).queryAllByRole('button')).toHaveLength(0);
 
-        expect(screen.queryByTitle('Delete contact')).not.toBeInTheDocument();
-    });
+    expect(screen.queryByTitle('Delete contact')).not.toBeInTheDocument();
+  });
 });
