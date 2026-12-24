@@ -40,6 +40,7 @@ export interface ITakesDetailViewProps {
   onEdit: (takeId: number) => void;
   onAdd: () => void;
   onDelete: (takeId: number) => void;
+  canEdit: boolean;
 }
 
 export const TakesDetailView: React.FunctionComponent<ITakesDetailViewProps> = ({
@@ -50,6 +51,7 @@ export const TakesDetailView: React.FunctionComponent<ITakesDetailViewProps> = (
   onEdit,
   onAdd,
   onDelete,
+  canEdit,
 }) => {
   const cancelledTakes = takes?.filter(
     t => t.takeStatusTypeCode?.id === ApiGen_CodeTypes_AcquisitionTakeStatusTypes.CANCELLED,
@@ -115,7 +117,7 @@ export const TakesDetailView: React.FunctionComponent<ITakesDetailViewProps> = (
             cannotAddComponent={
               <TooltipIcon toolTipId={`takes-cannot-add-tooltip`} toolTip={cannotEditMessage} />
             }
-            isAddEnabled={statusSolver?.canEditTakes()}
+            isAddEnabled={statusSolver?.canEditTakes() && canEdit === true}
           />
         </H2>
         {[...nonCancelledTakes, ...cancelledTakes].map((take, index) => {
@@ -130,7 +132,7 @@ export const TakesDetailView: React.FunctionComponent<ITakesDetailViewProps> = (
                 <Row>
                   <Col md="10">Take {index + 1}</Col>
                   <Col md="2" className="d-flex align-items-center justify-content-end">
-                    {onEdit !== undefined && canEditTakes(take) ? (
+                    {onEdit !== undefined && canEditTakes(take) && canEdit === true ? (
                       <EditButton title="Edit take" onClick={() => onEdit(take.id)} />
                     ) : null}
                     {!canEditTakes(take) && (
@@ -140,7 +142,7 @@ export const TakesDetailView: React.FunctionComponent<ITakesDetailViewProps> = (
                       />
                     )}
 
-                    {canEditTakes(take) && (
+                    {canEditTakes(take) && canEdit === true && (
                       <RemoveIconButton
                         title="Remove take"
                         onRemove={() => {

@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using MapsterMapper;
 using Microsoft.Extensions.Logging;
+using Pims.Api.Helpers.Extensions;
 using Pims.Api.Models.CodeTypes;
 using Pims.Api.Models.Concepts.Document;
 using Pims.Api.Models.Requests.Document.Upload;
@@ -18,12 +19,18 @@ namespace Pims.Api.Services
 {
     public class FormDocumentService : BaseService, IFormDocumentService
     {
+        private readonly ClaimsPrincipal _user;
         private readonly ILogger _logger;
         private readonly IMapper _mapper;
         private readonly IFormTypeRepository _formTypeRepository;
         private readonly IDocumentService _documentService;
         private readonly IDocumentRepository _documentRepository;
         private readonly IAcquisitionFileFormRepository _acquisitionFileFormRepository;
+        private readonly IAcquisitionFileRepository _acquisitionFileRepository;
+
+        private readonly IUserRepository _userRepository;
+        private readonly IProjectRepository _projectRepository;
+        private readonly ILookupRepository _lookupRepository;
 
         public FormDocumentService(
             ClaimsPrincipal user,
@@ -32,15 +39,24 @@ namespace Pims.Api.Services
             IFormTypeRepository formTypeRepository,
             IDocumentService documentService,
             IDocumentRepository documentRepository,
-            IAcquisitionFileFormRepository acquisitionFileFormRepository)
+            IAcquisitionFileFormRepository acquisitionFileFormRepository,
+            IAcquisitionFileRepository acquisitionFileRepository,
+            IUserRepository userRepository,
+            IProjectRepository projectRepository,
+            ILookupRepository lookupRepository)
             : base(user, logger)
         {
+            _user = user;
             _logger = logger;
             _mapper = mapper;
             _formTypeRepository = formTypeRepository;
             _documentService = documentService;
             _documentRepository = documentRepository;
             _acquisitionFileFormRepository = acquisitionFileFormRepository;
+            _acquisitionFileRepository = acquisitionFileRepository;
+            _userRepository = userRepository;
+            _projectRepository = projectRepository;
+            _lookupRepository = lookupRepository;
         }
 
         public IList<PimsFormType> GetAllFormDocumentTypes()
@@ -130,6 +146,7 @@ namespace Pims.Api.Services
         {
             _logger.LogInformation("Adding acquisition form ...");
             this.User.ThrowIfNotAuthorized(Permissions.FormAdd);
+            ThrowIfCannotEditAcquisitionFile(acquisitionFileId);
 
             var createdFileForm = _acquisitionFileFormRepository.Add(new PimsAcquisitionFileForm() { AcquisitionFileId = acquisitionFileId, FormTypeCode = formType.FormTypeCode });
             _acquisitionFileFormRepository.CommitTransaction();
@@ -149,6 +166,8 @@ namespace Pims.Api.Services
         {
             _logger.LogInformation("Getting acquisition form by form file id {fileFormId}", fileFormId);
             this.User.ThrowIfNotAuthorized(Permissions.FormView, Permissions.AcquisitionFileView);
+            var acquisitionFileForm = _acquisitionFileFormRepository.GetByAcquisitionFileFormId(fileFormId);
+            ThrowIfCannotEditAcquisitionFile(acquisitionFileForm.AcquisitionFileId);
 
             var fileForm = _acquisitionFileFormRepository.GetByAcquisitionFileFormId(fileFormId);
             return fileForm;
@@ -162,6 +181,12 @@ namespace Pims.Api.Services
             var fileFormToDelete = _acquisitionFileFormRepository.TryDelete(fileFormId);
             _acquisitionFileFormRepository.CommitTransaction();
             return fileFormToDelete;
+        }
+
+        private void ThrowIfCannotEditAcquisitionFile(long acquisitionFileId)
+        {
+            var acquisitionFile = _acquisitionFileRepository.GetById(acquisitionFileId);
+            acquisitionFile.ThrowIfCannotEditAcquisitionFile(User, _userRepository, _projectRepository, _lookupRepository);
         }
     }
 }

@@ -188,6 +188,7 @@ export const LeaseTabsContainer: React.FC<ILeaseTabsContainerProps> = ({
           file={lease}
           statusUpdateSolver={statusSolver}
           View={CompensationListView}
+          canEdit={lease?.canEdit === true}
         />
       ),
       key: LeaseFileTabNames.compensation,

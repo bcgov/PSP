@@ -53,6 +53,7 @@ describe('TakesDetailView component', () => {
         onEdit={onEdit}
         onAdd={onAdd}
         onDelete={onDelete}
+        canEdit={true}
       />,
       {
         ...renderOptions,
