@@ -460,13 +460,44 @@ namespace Pims.Api.Test.Services
                 AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
             };
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
+
+            var property = EntityHelper.CreateProperty(1);
+            property.IsRetired = false;
+
+            var existingTake = new PimsTake()
+            {
+                TakeId = 100,
+                PropertyAcquisitionFileId = 1,
+                TakeStatusTypeCode =
+                    AcquisitionTakeStatusTypes.INPROGRESS.ToString(),
+
+                PropertyAcquisitionFile = new PimsPropertyAcquisitionFile()
+                {
+                    PropertyId = 1,
+                    Property = property
+                }
+            };
+
+            var updatedTake = new PimsTake()
+            {
+                TakeId = 100,
+                PropertyAcquisitionFileId = 1,
+                TakeStatusTypeCode =
+                    AcquisitionTakeStatusTypes.INPROGRESS.ToString()
+            };
+
+
             var takeRepository = this._helper.GetService<Mock<ITakeRepository>>();
-            takeRepository.Setup(x =>
-                x.UpdateTake(It.IsAny<PimsTake>()));
+            takeRepository.Setup(x => x.GetById(100)).Returns(existingTake);
+            takeRepository.Setup(x => x.UpdateTake(It.IsAny<PimsTake>())).Returns(updatedTake);
+            takeRepository.Setup(x => x.GetAllByPropertyId(It.IsAny<long>())).Returns(new List<PimsTake>() {existingTake});
+
+            var propertyRepository = this._helper.GetService<Mock<IPropertyRepository>>();
+            propertyRepository.Setup(x => x.GetAllAssociationsById(1)).Returns(property);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
-            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
-            acqRepository.Setup(x => x.GetProperty(It.IsAny<long>())).Returns(new PimsProperty());
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(1)).Returns(acqFile);
+            acqRepository.Setup(x => x.GetProperty(1)).Returns(new PimsProperty());
 
             SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
 
@@ -474,11 +505,73 @@ namespace Pims.Api.Test.Services
             solver.Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>())).Returns(true);
 
             // Act
-            var result = service.UpdateAcquisitionPropertyTake(1, new PimsTake());
+            var result = service.UpdateAcquisitionPropertyTake(1, existingTake);
 
             // Assert
+            result.Should().NotBeNull();
             takeRepository.Verify(x => x.UpdateTake(It.IsAny<PimsTake>()), Times.Once);
+            takeRepository.Verify(x => x.CommitTransaction(), Times.Once);
         }
+
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Update_AcquisitionFile_Active_UpdateTake_IsRetired(bool isAdmin)
+        {
+            // Arrange
+            var service = isAdmin? this.CreateWithPermissions(Permissions.PropertyView,Permissions.AcquisitionFileView,Permissions.SystemAdmin): this.CreateWithPermissions(Permissions.PropertyView,Permissions.AcquisitionFileView);
+            var acqFile = new PimsAcquisitionFile()
+            {
+                RegionCode = 1,
+                AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
+            };
+
+            var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(acqFile);
+
+            SetupAuthorizedAcquisitionUser(acqFile.RegionCode);
+
+            var property = EntityHelper.CreateProperty(1);
+            property.IsRetired = true;
+
+            var propertyRepository = this._helper.GetService<Mock<IPropertyRepository>>();
+
+            propertyRepository.Setup(x => x.GetAllAssociationsById(It.IsAny<long>())).Returns(property);
+
+            var existingTake = new PimsTake()
+            {
+                TakeId = 100,
+                PropertyAcquisitionFileId = 1,
+                TakeStatusTypeCode = AcquisitionTakeStatusTypes.INPROGRESS.ToString(),
+                PropertyAcquisitionFile = new PimsPropertyAcquisitionFile()
+                {
+                    PropertyId = 1,
+                    Property = property
+                }
+            };
+
+            var takeRepository = this._helper.GetService<Mock<ITakeRepository>>();
+            takeRepository.Setup(x => x.GetById(100)).Returns(existingTake);
+            takeRepository.Setup(x => x.GetAllByPropertyId(It.IsAny<long>())).Returns(new List<PimsTake>() { existingTake });
+
+            var solver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();
+            solver.Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>())).Returns(true);
+
+            // Act
+            Action act = () => service.UpdateAcquisitionPropertyTake(1, new PimsTake()
+            {
+                TakeId = 100,
+                PropertyAcquisitionFileId = 1,
+                TakeStatusTypeCode = AcquisitionTakeStatusTypes.INPROGRESS.ToString()
+            });
+
+            // Assert
+            act.Should().Throw<BusinessRuleViolationException>().WithMessage("You cannot update a take from a retired property.");
+            takeRepository.Verify(x => x.UpdateTake(It.IsAny<PimsTake>()), Times.Never);
+            takeRepository.Verify(x => x.CommitTransaction(), Times.Never);
+        }
+
 
         [Fact]
         public void Update_NoPermission()
@@ -534,8 +627,7 @@ namespace Pims.Api.Test.Services
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
 
             var acqRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
-            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(
-                new PimsAcquisitionFile()
+            acqRepository.Setup(x => x.GetByAcquisitionFilePropertyId(It.IsAny<long>())).Returns(new PimsAcquisitionFile()
                 {
                     AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
                 }
@@ -631,21 +723,27 @@ namespace Pims.Api.Test.Services
             {
                 TakeId = 100,
                 TakeStatusTypeCode = AcquisitionTakeStatusTypes.COMPLETE.ToString(),
+                PropertyAcquisitionFile = new PimsPropertyAcquisitionFile()
+                {
+                    PropertyId = 1,
+                }
             };
 
             var takeRepository = this._helper.GetService<Mock<ITakeRepository>>();
-            takeRepository.Setup(x => x.GetAllByPropertyId(It.IsAny<long>())).Returns(new List<PimsTake>() { completedTake });
+            takeRepository.Setup(x => x.GetById(100)).Returns(completedTake);
             takeRepository.Setup(x => x.UpdateTake(It.IsAny<PimsTake>())).Returns(completedTake);
+            takeRepository.Setup(x => x.GetAllByPropertyId(It.IsAny<long>())).Returns(new List<PimsTake>() { completedTake });
 
             var solver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();
             solver.Setup(x => x.CanEditTakes(It.IsAny<AcquisitionStatusTypes?>())).Returns(true);
 
             // Act
-            var result = service.UpdateAcquisitionPropertyTake(1, new PimsTake());
+            var result = service.UpdateAcquisitionPropertyTake(1, new PimsTake() { TakeId = 100 });
 
             // Assert
             Assert.NotNull(result);
             takeRepository.Verify(x => x.UpdateTake(It.IsAny<PimsTake>()), Times.Once);
+            takeRepository.Verify(x => x.CommitTransaction(), Times.Once);
         }
 
         [Fact]
@@ -704,9 +802,17 @@ namespace Pims.Api.Test.Services
                 AcquisitionFileStatusTypeCode = AcquisitionStatusTypes.ACTIVE.ToString()
             };
             var service = this.CreateWithPermissions(Permissions.PropertyView, Permissions.AcquisitionFileView);
+
+            PimsTake retrievedTake = new()
+            {
+                TakeId = 100,
+                TakeStatusTypeCode = AcquisitionTakeStatusTypes.INPROGRESS.ToString(),
+                PropertyAcquisitionFile = new PimsPropertyAcquisitionFile(),
+            };
+
             var takeRepository = this._helper.GetService<Mock<ITakeRepository>>();
-            takeRepository.Setup(x =>
-                x.UpdateTake(It.IsAny<PimsTake>()));
+            takeRepository.Setup(x =>x.UpdateTake(It.IsAny<PimsTake>()));
+            takeRepository.Setup(x => x.GetById(It.IsAny<long>())).Returns(retrievedTake);
             takeRepository.Setup(x => x.GetAllByPropertyId(It.IsAny<long>())).Returns(new List<PimsTake>());
 
             var takeInteractionSolver = this._helper.GetService<Mock<ITakeInteractionSolver>>();
@@ -724,7 +830,6 @@ namespace Pims.Api.Test.Services
 
             // Act
             var result = service.UpdateAcquisitionPropertyTake(1, takes.FirstOrDefault());
-
             var completedCount = takes.Count(x => x.TakeStatusTypeCode == "COMPLETE");
 
             // Assert
@@ -833,13 +938,8 @@ namespace Pims.Api.Test.Services
             };
 
             var takeRepository = this._helper.GetService<Mock<ITakeRepository>>();
-            takeRepository.Setup(x => x.GetById(It.IsAny<long>())).Returns(
-                completedTake
-            );
-            takeRepository.Setup(x => x.GetAllByPropertyId(It.IsAny<long>())).Returns(new List<PimsTake>() {
-                completedTake
-            }
-            );
+            takeRepository.Setup(x => x.GetById(It.IsAny<long>())).Returns(completedTake);
+            takeRepository.Setup(x => x.GetAllByPropertyId(It.IsAny<long>())).Returns(new List<PimsTake>() {completedTake});
             takeRepository.Setup(x => x.TryDeleteTake(It.IsAny<long>())).Returns(true);
 
             var solver = this._helper.GetService<Mock<IAcquisitionStatusSolver>>();

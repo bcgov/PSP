@@ -290,8 +290,15 @@ namespace Pims.Api.Test.Services
             // Arrange
             var service = this.CreateFormDocumentServiceWithPermissions(Permissions.FormAdd);
 
+            var acquisitionFile = new PimsAcquisitionFile() { AcquisitionFileId = 1, RegionCode = 1 };
+
+            var acquisitionRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
+            acquisitionRepository.Setup(x => x.GetById(1)).Returns(acquisitionFile);
+
             var repository = this._helper.GetService<Mock<IAcquisitionFileFormRepository>>();
             repository.Setup(x => x.Add(It.IsAny<PimsAcquisitionFileForm>()));
+
+            SetupAuthorizedAcquisitionUser(acquisitionFile.RegionCode);
 
             // Act
             var result = service.AddAcquisitionForm(new PimsFormType() { Id = "H120" }, 1);
@@ -393,8 +400,18 @@ namespace Pims.Api.Test.Services
             // Arrange
             var service = this.CreateFormDocumentServiceWithPermissions(Permissions.FormDelete);
 
+            var acquisitionFile = new PimsAcquisitionFile() { AcquisitionFileId = 1, RegionCode = 1 };
+
+            var acquisitionRepository = this._helper.GetService<Mock<IAcquisitionFileRepository>>();
+            acquisitionRepository.Setup(x => x.GetById(1)).Returns(acquisitionFile);
+
+            var acquisitionFileForm = new PimsAcquisitionFileForm() { AcquisitionFileFormId = 1, AcquisitionFileId = 1 };
+
             var repository = this._helper.GetService<Mock<IAcquisitionFileFormRepository>>();
+            repository.Setup(x => x.GetByAcquisitionFileFormId(1)).Returns(acquisitionFileForm);
             repository.Setup(x => x.TryDelete(It.IsAny<long>()));
+
+            SetupAuthorizedAcquisitionUser(acquisitionFile.RegionCode);
 
             // Act
             var result = service.DeleteAcquisitionFileForm(1);
@@ -420,5 +437,17 @@ namespace Pims.Api.Test.Services
         }
         #endregion
         #endregion
+
+        private void SetupAuthorizedAcquisitionUser(short regionCode = 1)
+        {
+            var userRepository = this._helper
+                .GetService<Mock<IUserRepository>>();
+
+            userRepository
+                .Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(EntityHelper.CreateUser(
+                    "Test",
+                    regionCode: regionCode));
+        }
     }
 }

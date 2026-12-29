@@ -19,7 +19,6 @@ namespace Pims.Api.Services
 {
     public class FormDocumentService : BaseService, IFormDocumentService
     {
-        private readonly ClaimsPrincipal _user;
         private readonly ILogger _logger;
         private readonly IMapper _mapper;
         private readonly IFormTypeRepository _formTypeRepository;
@@ -27,7 +26,6 @@ namespace Pims.Api.Services
         private readonly IDocumentRepository _documentRepository;
         private readonly IAcquisitionFileFormRepository _acquisitionFileFormRepository;
         private readonly IAcquisitionFileRepository _acquisitionFileRepository;
-
         private readonly IUserRepository _userRepository;
         private readonly IProjectRepository _projectRepository;
         private readonly ILookupRepository _lookupRepository;
@@ -46,7 +44,6 @@ namespace Pims.Api.Services
             ILookupRepository lookupRepository)
             : base(user, logger)
         {
-            _user = user;
             _logger = logger;
             _mapper = mapper;
             _formTypeRepository = formTypeRepository;
@@ -166,8 +163,6 @@ namespace Pims.Api.Services
         {
             _logger.LogInformation("Getting acquisition form by form file id {fileFormId}", fileFormId);
             this.User.ThrowIfNotAuthorized(Permissions.FormView, Permissions.AcquisitionFileView);
-            var acquisitionFileForm = _acquisitionFileFormRepository.GetByAcquisitionFileFormId(fileFormId);
-            ThrowIfCannotEditAcquisitionFile(acquisitionFileForm.AcquisitionFileId);
 
             var fileForm = _acquisitionFileFormRepository.GetByAcquisitionFileFormId(fileFormId);
             return fileForm;
@@ -177,6 +172,9 @@ namespace Pims.Api.Services
         {
             _logger.LogInformation("Deleting acquisition file form id {fileFormId}", fileFormId);
             this.User.ThrowIfNotAuthorized(Permissions.FormDelete, Permissions.AcquisitionFileEdit);
+
+            var acquisitionFileForm = _acquisitionFileFormRepository.GetByAcquisitionFileFormId(fileFormId);
+            ThrowIfCannotEditAcquisitionFile(acquisitionFileForm.AcquisitionFileId);
 
             var fileFormToDelete = _acquisitionFileFormRepository.TryDelete(fileFormId);
             _acquisitionFileFormRepository.CommitTransaction();
