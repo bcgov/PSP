@@ -1,4 +1,4 @@
-import { createContext, PropsWithChildren, useContext, useState } from 'react';
+import { createContext, PropsWithChildren, useContext, useMemo, useState } from 'react';
 
 import { defaultFeatureFlags, FeatureFlags } from '@/featureFlags/featureFlags';
 
@@ -11,12 +11,9 @@ export const FeatureFlagContext = createContext<IFeatureFlagState | undefined>(u
 
 export const FeatureFlagContextProvider = ({ children }: PropsWithChildren) => {
   const [flags, setFlags] = useState<FeatureFlags>(defaultFeatureFlags);
+  const value = useMemo(() => ({ flags, setFlags }), [flags]);
 
-  return (
-    <FeatureFlagContext.Provider value={{ flags, setFlags }}>
-      {children}
-    </FeatureFlagContext.Provider>
-  );
+  return <FeatureFlagContext.Provider value={value}>{children}</FeatureFlagContext.Provider>;
 };
 
 export const useFeatureFlags = () => {
