@@ -28,10 +28,7 @@ export class FileDocumentsPage {
 
   private readonly metadataLabels = new Map<string, string>();
 
-  constructor(
-    private readonly page: Page,
-    section = page.getByTestId('main-document-list')
-  ) {
+  constructor(private readonly page: Page, section = page.getByTestId('main-document-list')) {
     this.list = new DocumentsListPage(page, section);
     this.table = section.getByTestId('documentsTable');
     this.rows = this.table.getByRole('row').filter({ has: page.getByRole('cell') });
