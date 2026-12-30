@@ -39,12 +39,14 @@ export const ActivitiesTab: React.FunctionComponent<IActivitiesTabProps> = ({ ma
       <Section
         header={
           <SimpleSectionHeader title="Activities List">
-            {hasClaim(Claims.MANAGEMENT_EDIT) && statusSolver.canEditActivities() && (
-              <StyledSectionAddButton onClick={onAdd} data-testid="add-activity-button">
-                <FaPlus size="2rem" className="mr-2" />
-                Add an Activity
-              </StyledSectionAddButton>
-            )}
+            {hasClaim(Claims.MANAGEMENT_EDIT) &&
+              statusSolver.canEditActivities() &&
+              managementFile.canEdit === true && (
+                <StyledSectionAddButton onClick={onAdd} data-testid="add-activity-button">
+                  <FaPlus size="2rem" className="mr-2" />
+                  Add an Activity
+                </StyledSectionAddButton>
+              )}
 
             {hasClaim(Claims.MANAGEMENT_EDIT) && !statusSolver.canEditActivities() && (
               <TooltipIcon
@@ -63,6 +65,7 @@ export const ActivitiesTab: React.FunctionComponent<IActivitiesTabProps> = ({ ma
           View={ManagementFileActivitiesListView}
           managementFileId={managementFile.id}
           statusSolver={statusSolver}
+          canEdit={managementFile.canEdit === true}
         ></ManagementFileActivitiesListContainer>
       </Section>
       <AdHocFileActivitiesSummaryContainer

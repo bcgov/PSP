@@ -24,6 +24,7 @@ const ManagementDocumentsTab: React.FunctionComponent<IManagementDocumentsTabPro
         onSuccess={onSuccess}
         disableAdd={!statusSolver.canEditDocuments()}
         statusSolver={statusSolver}
+        canEdit={managementFile.canEdit === true}
       />
       <DocumentManagementListContainer
         title={'Related Documents'}

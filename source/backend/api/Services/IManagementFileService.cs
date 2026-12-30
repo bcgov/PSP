@@ -32,5 +32,7 @@ namespace Pims.Api.Services
         PimsManagementFileContact UpdateContact(PimsManagementFileContact contact);
 
         bool DeleteContact(long managementFileId, long contactId);
+
+        bool CanEdit(long managementFileId);
     }
 }

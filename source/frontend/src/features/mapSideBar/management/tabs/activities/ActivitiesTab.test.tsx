@@ -1,4 +1,5 @@
 import Claims from '@/constants/claims';
+import { screen } from '@testing-library/react';
 
 import {
   act,
@@ -108,4 +109,19 @@ describe('ManagementSummaryView component', () => {
       expect(icon).toBeInTheDocument();
     },
   );
+
+  it('hides the add activity button when the management file is read-only', async () => {
+    await setup({
+      props: {
+        managementFile: {
+          ...mockManagementFileApi,
+          canEdit: false,
+        },
+      },
+      claims: [Claims.MANAGEMENT_EDIT],
+    });
+
+    await waitForEffects();
+    expect(screen.queryByTestId('add-activity-button')).not.toBeInTheDocument();
+  });
 });
