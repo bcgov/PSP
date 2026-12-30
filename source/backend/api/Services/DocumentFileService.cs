@@ -43,6 +43,7 @@ namespace Pims.Api.Services
         private readonly ILeaseRepository _leaseRepository;
         private readonly IDispositionFileRepository _dispositionFileRepository;
         private readonly IManagementFileRepository _managementFileRepository;
+        private readonly IManagementActivityRepository _managementActivityRepository;
 
         public DocumentFileService(
             ClaimsPrincipal user,
@@ -63,10 +64,12 @@ namespace Pims.Api.Services
             ILookupRepository lookupRepository,
             IProjectRepository projectRepository,
             ILeaseRepository leaseRepository,
-            IDispositionFileRepository dispositionFileRepository)
+            IDispositionFileRepository dispositionFileRepository,
+            IManagementActivityRepository managementActivityRepository)
             : base(user, logger)
         {
             _documentService = documentService;
+            _managementActivityRepository = managementActivityRepository;
             _documentRepository = documentRepository;
             _acquisitionFileDocumentRepository = acquisitionFileDocumentRepository;
             _researchFileDocumentRepository = researchFileDocumentRepository;
@@ -159,6 +162,13 @@ namespace Pims.Api.Services
             Logger.LogInformation("Uploading document for single Management Activity");
             User.ThrowIfNotAllAuthorized(Permissions.DocumentAdd, Permissions.ManagementEdit);
 
+            var activity = _managementActivityRepository.GetActivity(managementActivityId);
+            if (activity.ManagementFileId.HasValue)
+            {
+                var currentManagementFile = _managementFileRepository.GetById(activity.ManagementFileId.Value);
+                currentManagementFile.ThrowIfCannotEditManagementFile(User, _userRepository, _projectRepository, _lookupRepository);
+            }
+
             await UploadDocument(managementActivityId, uploadRequest, _managementActivityDocumentRepository);
         }
 
@@ -225,6 +235,14 @@ namespace Pims.Api.Services
         {
             Logger.LogInformation("Deleting PIMS document for single Management Activity");
             User.ThrowIfNotAllAuthorized(Permissions.DocumentDelete, Permissions.ManagementEdit);
+
+            var activity = _managementActivityRepository.GetActivity(managementActivityDocument.ManagementActivityId);
+            if (activity.ManagementFileId.HasValue)
+            {
+                var currentManagementFile = _managementFileRepository.GetById(activity.ManagementFileId.Value);
+                currentManagementFile.ThrowIfCannotEditManagementFile(User, _userRepository, _projectRepository, _lookupRepository);
+            }
+
             return await DeletePropertyDocumentAsync(managementActivityDocument, _managementActivityDocumentRepository);
         }
 

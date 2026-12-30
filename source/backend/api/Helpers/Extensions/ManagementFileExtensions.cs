@@ -97,10 +97,7 @@ namespace Pims.Api.Helpers.Extensions
             var pimsUser = userRepository.GetUserInfoByKeycloakUserId(
                 principal.GetUserKey());
 
-            var project = managementFile.Project
-                ?? (managementFile.ProjectId.HasValue
-                    ? projectRepository?.TryGet(managementFile.ProjectId.Value)
-                    : null);
+            var project = managementFile.ProjectId.HasValue ? projectRepository.TryGet(managementFile.ProjectId.Value) : null;
 
             var cannotDetermineRegion = lookupRepository.GetAllRegions()
                 .FirstOrDefault(x => x.RegionName == "Cannot determine");
