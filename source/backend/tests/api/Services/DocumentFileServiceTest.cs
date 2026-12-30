@@ -77,8 +77,8 @@ namespace Pims.Api.Test.Services
                     },
                 });
         }
-      
-       private void SetupEditableAcquisitionFile(long acquisitionFileId = 1)
+
+        private void SetupEditableAcquisitionFile(long acquisitionFileId = 1)
         {
             var acquisitionFileRepository =
                 this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -90,9 +90,35 @@ namespace Pims.Api.Test.Services
                 this._helper.GetService<Mock<ILookupRepository>>();
 
             var acquisitionFile = EntityHelper.CreateAcquisitionFile();
+            acquisitionFile.AcquisitionFileId = acquisitionFileId;
             acquisitionFile.RegionCode = 1;
+
+            var user = EntityHelper.CreateUser(
+                1,
+                Guid.NewGuid(),
+                "Test",
+                regionCode: 1);
+
+            acquisitionFileRepository
+                .Setup(x => x.GetById(acquisitionFileId))
+                .Returns(acquisitionFile);
+
+            userRepository
+                .Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(user);
+
+            lookupRepository
+                .Setup(x => x.GetAllRegions())
+                .Returns(new List<PimsRegion>
+                {
+                    new PimsRegion
+                    {
+                        Code = 4,
+                        RegionName = "Cannot determine",
+                    },
+                });
         }
- 
+
         private void SetupEditableManagementFile(long managementFileId = 1)
         {
             var managementFileRepository = this._helper.GetService<Mock<IManagementFileRepository>>();
@@ -108,9 +134,6 @@ namespace Pims.Api.Test.Services
                 "Test",
                 regionCode: 1);
 
-            acquisitionFileRepository
-                .Setup(x => x.GetById(acquisitionFileId))
-                .Returns(acquisitionFile);
             managementFileRepository
                 .Setup(x => x.GetById(managementFileId))
                 .Returns(managementFile);
