@@ -5,10 +5,7 @@ export class PagedTable {
   readonly size: Locator;
   readonly next: Locator;
 
-  constructor(
-    private readonly page: Page,
-    readonly table: Locator
-  ) {
+  constructor(private readonly page: Page, readonly table: Locator) {
     this.rows = table.locator('.tbody').getByRole('row');
     this.size = page.getByTestId('input-page-size');
     this.next = page.getByRole('button', { name: 'Next page', exact: true });
