@@ -13,7 +13,7 @@ import {
   userEvent,
 } from '@/utils/test-utils';
 
-import { SearchContainer } from './SearchContainer';
+import { LOCATION_SEARCH_ZOOM, SearchContainer } from './SearchContainer';
 import { SearchView } from './SearchView';
 
 vi.mock('@/hooks/useGeographicNamesRepository');
@@ -33,21 +33,29 @@ vi.mocked(useGeographicNamesRepository).mockReturnValue({
 describe('SearchContainer component', () => {
   afterEach(cleanup);
 
-  const setup = async (renderOptions: RenderOptions = {}) => {
-    const utils = render(<SearchContainer View={SearchView} />, {
-      store: {
-        [lookupCodesSlice.name]: { lookupCodes: mockLookups },
+  const setup = async (
+    renderOptions: RenderOptions & { props?: { locationSearchZoom?: number } } = {},
+  ) => {
+    const utils = render(
+      <SearchContainer
+        View={SearchView}
+        locationSearchZoom={renderOptions.props?.locationSearchZoom}
+      />,
+      {
+        store: {
+          [lookupCodesSlice.name]: { lookupCodes: mockLookups },
+        },
+        ...renderOptions,
+        useMockAuthentication: true,
+        claims: renderOptions.claims ?? [
+          Claims.RESEARCH_ADD,
+          Claims.ACQUISITION_ADD,
+          Claims.DISPOSITION_ADD,
+          Claims.LEASE_ADD,
+          Claims.MANAGEMENT_ADD,
+        ],
       },
-      ...renderOptions,
-      useMockAuthentication: true,
-      claims: renderOptions.claims ?? [
-        Claims.RESEARCH_ADD,
-        Claims.ACQUISITION_ADD,
-        Claims.DISPOSITION_ADD,
-        Claims.LEASE_ADD,
-        Claims.MANAGEMENT_ADD,
-      ],
-    });
+    );
     // wait for useEffects
     await act(async () => {});
 
@@ -85,37 +93,54 @@ describe('SearchContainer component', () => {
     expect(mapMachineBaseMock.setMapSearchCriteria).toHaveBeenCalled();
   });
 
-  it('searches by Lat/Long coordinates', async () => {
-    const { searchByDropdown, searchButton } = await setup({
-      mockMapMachine: mapMachineBaseMock,
-    });
+  describe('Search by coordinates', () => {
+    it.each([
+      {
+        scenario: 'automatically zooms the map to default zoom level',
+        zoomProp: undefined,
+        expectedZoom: LOCATION_SEARCH_ZOOM,
+      },
+      {
+        scenario: 'automatically zooms the map to custom zoom level passed as prop',
+        zoomProp: 12,
+        expectedZoom: 12,
+      },
+    ])('$scenario', async ({ zoomProp, expectedZoom }) => {
+      const { searchByDropdown, searchButton } = await setup({
+        mockMapMachine: mapMachineBaseMock,
+        props: { locationSearchZoom: zoomProp },
+      });
 
-    await act(async () => {
-      userEvent.selectOptions(searchByDropdown, 'coordinates');
-    });
+      await act(async () => {
+        userEvent.selectOptions(searchByDropdown, 'coordinates');
+      });
 
-    expect(screen.getByText('Lat:')).toBeVisible();
+      expect(screen.getByText('Lat:')).toBeVisible();
 
-    // enter values on the form fields, then click the Search button
-    await act(async () => {
-      const input = getByName('coordinates.latitude.degrees');
-      userEvent.paste(input, '55');
-    });
-    await act(async () => {
-      const input = getByName('coordinates.latitude.minutes');
-      userEvent.paste(input, '46');
-    });
-    await act(async () => {
-      const input = getByName('coordinates.latitude.seconds');
-      userEvent.paste(input, '48.155');
-    });
-    await act(async () => {
-      userEvent.click(searchButton);
-    });
+      // enter values on the form fields, then click the Search button
+      await act(async () => {
+        const input = getByName('coordinates.latitude.degrees');
+        userEvent.paste(input, '55');
+      });
+      await act(async () => {
+        const input = getByName('coordinates.latitude.minutes');
+        userEvent.paste(input, '46');
+      });
+      await act(async () => {
+        const input = getByName('coordinates.latitude.seconds');
+        userEvent.paste(input, '48.155');
+      });
+      await act(async () => {
+        userEvent.click(searchButton);
+      });
 
-    // it tells the map FSM to execute a map click and fly to the lat/long
-    expect(mapMachineBaseMock.mapClick).toHaveBeenCalled();
-    expect(mapMachineBaseMock.requestFlyToLocation).toHaveBeenCalled();
+      // it tells the map FSM to execute a map click and fly to the lat/long
+      expect(mapMachineBaseMock.mapClick).toHaveBeenCalled();
+      expect(mapMachineBaseMock.requestFlyToLocation).toHaveBeenCalledWith(
+        expect.any(Object),
+        expectedZoom,
+      );
+    });
   });
 
   it('searches by geographic name', async () => {

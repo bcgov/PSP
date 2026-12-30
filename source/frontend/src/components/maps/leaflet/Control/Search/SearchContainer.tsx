@@ -22,9 +22,10 @@ import { ISearchViewProps } from './SearchView';
 
 export interface ISearchContainerProps {
   View: React.FunctionComponent<ISearchViewProps>;
+  locationSearchZoom?: number;
 }
 
-const LOCATION_SEARCH_ZOOM = 13;
+export const LOCATION_SEARCH_ZOOM = 15;
 
 const useEnrichedDatasets = (
   baseDatasets: SelectedFeatureDataset[],
@@ -76,7 +77,7 @@ const useEnrichedDatasets = (
   return selectedFeatureDatasets;
 };
 
-export const SearchContainer: React.FC<ISearchContainerProps> = ({ View }) => {
+export const SearchContainer: React.FC<ISearchContainerProps> = ({ View, locationSearchZoom }) => {
   const {
     mapSearchCriteria,
     setMapSearchCriteria,
@@ -113,7 +114,7 @@ export const SearchContainer: React.FC<ISearchContainerProps> = ({ View }) => {
         mapMarkLocation(latLng);
 
         if (filter.searchBy === 'address' || filter.searchBy === 'coordinates') {
-          requestFlyToLocation(latLng, LOCATION_SEARCH_ZOOM);
+          requestFlyToLocation(latLng, locationSearchZoom ?? LOCATION_SEARCH_ZOOM);
         } else {
           requestCenterToLocation(latLng);
         }

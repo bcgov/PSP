@@ -40,7 +40,7 @@ const ButtonsDefinition: Dictionary<StateDefinition> = {
     title: 'Search',
     tooltipText: 'Close search',
     testDataId: 'search-sidebar',
-    component: <SearchContainer View={SearchView} />,
+    component: <SearchContainer View={SearchView} locationSearchZoom={15} />,
   },
   workingList: {
     title: 'Working list',
