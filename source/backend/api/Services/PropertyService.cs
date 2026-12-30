@@ -74,7 +74,6 @@ namespace Pims.Api.Services
             _managementFileRepository = managementFileRepository;
             _userRepository = userRepository;
             _projectRepository = projectRepository;
-            _managementFileRepository = managementFileRepository;
         }
 
         public PimsProperty GetById(long id)
