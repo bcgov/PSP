@@ -33,4 +33,5 @@ export interface ApiGen_Concepts_ManagementFile extends ApiGen_Concepts_File {
   fileProperties: ApiGen_Concepts_ManagementFileProperty[] | null;
   managementTeam: ApiGen_Concepts_ManagementFileTeam[] | null;
   noticeOfClaim: ApiGen_Concepts_NoticeOfClaim[] | null;
+  canEdit: boolean | null;
 }

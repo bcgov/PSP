@@ -168,8 +168,20 @@ namespace Pims.Api.Test.Services
         public void Add_ManagementFileNote_Success()
         {
             // Arrange
+            var managementFile = EntityHelper.CreateManagementFile();
+            managementFile.RegionCode = 1;
+
             var service = this.CreateNoteServiceWithPermissions(Permissions.NoteAdd);
             var managementFileNote = EntityHelper.CreateManagementFileNote();
+
+            var managementFileRepository = this._helper.GetService<Mock<IManagementFileRepository>>();
+            managementFileRepository.Setup(x => x.GetById(It.IsAny<long>()))
+                .Returns(managementFile);
+
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            userRepository.Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
+                .Returns(EntityHelper.CreateUser("Test", regionCode: 1));
+
             var repository = this._helper.GetService<Mock<INoteRelationshipRepository<PimsManagementFileNote>>>();
             repository.Setup(x => x.AddNoteRelationship(It.IsAny<PimsManagementFileNote>())).Returns(managementFileNote);
 

@@ -96,6 +96,7 @@ export class ManagementFormModel implements WithManagementTeam {
       ...getEmptyBaseAudit(this.rowVersion),
       noticeOfClaim: hasNoticeOfClaim && noticeOfClaim ? [noticeOfClaim] : [],
       ...getEmptyBaseAudit(this.rowVersion),
+      canEdit: null,
     };
   }
 
