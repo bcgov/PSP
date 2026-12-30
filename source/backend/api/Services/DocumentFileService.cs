@@ -43,6 +43,7 @@ namespace Pims.Api.Services
         private readonly ILeaseRepository _leaseRepository;
         private readonly IDispositionFileRepository _dispositionFileRepository;
         private readonly IAcquisitionFileRepository _acqFileRepository;
+        private readonly IManagementFileRepository _managementFileRepository;
 
         public DocumentFileService(
             ClaimsPrincipal user,
@@ -59,6 +60,7 @@ namespace Pims.Api.Services
             IDocumentRelationshipRepository<PimsPropertyDocument> propertyDocumentRepository,
             IDocumentQueueRepository documentQueueRepository,
             IAcquisitionFileRepository acqFileRepository,
+            IManagementFileRepository managementFileRepository,
             IUserRepository userRepository,
             ILookupRepository lookupRepository,
             IProjectRepository projectRepository,
@@ -82,6 +84,7 @@ namespace Pims.Api.Services
             _lookupRepository = lookupRepository;
             _projectRepository = projectRepository;
             _leaseRepository = leaseRepository;
+            _managementFileRepository = managementFileRepository;
             _dispositionFileRepository = dispositionFileRepository;
         }
 
@@ -161,6 +164,7 @@ namespace Pims.Api.Services
         {
             Logger.LogInformation("Uploading document for single Management Activity");
             User.ThrowIfNotAllAuthorized(Permissions.DocumentAdd, Permissions.ManagementEdit);
+
             await UploadDocument(managementActivityId, uploadRequest, _managementActivityDocumentRepository);
         }
 
@@ -168,6 +172,10 @@ namespace Pims.Api.Services
         {
             Logger.LogInformation("Uploading document for single management file");
             User.ThrowIfNotAllAuthorized(Permissions.DocumentAdd, Permissions.ManagementEdit);
+
+            var currentManagementFile = _managementFileRepository.GetById(managementFileId) ?? throw new BadRequestException("Invalid management file");
+            currentManagementFile.ThrowIfCannotEditManagementFile(User, _userRepository, _projectRepository, _lookupRepository);
+
             await UploadDocument(managementFileId, uploadRequest, _managementFileDocumentRepository);
         }
 
@@ -232,6 +240,10 @@ namespace Pims.Api.Services
         {
             Logger.LogInformation("Deleting PIMS document for single management file");
             User.ThrowIfNotAllAuthorized(Permissions.DocumentDelete, Permissions.ManagementEdit);
+
+            var currentManagementFile = _managementFileRepository.GetById(managementFileDocument.ManagementFileId) ?? throw new BadRequestException("Invalid management file");
+            currentManagementFile.ThrowIfCannotEditManagementFile(User, _userRepository, _projectRepository, _lookupRepository);
+
             return await DeletePropertyDocumentAsync(managementFileDocument, _managementFileDocumentRepository);
         }
 

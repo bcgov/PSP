@@ -77,8 +77,8 @@ namespace Pims.Api.Test.Services
                     },
                 });
         }
-
-        private void SetupEditableAcquisitionFile(long acquisitionFileId = 1)
+      
+       private void SetupEditableAcquisitionFile(long acquisitionFileId = 1)
         {
             var acquisitionFileRepository =
                 this._helper.GetService<Mock<IAcquisitionFileRepository>>();
@@ -91,6 +91,16 @@ namespace Pims.Api.Test.Services
 
             var acquisitionFile = EntityHelper.CreateAcquisitionFile();
             acquisitionFile.RegionCode = 1;
+        }
+ 
+        private void SetupEditableManagementFile(long managementFileId = 1)
+        {
+            var managementFileRepository = this._helper.GetService<Mock<IManagementFileRepository>>();
+            var userRepository = this._helper.GetService<Mock<IUserRepository>>();
+            var lookupRepository = this._helper.GetService<Mock<ILookupRepository>>();
+
+            var managementFile = EntityHelper.CreateManagementFile((int)managementFileId);
+            managementFile.RegionCode = 1;
 
             var user = EntityHelper.CreateUser(
                 1,
@@ -101,6 +111,9 @@ namespace Pims.Api.Test.Services
             acquisitionFileRepository
                 .Setup(x => x.GetById(acquisitionFileId))
                 .Returns(acquisitionFile);
+            managementFileRepository
+                .Setup(x => x.GetById(managementFileId))
+                .Returns(managementFile);
 
             userRepository
                 .Setup(x => x.GetUserInfoByKeycloakUserId(It.IsAny<Guid>()))
@@ -917,6 +930,7 @@ namespace Pims.Api.Test.Services
         {
             // Arrange
             var service = this.CreateDocumentFileServiceWithPermissions(Permissions.DocumentAdd, Permissions.ManagementEdit);
+            SetupEditableManagementFile();
             var documentRepository = this._helper.GetService<Mock<IDocumentRepository>>();
             var documentQueueRepository = this._helper.GetService<Mock<IDocumentQueueRepository>>();
             var managementFileDocumentRepository = this._helper.GetService<Mock<IDocumentRelationshipRepository<PimsManagementFileDocument>>>();
@@ -959,6 +973,7 @@ namespace Pims.Api.Test.Services
         {
             // Arrange
             var service = this.CreateDocumentFileServiceWithPermissions(Permissions.DocumentAdd, Permissions.ManagementEdit);
+            SetupEditableManagementFile();
             var documentService = this._helper.GetService<Mock<IDocumentService>>();
             var managementFileDocumentRepository = this._helper.GetService<Mock<IDocumentRelationshipRepository<PimsManagementFileDocument>>>();
             documentService.Setup(x => x.UploadDocumentAsync(It.IsAny<DocumentUploadRequest>(), false));
@@ -1398,6 +1413,7 @@ namespace Pims.Api.Test.Services
         {
             // Arrange
             var service = this.CreateDocumentFileServiceWithPermissions(Permissions.DocumentDelete, Permissions.ManagementEdit);
+            SetupEditableManagementFile();
             var documentService = this._helper.GetService<Mock<IDocumentService>>();
             var documentRepository = this._helper.GetService<Mock<IDocumentRepository>>();
             var documentQueueRepository = this._helper.GetService<Mock<IDocumentQueueRepository>>();
@@ -1423,6 +1439,7 @@ namespace Pims.Api.Test.Services
             PimsManagementFileDocument doc = new()
             {
                 Internal_Id = 1,
+                ManagementFileId = 1,
                 DocumentId = 2,
                 Document = new PimsDocument()
                 {
@@ -1444,6 +1461,7 @@ namespace Pims.Api.Test.Services
         {
             // Arrange
             var service = this.CreateDocumentFileServiceWithPermissions(Permissions.DocumentDelete, Permissions.ManagementEdit);
+            SetupEditableManagementFile();
             var documentService = this._helper.GetService<Mock<IDocumentService>>();
             var documentRepository = this._helper.GetService<Mock<IDocumentRepository>>();
             var documentQueueRepository = this._helper.GetService<Mock<IDocumentQueueRepository>>();
@@ -1469,6 +1487,7 @@ namespace Pims.Api.Test.Services
             PimsManagementFileDocument doc = new()
             {
                 Internal_Id = 1,
+                ManagementFileId = 1,
                 DocumentId = 2,
                 Document = new PimsDocument()
                 {

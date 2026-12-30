@@ -29,6 +29,7 @@ namespace Pims.Api.Services
         private readonly ILeaseRepository _leaseRepository;
         private readonly IDispositionFileRepository _dispositionFileRepository;
         private readonly IAcquisitionFileRepository _acqFileRepository;
+        private readonly IManagementFileRepository _managementFileRepository;
 
 
         /// <summary>
@@ -59,6 +60,7 @@ namespace Pims.Api.Services
             ILookupRepository lookupRepository,
             IProjectRepository projectRepository,
             IAcquisitionFileRepository acqFileRepository,
+            IManagementFileRepository managementFileRepository,
             ILeaseRepository leaseRepository,
             IDispositionFileRepository dispositionFileRepository)
             : base(user, logger)
@@ -77,6 +79,7 @@ namespace Pims.Api.Services
             _projectRepository = projectRepository;
             _acqFileRepository = acqFileRepository;
             _leaseRepository = leaseRepository;
+            _managementFileRepository = managementFileRepository;
         }
 
         public PimsNote GetById(long id)
@@ -129,6 +132,9 @@ namespace Pims.Api.Services
             Logger.LogInformation("Adding note for management file with Id: {Id}", managementFileNote.ParentId);
             User.ThrowIfNotAuthorized(Permissions.NoteAdd);
 
+            var currentManagementFile = _managementFileRepository.GetById(managementFileNote.ParentId) ?? throw new InvalidDataException("Invalid management file");
+            currentManagementFile.ThrowIfCannotEditManagementFile(User, _userRepository, _projectRepository, _lookupRepository);
+
             return AddNoteRelationship(managementFileNote, _managementFileNoteRepository);
         }
 
@@ -168,6 +174,7 @@ namespace Pims.Api.Services
             ThrowIfCannotEditLeaseNote(note.Internal_Id);
             ThrowIfCannotEditDispositionNote(note.Internal_Id);
             ThrowIfCannotEditAcquisitionFileNote(note.Internal_Id);
+            ThrowIfCannotEditManagementNote(note.Internal_Id);
 
             ValidateVersion(note.Internal_Id, note.ConcurrencyControlNumber);
 
@@ -195,12 +202,14 @@ namespace Pims.Api.Services
                 case NoteType.Lease_File:
                     ThrowIfCannotEditLeaseNote(noteId);
                     break;
-
                 case NoteType.Disposition_File:
                     ThrowIfCannotEditDispositionNote(noteId);
                     break;
                 case NoteType.Acquisition_File:
                     ThrowIfCannotEditAcquisitionFileNote(noteId);
+                    break;
+                case NoteType.Management_File:
+                    ThrowIfCannotEditManagementNote(noteId);
                     break;
             }
 
@@ -278,7 +287,6 @@ namespace Pims.Api.Services
             }
 
             var currentLease = _leaseRepository.GetNoTracking(leaseNote.LeaseId) ?? throw new InvalidDataException("Invalid lease");
-
             currentLease.ThrowIfCannotEditLeaseFile(User, _userRepository, _projectRepository, _lookupRepository);
         }
 
@@ -292,7 +300,6 @@ namespace Pims.Api.Services
             }
 
             var currentDispositionFile = _dispositionFileRepository.GetById(dispositionFileNote.ParentId) ?? throw new InvalidDataException("Invalid disposition file");
-
             currentDispositionFile.ThrowIfCannotEditDispositionFile(User, _userRepository, _projectRepository, _lookupRepository);
         }
 
@@ -302,11 +309,23 @@ namespace Pims.Api.Services
 
             if (acquisitionFileNote == null)
             {
+              return;
+            }
+   
+           var currentAcquisitionFile = _acqFileRepository.GetById(acquisitionFileNote.ParentId) ?? throw new InvalidDataException("Invalid acquisition file");
+              currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(User, _userRepository, _projectRepository, _lookupRepository);
+        }
+              
+        private void ThrowIfCannotEditManagementNote(long noteId)
+        {
+            var managementFileNote = _managementFileNoteRepository.GetByNoteId(noteId);
+
+            if (managementFileNote == null)
+            {
                 return;
             }
-
-            var currentAcquisitionFile = _acqFileRepository.GetById(acquisitionFileNote.ParentId) ?? throw new InvalidDataException("Invalid acquisition file");
-            currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(User, _userRepository, _projectRepository, _lookupRepository);
+           var currentManagementFile = _managementFileRepository.GetById(managementFileNote.ParentId) ?? throw new InvalidDataException("Invalid management file");
+            currentManagementFile.ThrowIfCannotEditManagementFile(User, _userRepository, _projectRepository, _lookupRepository);
         }
     }
 }

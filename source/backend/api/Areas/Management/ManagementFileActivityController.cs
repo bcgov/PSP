@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Pims.Api.Models.Concepts.Property;
+using Pims.Api.Helpers.Extensions;
 using Pims.Api.Services;
 using Pims.Core.Api.Exceptions;
 using Pims.Core.Api.Policies;
@@ -74,6 +75,7 @@ namespace Pims.Api.Areas.Management.Controllers
             {
                 throw new BadRequestException("Invalid management file id.");
             }
+
             var activityEntity = _mapper.Map<PimsManagementActivity>(activityModel);
             var createdActivity = _propertyService.CreateActivity(activityEntity);
 

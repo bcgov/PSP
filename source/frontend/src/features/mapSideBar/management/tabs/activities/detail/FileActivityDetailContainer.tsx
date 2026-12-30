@@ -97,6 +97,7 @@ export const FileActivityDetailContainer: React.FunctionComponent<
   }, [managementFileId, managementActivityId, fetchActivity]);
 
   const StatusSolver = new ManagementStatusUpdateSolver(castedFile);
+  const canEditFile = castedFile?.canEdit === true;
 
   return (
     <View
@@ -105,8 +106,8 @@ export const FileActivityDetailContainer: React.FunctionComponent<
       onClose={onClose}
       loading={getActivityLoading || isContactLoading || loadingProperties}
       show={show && viewEnabled}
-      canEditActivity={StatusSolver.canEditActivities()}
-      canEditDocuments={StatusSolver.canEditDocuments()}
+      canEditActivity={canEditFile && StatusSolver.canEditActivities()}
+      canEditDocuments={canEditFile && StatusSolver.canEditDocuments()}
       setShow={setShow}
     />
   );
