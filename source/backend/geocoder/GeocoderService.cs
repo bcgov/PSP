@@ -2,6 +2,7 @@ using System;
 using System.Net;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Pims.Core.Http;
 using Pims.Geocoder.Configuration;
@@ -29,10 +30,11 @@ namespace Pims.Geocoder
         /// </summary>
         /// <param name="options"></param>
         /// <param name="client"></param>
-        public GeocoderService(IOptions<GeocoderOptions> options, IHttpRequestClient client)
+        public GeocoderService(IOptions<GeocoderOptions> options, IHttpRequestClient client, ILogger<GeocoderService> logger)
         {
             this.Options = options.Value;
             this.Client = client;
+            logger.LogInformation("Geocoder configured with host {GeocoderHost}", Options.HostUri);
             if (!string.IsNullOrWhiteSpace(Options.Key))
             {
                 client.Client.DefaultRequestHeaders.Add("apikey", Options.Key);

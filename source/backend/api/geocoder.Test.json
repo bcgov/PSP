@@ -1,5 +1,5 @@
 {
   "Geocoder": {
-    "HostUri": "https://geocoder.api.gov.bc.ca"
+    "HostUri": "https://geocodertst.api.gov.bc.ca"
   }
 }

@@ -29,6 +29,7 @@ namespace Pims.Dal.Test.Libraries.Geocoder
             services.AddScoped((s) => mockHttpClientFactory.Object);
             var mockLogger = new Mock<ILogger<HttpRequestClient>>();
             services.AddScoped((s) => mockLogger.Object);
+            services.AddSingleton(Mock.Of<ILogger<GeocoderService>>());
             var mockResiliencyPipeline = new Mock<ResiliencePipelineProvider<string>>();
             services.AddScoped((s) => mockResiliencyPipeline.Object);
 
@@ -40,7 +41,7 @@ namespace Pims.Dal.Test.Libraries.Geocoder
 
             // Assert
             result.Should().NotBeNull();
-            result.Count.Should().Be(12);
+            result.Count.Should().Be(13);
             provider.Should().NotBeNull();
             service.Should().NotBeNull();
             client.Should().NotBeNull();
