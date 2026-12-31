@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using Microsoft.Extensions.Logging;
+using Pims.Api.Helpers.Extensions;
 using Pims.Api.Models.CodeTypes;
 using Pims.Core.Exceptions;
 using Pims.Core.Extensions;
@@ -22,6 +23,9 @@ namespace Pims.Api.Services
         private readonly IAcquisitionStatusSolver _statusSolver;
         private readonly ITakeInteractionSolver _takeInteractionSolver;
         private readonly IPropertyRepository _propertyRepository;
+        private readonly IUserRepository _userRepository;
+        private readonly IProjectRepository _projectRepository;
+        private readonly ILookupRepository _lookupRepository;
 
         public TakeService(
             ClaimsPrincipal user,
@@ -30,7 +34,10 @@ namespace Pims.Api.Services
             ITakeRepository repository,
             IAcquisitionStatusSolver statusSolver,
             ITakeInteractionSolver takeInteractionSolver,
-            IPropertyRepository propertyRepository)
+            IPropertyRepository propertyRepository,
+            IUserRepository userRepository,
+            IProjectRepository projectRepository,
+            ILookupRepository lookupRepository)
         {
             _user = user;
             _logger = logger;
@@ -39,6 +46,9 @@ namespace Pims.Api.Services
             _statusSolver = statusSolver;
             _takeInteractionSolver = takeInteractionSolver;
             _propertyRepository = propertyRepository;
+            _userRepository = userRepository;
+            _projectRepository = projectRepository;
+            _lookupRepository = lookupRepository;
         }
 
         public PimsTake GetById(long takeId)
@@ -92,6 +102,34 @@ namespace Pims.Api.Services
 
             ValidateTakeRules(acquisitionFilePropertyId, take);
 
+            var takeToUpdate = _takeRepository.GetById(take.TakeId);
+            var propertyWithAssociations = _propertyRepository.GetAllAssociationsById(takeToUpdate.PropertyAcquisitionFile.PropertyId);
+
+            var currentAcquisitionFile = _acqFileRepository.GetByAcquisitionFilePropertyId(takeToUpdate.PropertyAcquisitionFileId);
+            currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
+
+            // Validate acquisition file and take status
+            if ((!_statusSolver.CanEditTakes(Enum.Parse<AcquisitionStatusTypes>(currentAcquisitionFile.AcquisitionFileStatusTypeCode))
+                || takeToUpdate.TakeStatusTypeCode == AcquisitionTakeStatusTypes.COMPLETE.ToString()) && !_user.HasPermission(Permissions.SystemAdmin))
+            {
+                throw new BusinessRuleViolationException(
+                    "Retired records are referenced for historical purposes only and cannot be edited or deleted. If the take has been added in error, contact your system administrator to re-open the file, which will allow take deletion.");
+            }
+
+            // Validate completed dispositions
+            else if (propertyWithAssociations?.PimsDispositionFileProperties?.Any(d => d.DispositionFile.DispositionFileStatusTypeCode == DispositionFileStatusTypes.COMPLETE.ToString()) == true)
+            {
+                throw new BusinessRuleViolationException(
+                    "You cannot update a take that has a completed disposition attached to the same property.");
+            }
+
+            // Validate retired property
+            else if (propertyWithAssociations?.IsRetired == true)
+            {
+                throw new BusinessRuleViolationException(
+                    "You cannot update a take from a retired property.");
+            }
+
             // Update take
             var updatedTake = _takeRepository.UpdateTake(take);
 
@@ -108,8 +146,11 @@ namespace Pims.Api.Services
 
             var takeToDelete = _takeRepository.GetById(takeId);
             var propertyWithAssociations = _propertyRepository.GetAllAssociationsById(takeToDelete.PropertyAcquisitionFile.PropertyId);
-            var currentAcquisitionFile = _acqFileRepository.GetByAcquisitionFilePropertyId(takeToDelete.PropertyAcquisitionFileId);
             var allTakesForProperty = _takeRepository.GetAllByPropertyId(takeToDelete.PropertyAcquisitionFile.PropertyId);
+
+            var currentAcquisitionFile = _acqFileRepository.GetByAcquisitionFilePropertyId(takeToDelete.PropertyAcquisitionFileId);
+            currentAcquisitionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
+
             if ((!_statusSolver.CanEditTakes(Enum.Parse<AcquisitionStatusTypes>(currentAcquisitionFile.AcquisitionFileStatusTypeCode)) || takeToDelete.TakeStatusTypeCode == AcquisitionTakeStatusTypes.COMPLETE.ToString())
                 && !_user.HasPermission(Permissions.SystemAdmin))
             {
@@ -182,6 +223,8 @@ namespace Pims.Api.Services
             var currentFilePropertyTakes = _takeRepository.GetAllByPropertyAcquisitionFileId(acquisitionFilePropertyId);
 
             var currentAcquistionFile = _acqFileRepository.GetByAcquisitionFilePropertyId(acquisitionFilePropertyId);
+            currentAcquistionFile.ThrowIfCannotEditAcquisitionFile(_user, _userRepository, _projectRepository, _lookupRepository);
+
             var currentAcquisitionStatus = Enum.Parse<AcquisitionStatusTypes>(currentAcquistionFile.AcquisitionFileStatusTypeCode);
 
             if (!_statusSolver.CanEditTakes(currentAcquisitionStatus) && !_user.HasPermission(Permissions.SystemAdmin))

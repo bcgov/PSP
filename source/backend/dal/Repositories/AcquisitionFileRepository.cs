@@ -839,6 +839,8 @@ namespace Pims.Dal.Repositories
         public PimsAcquisitionFile GetByAcquisitionFilePropertyId(long acquisitionFilePropertyId)
         {
             return this.Context.PimsAcquisitionFiles.AsNoTracking()
+                .Include(a => a.PimsAcquisitionFileTeams).Include(a => a.Project)
+                    .ThenInclude(p => p.PimsProjectPeople)
                 .FirstOrDefault(a => a.PimsPropertyAcquisitionFiles.Any(x => x.PropertyAcquisitionFileId == acquisitionFilePropertyId));
         }
 

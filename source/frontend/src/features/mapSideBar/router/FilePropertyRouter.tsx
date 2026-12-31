@@ -32,6 +32,7 @@ export interface IFilePropertyRouterProps {
   file?: ApiGen_Concepts_File;
   fileType: ApiGen_CodeTypes_FileTypes;
   isEditing: boolean;
+  canEdit?: boolean;
   setIsEditing: (value: boolean) => void;
   selectedFilePropertyId: number;
   defaultPropertyTab: InventoryTabNames;
@@ -157,6 +158,7 @@ export const FilePropertyRouter: React.FC<IFilePropertyRouterProps> = props => {
             fileContext={props.fileType}
             statusSolver={statusSolver}
             onChildSuccess={props.onSuccess}
+            canEdit={props.canEdit}
           />
         </Route>
         <Redirect

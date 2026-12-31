@@ -44,6 +44,7 @@ export interface IPropertyFileContainerProps {
   defaultTab: InventoryTabNames;
   fileContext?: ApiGen_CodeTypes_FileTypes;
   statusSolver?: ResearchStatusUpdateSolver;
+  canEdit: boolean;
   onChildSuccess: () => void;
 }
 
@@ -54,6 +55,7 @@ export const PropertyFileContainer: React.FunctionComponent<
   const id = props.fileProperty?.property?.id ?? undefined;
   const planNumber = props.fileProperty?.property?.planNumber ?? undefined;
   const boundary = props.fileProperty?.property?.boundary ?? undefined;
+  const canEdit = props.canEdit ?? undefined;
   const { hasClaim } = useKeycloakWrapper();
 
   const { setFullWidthSideBar } = useMapStateMachine();
@@ -288,6 +290,7 @@ export const PropertyFileContainer: React.FunctionComponent<
         <TakesDetailContainer
           fileProperty={props.fileProperty}
           View={TakesDetailView}
+          canEdit={hasClaim(Claims.ACQUISITION_EDIT) && canEdit === true}
         ></TakesDetailContainer>
       ),
       key: InventoryTabNames.takes,
