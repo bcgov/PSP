@@ -19,6 +19,7 @@ import { ThemeProvider } from 'styled-components';
 import css from '@/assets/scss/_variables.module.scss';
 import { AuthStateContextProvider } from '@/contexts/authStateContext';
 import { ModalContextProvider } from '@/contexts/modalContext';
+import { FeatureFlagContextProvider } from '@/featureFlags/context/FeatureFlagContext';
 import LoginLoading from '@/features/account/LoginLoading';
 import EmptyLayout from '@/layouts/EmptyLayout';
 import { store } from '@/store/store';
@@ -28,6 +29,7 @@ import getKeycloakEventHandler from '@/utils/getKeycloakEventHandler';
 
 import App from './App';
 import { NavigationIntentProvider } from './contexts/NavigationIntentContext';
+import { FeatureFlagLoader } from './featureFlags/FeatureFlagLoader';
 import { DocumentViewerContextProvider } from './features/documents/context/DocumentViewerContext';
 import { WorklistContextProvider } from './features/properties/worklist/context/WorklistContext';
 import { ITenantConfig2 } from './hooks/pims-api/interfaces/ITenantConfig';
@@ -78,12 +80,15 @@ const InnerComponent = ({ tenant }: { tenant: ITenantConfig2 }) => {
       >
         <Provider store={store}>
           <AuthStateContextProvider>
-            <DocumentViewerContextProvider>
-              <WorklistContextProvider>
-                <App />
-                <ReactRouterSpanProcessor />
-              </WorklistContextProvider>
-            </DocumentViewerContextProvider>
+            <FeatureFlagContextProvider>
+              <FeatureFlagLoader />
+              <DocumentViewerContextProvider>
+                <WorklistContextProvider>
+                  <App />
+                  <ReactRouterSpanProcessor />
+                </WorklistContextProvider>
+              </DocumentViewerContextProvider>
+            </FeatureFlagContextProvider>
           </AuthStateContextProvider>
         </Provider>
       </ReactKeycloakProvider>

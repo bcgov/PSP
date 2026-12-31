@@ -31,6 +31,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
+using Microsoft.FeatureManagement;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Pims.Api.Handlers;
@@ -147,6 +148,8 @@ namespace Pims.Api
             services.Configure<MayanConfig>(Configuration.GetSection("Mayan"));
             services.Configure<AllHealthCheckOptions>(Configuration.GetSection("HealthChecks"));
             services.AddOptions();
+
+            services.AddFeatureManagement();
 
             services.AddControllers()
                 .AddJsonOptions(options =>
@@ -591,6 +594,7 @@ namespace Pims.Api
             services.AddScoped<IManagementActivityService, ManagementActivityService>();
             services.AddScoped<IManagementFileStatusSolver, ManagementFileStatusSolver>();
             services.AddScoped<IFilePropertyLocationUpdateSolver, FilePropertyLocationUpdateSolver>();
+            services.AddScoped<IFeatureFlagService, FeatureFlagService>();
 
             services.AddSingleton(sp =>
             {
